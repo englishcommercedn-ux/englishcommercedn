@@ -382,19 +382,32 @@ a { color: inherit; text-decoration: none; }
   .mobile-admin-button { color: #B45309; }
   .mobile-admin-button .mobile-nav-icon { font-size: 17px; }
 
-  /* Only the selected section is shown on a phone. */
-  body[data-mobile-view="home"] .teacher-panel,
-  body[data-mobile-view="home"] .student-panel { display: none !important; }
-  body[data-mobile-view="teacher"] .center-stage,
-  body[data-mobile-view="teacher"] .student-panel,
-  body[data-mobile-view="student"] .center-stage,
-  body[data-mobile-view="student"] .teacher-panel { display: none !important; }
-  body[data-mobile-view="teacher"] .teacher-panel,
-  body[data-mobile-view="student"] .student-panel {
+  /* Mobile: giữ Main luôn hiển thị vì nội dung GV/SV được nạp vào Main */
+
+body[data-mobile-view="home"] .teacher-panel,
+body[data-mobile-view="home"] .student-panel {
+    display: none !important;
+}
+
+/* Chỉ ẩn panel còn lại, không ẩn Main */
+body[data-mobile-view="teacher"] .student-panel,
+body[data-mobile-view="student"] .teacher-panel {
+    display: none !important;
+}
+
+/* Main luôn hiển thị trên mobile */
+body[data-mobile-view="teacher"] .center-stage,
+body[data-mobile-view="student"] .center-stage {
     display: block !important;
-    order: 0;
     width: 100%;
-  }
+    order: 0;
+}
+
+body[data-mobile-view="teacher"] .teacher-panel,
+body[data-mobile-view="student"] .student-panel {
+    display: block !important;
+    order: 1;
+    width: 100%;
 }
 
 /* =========================================

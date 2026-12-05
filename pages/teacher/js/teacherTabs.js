@@ -120,11 +120,19 @@ async function loadTeacherTab(button) {
 
 
         // Đánh dấu nút đang được chọn
-        tabButtons.forEach(item => {
-            item.classList.remove("active");
-        });
+	tabButtons.forEach(item => {
+    	item.classList.remove("active");
+	});
 
-        button.classList.add("active");
+	button.classList.add("active");
+
+	// Tự cuộn đến khu vực nội dung sau khi tải và khởi tạo tab xong
+	requestAnimationFrame(() => {
+    	tabContainer.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+});
 
     } catch (error) {
         console.error("Lỗi tải Teacher tab:", error);
