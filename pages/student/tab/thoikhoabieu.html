@@ -1,0 +1,31 @@
+
+<div class="student-tkb" data-thoi-khoa-bieu>
+    <div class="student-tkb__header">
+        <h2>THỜI KHÓA BIỂU</h2>
+    </div>
+
+    <div class="student-tkb__filters">
+        <div class="student-tkb__field">
+            <label for="tkbYear">Năm</label>
+            <select id="tkbYear"></select>
+        </div>
+
+        <div class="student-tkb__field">
+            <label for="tkbMonth">Tháng</label>
+            <select id="tkbMonth"></select>
+        </div>
+
+        <div class="student-tkb__field">
+            <label for="tkbClass">Lớp</label>
+            <select id="tkbClass" disabled>
+                <option value="">Đang tải lớp...</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="tkbMessage" class="student-tkb__message" aria-live="polite">
+        Đang tải thời khóa biểu...
+    </div>
+
+    <div id="tkbWeeks" class="student-tkb__weeks"></div>
+</div>

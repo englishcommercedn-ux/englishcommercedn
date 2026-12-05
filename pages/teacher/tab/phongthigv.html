@@ -1,0 +1,179 @@
+<section id="teacher-oral-exam" class="oral-page teacher-oral-page">
+  <header class="oral-hero">
+    <div class="oral-brand-lockup">
+      <span class="oral-brand-mark">EC</span>
+      <div>
+        <span class="oral-eyebrow">ENGLISHCOMMERCE DN · LIVE ASSESSMENT</span>
+        <h1>Phòng thi vấn đáp</h1>
+        <p>Không gian thi trực tuyến dành cho giáo viên</p>
+      </div>
+    </div>
+    <button type="button" class="oral-btn oral-btn-ghost" data-oral-teacher-home>
+      <span aria-hidden="true">←</span> Trang chủ
+    </button>
+  </header>
+
+  <div class="oral-page-content">
+    <section class="oral-panel oral-setup-panel" id="teacher-oral-waiting">
+      <div class="oral-panel-heading">
+        <div>
+          <span class="oral-step-label">THIẾT LẬP PHIÊN THI</span>
+          <h2>Chọn thông tin thi vấn đáp</h2>
+          <p>Chọn kỳ thi, lớp và môn học để xem ngân hàng đề tương ứng.</p>
+        </div>
+        <span class="oral-heading-icon" aria-hidden="true">▤</span>
+      </div>
+
+      <div class="oral-selection-grid">
+        <div class="oral-field">
+          <label for="teacher-oral-period-select">Kỳ thi</label>
+          <select id="teacher-oral-period-select" disabled>
+            <option value="">Đang tải dữ liệu...</option>
+          </select>
+        </div>
+        <div class="oral-field">
+          <label for="teacher-oral-class-select">Lớp</label>
+          <select id="teacher-oral-class-select" disabled>
+            <option value="">Chọn kỳ thi trước</option>
+          </select>
+        </div>
+        <div class="oral-field">
+          <label for="teacher-oral-subject-select">Môn thi</label>
+          <select id="teacher-oral-subject-select" disabled>
+            <option value="">Chọn lớp trước</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="oral-exam-browser">
+        <div class="oral-exam-list-column">
+          <div class="oral-subheading-row">
+            <div>
+              <h3>Danh sách đề thi</h3>
+              <p id="teacher-oral-exam-count">Chọn đủ thông tin để xem đề</p>
+            </div>
+            <span class="oral-count-pill" id="teacher-oral-exam-count-pill">0 đề</span>
+          </div>
+          <div id="teacher-oral-exam-list" class="oral-exam-list" aria-live="polite">
+            <div class="oral-list-placeholder">Vui lòng chọn kỳ thi, lớp và môn thi.</div>
+          </div>
+        </div>
+
+        <aside class="oral-selected-exam" id="teacher-oral-selected-exam" hidden>
+          <span class="oral-selected-kicker">ĐỀ ĐANG CHỌN</span>
+          <h3 id="teacher-oral-selected-exam-title">Chưa chọn đề</h3>
+          <div class="oral-selected-meta" id="teacher-oral-selected-exam-meta"></div>
+          <div class="oral-exam-content" id="teacher-oral-selected-exam-content"></div>
+        </aside>
+      </div>
+
+      <div class="oral-setup-footer">
+        <p id="teacher-oral-load-message" class="oral-message" role="status" aria-live="polite"></p>
+        <div class="oral-action-group">
+          <button type="button" class="oral-btn oral-btn-danger-outline" id="teacher-oral-close-room" disabled>Đóng phòng thi</button>
+          <button type="button" class="oral-btn oral-btn-primary" id="teacher-oral-create-room" disabled>
+            <span aria-hidden="true">＋</span> Tạo phòng thi
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="oral-panel oral-waiting-panel" id="teacher-oral-room-status-panel">
+      <div class="oral-waiting-topline">
+        <div class="oral-status-heading">
+          <span class="oral-status-indicator is-idle" id="teacher-oral-status-dot"></span>
+          <div>
+            <span class="oral-step-label">TRẠNG THÁI PHÒNG</span>
+            <h2 id="teacher-oral-room-status-title">Phòng thi đang chờ</h2>
+          </div>
+        </div>
+        <span class="oral-status-chip is-idle" id="teacher-oral-room-status-chip">Chưa tạo phòng</span>
+      </div>
+
+      <div class="oral-waiting-content" id="teacher-oral-waiting-content">
+        <div class="oral-waiting-illustration" aria-hidden="true">
+          <div class="oral-waiting-orbit orbit-one"></div>
+          <div class="oral-waiting-orbit orbit-two"></div>
+          <div class="oral-waiting-hourglass">⌛</div>
+        </div>
+        <h3 id="teacher-oral-waiting-title">Sẵn sàng mở phòng thi?</h3>
+        <p id="teacher-oral-waiting-description">Sau khi tạo phòng, hãy giữ cửa sổ này mở để tiếp nhận sinh viên đã được xác thực và được phép tham gia kỳ thi.</p>
+      </div>
+
+      <div class="oral-room-facts">
+        <div class="oral-room-fact">
+          <span>Mã phòng</span>
+          <strong id="teacher-oral-room-code">Chưa tạo phòng</strong>
+        </div>
+        <div class="oral-room-fact">
+          <span>Trạng thái kết nối</span>
+          <strong id="teacher-oral-connection">Chưa khởi tạo phiên thi</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="oral-panel oral-live-panel" id="teacher-oral-live" hidden>
+      <div class="oral-live-header">
+        <div>
+          <span class="oral-step-label">PHIÊN THI TRỰC TIẾP</span>
+          <h2>Đang diễn ra</h2>
+        </div>
+        <span class="oral-status-chip is-live"><span class="oral-live-pulse"></span> LIVE</span>
+      </div>
+
+      <div class="oral-student-summary">
+        <div class="oral-student-avatar" aria-hidden="true">SV</div>
+        <div><span>Sinh viên dự thi</span><strong id="teacher-oral-student-name">Đang xác thực...</strong></div>
+        <div><span>Lớp</span><strong id="teacher-oral-student-class">--</strong></div>
+        <div><span>Môn học</span><strong id="teacher-oral-subject">--</strong></div>
+        <div><span>Kỳ thi</span><strong id="teacher-oral-period">--</strong></div>
+        <div><span>Mã đề</span><strong id="teacher-oral-exam-code">--</strong></div>
+      </div>
+
+      <div class="oral-video-grid">
+        <article class="oral-video-card oral-video-main">
+          <div class="oral-video-heading"><strong>Sinh viên</strong><span id="teacher-oral-student-media-status">Đang chờ hình ảnh</span></div>
+          <video id="teacher-oral-student-video" autoplay playsinline></video>
+          <span class="oral-video-caption">Hình ảnh sinh viên</span>
+        </article>
+        <article class="oral-video-card oral-video-self">
+          <div class="oral-video-heading"><strong>Giáo viên</strong><span id="teacher-oral-teacher-media-status">Đang khởi tạo thiết bị</span></div>
+          <video id="teacher-oral-teacher-video" autoplay muted playsinline></video>
+          <span class="oral-video-caption">Camera giáo viên</span>
+        </article>
+      </div>
+
+      <div class="oral-live-bottom-grid">
+        <section class="oral-question-panel">
+          <div class="oral-subheading-row"><div><h3>Nội dung đề thi</h3><p>Giáo viên có thể xem lại từng mã đề trong phiên thi.</p></div></div>
+          <div id="teacher-oral-question-content" class="oral-question-content">Nội dung đề thi sẽ hiển thị tại đây.</div>
+        </section>
+        <section class="oral-control-panel">
+          <h3>Điều khiển thiết bị</h3>
+          <button type="button" class="oral-btn oral-btn-control" id="teacher-oral-toggle-mic">Tắt micro</button>
+          <button type="button" class="oral-btn oral-btn-control" id="teacher-oral-toggle-camera">Tắt camera</button>
+          <p class="oral-control-note">Phiên thi được kết thúc từ phía sinh viên sau khi hoàn tất phần trình bày. Sau đó giáo viên có thể chấm điểm.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="oral-panel oral-grading-panel" id="teacher-oral-grading" hidden>
+      <div class="oral-panel-heading">
+        <div><span class="oral-step-label">HOÀN TẤT PHẦN THI</span><h2>Đánh giá kết quả</h2><p>Sinh viên đã hoàn thành phiên thi. Giáo viên kiểm tra bản ghi và nhập điểm tổng kết.</p></div>
+        <span class="oral-heading-icon" aria-hidden="true">✓</span>
+      </div>
+      <div class="oral-recording-card">
+        <div><strong>Bản ghi bài thi</strong><span id="teacher-oral-recording-status">Đang chờ thông tin bản ghi...</span></div>
+        <video id="teacher-oral-recording-playback" controls playsinline hidden></video>
+      </div>
+      <div class="oral-score-form">
+        <label for="teacher-oral-total-score">Điểm tổng kết</label>
+        <div class="oral-score-input"><input type="number" id="teacher-oral-total-score" min="0" max="10" step="0.1" placeholder="0.0"><span id="teacher-oral-score-max">/ 10</span></div>
+        <button type="button" class="oral-btn oral-btn-primary" id="teacher-oral-submit-score">Xác nhận điểm</button>
+        <p id="teacher-oral-grading-message" class="oral-message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div id="teacher-oral-notice" class="oral-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+</section>

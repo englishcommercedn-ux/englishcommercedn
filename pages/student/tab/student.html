@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student - English Commerce DN</title>
+
+    <link rel="stylesheet" href="../css/student.css">
+</head>
+<body>
+<div class="student-page">
+
+    <!-- HEADER -->
+    <header class="student-header">
+        <div class="student-header-title">
+            <div class="student-icon">🎓</div>
+            <div>
+                <h1>STUDENT PORTAL</h1>
+                <p>ENGLISH COMMERCE DN</p>
+            </div>
+        </div>
+
+        <div class="student-header-actions">
+            <a class="student-btn profile-btn" href="hososv.html">
+    		👤 Profile
+		</a>
+		<a class="student-btn change-pass-btn" href="changepass.html">
+    		🔑 Change Pass
+		</a>
+            <a class="student-btn home-btn" href="../../../index.html">
+                🏠 Home
+            </a>
+		<button type="button" class="student-logout-btn" data-logout>
+    		🚪 Đăng xuất
+		</button>
+        </div>
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <main class="student-layout">
+        <!-- LEFT MENU: 25% -->
+        <aside class="student-sidebar">
+            <div class="student-sidebar-heading">
+                <span>☰</span>
+                <span>CHỨC NĂNG SINH VIÊN</span>
+            </div>
+
+            <nav class="student-menu">
+                <!-- NHÓM 1: HỒ SƠ - BÌNH CHỌN -->
+                <details class="student-menu-group" open>
+                    <summary>
+                        <span class="student-group-icon">👤</span>
+                        <span>Hồ sơ - Bình chọn GV</span>
+                    </summary>
+                    <div class="student-submenu">
+                        <button type="button"
+                            data-tab-src="/pages/student/tab/hososvview.html">
+                            <span>📋</span> Hồ sơ
+                        </button>
+                        <button type="button"
+                            data-tab-src="/pages/student/tab/binhchongv.html">
+                            <span>🗳️</span> Bình chọn GV
+                        </button>
+                    </div>
+                </details>
+
+                <!-- NHÓM 2: HỌC TẬP -->
+                <details class="student-menu-group">
+                    <summary>
+                        <span class="student-group-icon">📚</span>
+                        <span>Học tập</span>
+                    </summary>
+
+                    <div class="student-submenu">
+                        <button type="button"
+                            data-tab-src="/pages/student/tab/thongbao.html">
+                            <span>📢</span> Thông báo GV
+                        </button>
+
+                        <button type="button"
+                            data-tab-src="/pages/student/tab/thoikhoabieu.html">
+                            <span>📅</span> Thời khóa biểu
+                        </button>
+
+                        <button type="button"
+                            data-tab-src="/pages/student/tab/hocbai.html">
+                            <span>📖</span> Bài giảng - Bài tập
+                        </button>
+                    </div>
+                </details>
+
+                <!-- NHÓM 3: ĐIỂM KIỂM TRA -->
+                <details class="student-menu-group">
+                    <summary>
+                        <span class="student-group-icon">📊</span>
+                        <span>Điểm kiểm tra</span>
+                    </summary>
+
+                    <div class="student-submenu">
+                        <button type="button"
+                            data-tab-src="/pages/student/tab/diemmon.html">
+                            <span>📝</span> Điểm chi tiết môn
+                        </button>
+
+                        <button type="button"
+                            data-tab-src="/pages/student/tab/xembangdiem.html">
+                            <span>📈</span> Bảng Điểm tổng hợp
+                        </button>
+
+			<button type="button"
+                            data-tab-src="/pages/student/tab/xemvandapsv.html">
+                            <span>📈</span> Xem bài thi vấn đáp
+                        </button>
+
+                    </div>
+                </details>
+
+
+                <!-- NHÓM 4: DỰ ÁN -->
+                <details class="student-menu-group">
+                    <summary>
+                        <span class="student-group-icon">🚀</span>
+                        <span>Báo cáo thực hành</span>
+                    </summary>
+
+                    <div class="student-submenu">
+                        <button type="button"
+                            data-tab-src="/pages/student/tab/baocaothuhanh.html">
+                            <span>🧪</span> Báo cáo thực tập
+                        </button>
+
+                        <button type="button"
+                            data-tab-src="/pages/student/tab/chungchi.html">
+                            <span>🏅</span> Chứng chỉ
+                        </button>
+                    </div>
+                </details>
+
+		<details class="student-menu-group">
+    			<summary>
+        		<span class="student-group-icon">💬</span>
+        		<span>Chat room</span>
+    			</summary>
+
+    		<div class="student-submenu">
+        	<button type="button"
+            	data-tab-src="/pages/chat/chat.html">
+            	<span>💬</span> Group class & Private
+        	</button>
+    		</div>
+		</details>
+	            </nav>
+       		</aside>
+
+        <!-- RIGHT CONTENT: 75% -->
+        <section class="student-content">
+
+            <div class="student-content-topbar">
+
+    <div class="student-topbar-left">
+
+        <button type="button"
+            class="student-sidebar-toggle"
+            id="studentSidebarToggle"
+            aria-label="Ẩn thanh chức năng"
+            aria-expanded="true"
+            title="Ẩn/hiện thanh chức năng">
+            ☰
+        </button>
+
+        <div>
+            <span class="student-content-label">STUDENT WORKSPACE</span>
+            <h2>Khu vực học tập</h2>
+        </div>
+
+    </div>
+
+    <div class="student-status">
+        <span class="student-status-dot"></span>
+        Sinh viên
+    </div>
+
+</div>
+
+            <!-- KHU VỰC LOAD TAB -->
+            <div class="student-tab-container" id="studentTabContent">
+
+                <div class="student-welcome">
+
+                    <div class="student-welcome-icon">🎓</div>
+
+                    <h2>WELCOME, STUDENT!</h2>
+
+                    <p>
+                        Chào mừng bạn đến với hệ thống học tập
+                        English Commerce DN.
+                    </p>
+
+                    <p class="student-welcome-guide">
+                        Hãy chọn một chức năng ở danh mục bên trái
+                        để xem thông tin học tập của mình.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="student-footer">
+        ENGLISH COMMERCE DN
+        <span> | STUDENT PORTAL</span>
+    </footer>
+
+</div>
+<script type="module" src="../js/studentAuth.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const layout = document.querySelector(".student-layout");
+    const toggle = document.getElementById("studentSidebarToggle");
+
+    if (!layout || !toggle) return;
+
+    toggle.addEventListener("click", () => {
+        const hidden = layout.classList.toggle("is-sidebar-hidden");
+
+        toggle.setAttribute("aria-expanded", String(!hidden));
+        toggle.setAttribute(
+            "aria-label",
+            hidden ? "Hiện thanh chức năng" : "Ẩn thanh chức năng"
+        );
+
+        toggle.title = hidden
+            ? "Hiện thanh chức năng"
+            : "Ẩn thanh chức năng";
+    });
+});
+</script>
+</body>
+</html>

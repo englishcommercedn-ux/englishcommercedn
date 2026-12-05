@@ -1,0 +1,181 @@
+
+<section class="bienban-page">
+
+    <div class="bienban-header">
+        <h2>CẬP NHẬT BIÊN BẢN HỘI THẢO – TỌA ĐÀM SHHT</h2>
+        <p>Quản lý, biên tập và lưu trữ biên bản hội thảo</p>
+    </div>
+
+    <form id="bienBanForm" class="bienban-form">
+
+        <input type="hidden" id="bienBanId">
+
+        <div class="bienban-info-grid">
+
+            <div class="toadam-input-group">
+                <label for="bienBanNgay">Ngày</label>
+                <input type="date" id="bienBanNgay" required>
+            </div>
+
+            <div class="toadam-input-group">
+                <label for="bienBanChuDe">Chủ đề</label>
+                <input
+                    type="text"
+                    id="bienBanChuDe"
+                    placeholder="Nhập chủ đề hội thảo..."
+                    maxlength="250"
+                    required
+                >
+            </div>
+
+        </div>
+
+        <div class="toadam-input-group">
+            <label for="bienBanLink">Link video / Drive</label>
+            <input
+                type="url"
+                id="bienBanLink"
+                placeholder="Dán link YouTube, Google Drive hoặc video..."
+            >
+        </div>
+
+        <div class="toadam-input-group">
+            <label for="bienBanTranscript">
+                Nội dung ghi âm / Transcript
+            </label>
+
+            <textarea
+                id="bienBanTranscript"
+                rows="7"
+                placeholder="Nhập hoặc dán nội dung transcript tại đây..."
+            ></textarea>
+        </div>
+
+        <div class="bienban-ai-section">
+
+            <div class="bienban-section-heading">
+                <h3>🤖 AI TẠO BIÊN BẢN</h3>
+                <span class="bienban-coming-soon">Sẽ tích hợp AI sau</span>
+            </div>
+
+            <button
+                type="button"
+                id="bienBanAI"
+                class="bienban-ai-btn"
+            >
+                🤖 AI tạo biên bản
+            </button>
+
+            <div class="toadam-input-group">
+                <label for="bienBanKetQua">
+                    Kết quả AI / Nội dung dán từ Word
+                </label>
+
+                <div
+                    id="bienBanKetQua"
+                    class="toadam-rich-editor bienban-editor"
+                    contenteditable="true"
+                    data-placeholder="Dán nội dung biên bản từ Word vào đây..."
+                ></div>
+            </div>
+
+            <button
+                type="button"
+                id="bienBanChuyen"
+                class="bienban-transfer-btn"
+            >
+                <span>📋 Chuyển vào Biên bản</span>
+                <span>↓</span>
+            </button>
+
+        </div>
+
+        <div class="bienban-final-section">
+
+            <h3>NỘI DUNG BIÊN BẢN</h3>
+
+            <div
+                id="bienBanNoiDung"
+                class="toadam-rich-editor bienban-editor bienban-final-editor"
+                contenteditable="true"
+                data-placeholder="Nội dung biên bản chính thức sẽ được soạn thảo tại đây..."
+            ></div>
+
+        </div>
+
+        <div class="bienban-preview-section" id="bienBanPreviewSection" hidden>
+            <h3>👁️ XEM TRƯỚC BIÊN BẢN</h3>
+            <div id="bienBanPreview" class="bienban-preview"></div>
+        </div>
+
+        <div class="bienban-actions">
+
+            <button
+                type="button"
+                id="bienBanXemTruoc"
+                class="bienban-preview-btn"
+            >
+                👁️ Xem trước
+            </button>
+
+            <button
+                type="button"
+                id="bienBanXuatWord"
+                class="bienban-word-btn"
+            >
+                📄 Xuất Word
+            </button>
+
+            <button
+                type="submit"
+                id="bienBanSubmit"
+                class="catalog-add-btn"
+            >
+                💾 Thêm
+            </button>
+
+            <button
+                type="button"
+                id="bienBanCancel"
+                class="catalog-cancel-btn"
+                hidden
+            >
+                Hủy sửa
+            </button>
+
+        </div>
+
+        <p id="bienBanMessage" class="catalog-message"></p>
+
+    </form>
+
+    <div class="bienban-list">
+
+        <h3>📚 DANH SÁCH BIÊN BẢN</h3>
+
+        <div class="catalog-table-wrap">
+            <table class="catalog-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Ngày</th>
+                        <th>Chủ đề</th>
+                        <th>Link</th>
+                        <th>Nội dung</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+
+                <tbody id="bienBanTableBody">
+                    <tr>
+                        <td colspan="6" class="catalog-empty">
+                            Đang tải dữ liệu...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>

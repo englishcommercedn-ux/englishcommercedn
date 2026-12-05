@@ -1,0 +1,135 @@
+<div class="teacher-baigiang-page" data-teacher-kiemtra>
+  <div class="bg-page-header"><div><h2>Quản lý đề thi</h2><p>Tạo đề thi, bảo toàn định dạng Word, quản lý đáp án và trạng thái mở/khóa.</p></div></div>
+
+  <section class="bg-panel">
+    <div class="bg-panel-heading"><div><h3>Thông tin đề thi</h3><p>Nhập thông tin chung trước khi soạn nội dung.</p></div></div>
+    <input type="hidden" id="ktId">
+    <div class="bg-form-grid">
+      <label class="bg-field"><span>Môn học</span><select id="ktMonHoc" required><option value="">-- Chọn môn học --</option></select></label>
+      <label class="bg-field"><span>Lớp</span><select id="ktLop" required><option value="">-- Chọn lớp --</option></select></label>
+      <label class="bg-field"><span>Kỳ thi</span><select id="ktKyThi"><option value="">-- Chọn kỳ thi --</option></select></label>
+      <label class="bg-field"><span>Mã đề</span><input id="ktMaDe" type="text" placeholder="Ví dụ: 001"></label>
+      <label class="bg-field"><span>Ngày ra đề</span><input id="ktNgayRaDe" type="date" required></label>
+      <label class="bg-field"><span>Ngày/giờ thi</span><input id="ktNgayThi" type="datetime-local" required></label>
+      <label class="bg-field"><span>Loại đề</span><select id="ktExamType"><option value="multiple_choice">Trắc nghiệm</option><option value="mixed">Tổng hợp (trắc nghiệm + tự luận)</option></select></label>
+      <label class="bg-field"><span>Tổng điểm trắc nghiệm (TN)</span><input id="ktDiemTN" type="number" min="0" max="100" step="0.25" value="10"></label>
+      <label class="bg-field"><span>Thời lượng (phút)</span><input id="ktThoiLuong" type="number" min="1" step="1" placeholder="Ví dụ: 45"></label>
+      <div class="bg-field"><span>Thời điểm kết thúc dự kiến</span><strong id="ktKetThucDuKien">Chưa xác định</strong></div>
+      <div class="bg-field" id="ktDiemTLDisplay" hidden><span>Tổng điểm tự luận (TL) – tự cộng</span><strong><span id="ktEssayTotal">0</span> điểm</strong></div>
+    </div>
+  </section>
+
+  <section class="bg-panel">
+    <div class="bg-panel-heading"><div><h3>Tài liệu và phương tiện</h3><p>Mỗi dòng nhập một URL HTTPS cho MP3, MP4 hoặc YouTube. Ảnh chèn trực tiếp tối đa 3 MB mỗi ảnh.</p></div></div>
+    <div class="bg-form-grid">
+      <label class="bg-field"><span>MP3 (mỗi dòng một liên kết)</span><textarea id="ktMp3List" rows="2" placeholder="https://..."></textarea></label>
+      <label class="bg-field"><span>MP4 (mỗi dòng một liên kết)</span><textarea id="ktMp4List" rows="2" placeholder="https://..."></textarea></label>
+      <label class="bg-field"><span>YouTube (mỗi dòng một liên kết)</span><textarea id="ktYoutubeList" rows="2" placeholder="https://..."></textarea></label>
+    </div>
+  </section>
+
+  <section class="bg-panel" id="ktTracNghiemPanel">
+    <div class="bg-panel-heading"><div><h3>Nội dung đề thi</h3><p>Dán trực tiếp từ Word. Hệ thống giữ định dạng chữ, màu, cỡ chữ, gạch chân, bảng, hình ảnh và bố cục hỗ trợ. Đánh dấu đáp án đúng bằng dấu <strong>*</strong> ở cuối lựa chọn; dấu này sẽ không hiển thị cho học sinh.</p></div></div>
+    <div class="bg-editor-panel">
+      <div class="bg-editor-toolbar">
+        <button type="button" class="bg-btn" data-cmd="bold"><b>B</b></button>
+        <button type="button" class="bg-btn" data-cmd="italic"><i>I</i></button>
+        <button type="button" class="bg-btn" data-cmd="underline"><u>U</u></button>
+        <button type="button" class="bg-btn" data-cmd="insertUnorderedList">• Danh sách</button>
+        <button type="button" class="bg-btn" id="ktInsertImage">Chèn ảnh</button>
+        <button type="button" class="bg-btn" id="ktInsertLink">Chèn liên kết / YouTube</button>
+        <input type="file" id="ktImageFile" accept="image/*" hidden>
+      </div>
+      <div id="ktNoiDung" class="bg-editor-content kt-main-editor" contenteditable="true" data-placeholder="Dán nội dung đề thi từ Word hoặc nhập câu hỏi tại đây..."></div>
+    </div>
+<!-- Vùng hiển thị cảnh báo thiếu hoặc sai dấu * -->
+    <div
+      id="ktAnswerWarnings"
+      hidden
+      role="alert"
+      aria-live="polite"
+      style="
+        margin-top: 10px;
+        padding: 10px 14px;
+        border: 1px solid #fca5a5;
+        border-left: 4px solid #dc2626;
+        border-radius: 8px;
+        background: #fef2f2;
+        color: #991b1b;
+        font-size: 13px;
+        line-height: 1.6;
+      "
+    ></div>
+  </section>
+
+  <section class="bg-panel" id="ktTuLuanPanel" hidden>
+    <div class="bg-panel-heading"><div><h3>Câu hỏi tự luận</h3><p>Mỗi câu tự luận có nội dung và điểm riêng. Tổng điểm TL tự động bằng tổng điểm các câu.</p></div><button type="button" class="bg-btn bg-btn-primary" id="ktAddEssay">+ Thêm câu tự luận</button></div>
+    <div id="ktEssayList" class="bg-media-list"></div>
+  </section>
+
+  <div class="bg-form-actions kt-main-actions">
+    <button type="button" class="bg-btn bg-btn-primary" id="ktSubmit">+ Tạo đề mới</button>
+  </div>
+
+  <section class="bg-panel">
+    <div class="bg-panel-heading"><div><h3>Danh sách đề thi</h3><p>Đề chỉ được công khai cho học sinh khi giáo viên mở đề.</p></div><span id="ktCount">0 đề thi</span></div>
+    <div class="bg-form-actions kt-bulk-actions"><button type="button" class="bg-btn bg-btn-primary" id="ktOpenAll">Mở toàn bộ</button><button type="button" class="bg-btn" id="ktCloseAll">Khóa toàn bộ</button></div>
+    <div class="bg-table-wrap"><table class="bg-table"><thead><tr><th>STT</th><th>Kỳ thi</th><th>Mã đề</th><th>Môn học</th><th>Lớp</th><th>Ngày ra đề / Ngày thi</th><th>Loại đề</th><th>Cơ cấu điểm</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="ktList"><tr><td colspan="9">Đang tải danh sách...</td></tr></tbody></table></div>
+  </section>
+
+  <div class="kt-preview-modal" id="ktPreviewModal" hidden role="dialog" aria-modal="true" aria-label="Xem trước đề thi">
+    <div class="kt-preview-dialog"><div class="kt-preview-heading"><strong>Xem trước đề thi – giao diện học sinh</strong><button type="button" class="bg-btn" id="ktPreviewClose">Đóng</button></div><div id="ktPreviewContent"></div></div>
+  </div>
+  <div class="bg-toast" id="ktToast" role="status" aria-live="polite"></div>
+</div>
+
+<style>
+[data-teacher-kiemtra] .bg-page-header{background:#eaf3fc;border:1px solid #c8def3;border-left:5px solid #0756A5;border-radius:12px;padding:16px 18px;margin-bottom:16px}
+[data-teacher-kiemtra] .bg-panel{background:#f7faff;border:1px solid #d7e4f1;border-radius:12px;padding:16px;margin:14px 0;box-shadow:0 2px 8px rgba(7,86,165,.045)}
+[data-teacher-kiemtra] .bg-panel:nth-of-type(even){background:#fffdf5;border-color:#eee2bd}
+[data-teacher-kiemtra] .bg-panel-heading{gap:12px}
+[data-teacher-kiemtra] .bg-panel-heading h3{color:#0756A5}
+[data-teacher-kiemtra] .bg-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+[data-teacher-kiemtra] .bg-field>span{color:#0756A5;font-weight:700;font-size:13px}
+[data-teacher-kiemtra] .bg-field input,[data-teacher-kiemtra] .bg-field select,[data-teacher-kiemtra] .bg-field textarea{background:#fff;border:1px solid #aebfd1;border-radius:7px;color:#243447;padding:9px 10px;min-height:38px}
+[data-teacher-kiemtra] .bg-field input:focus,[data-teacher-kiemtra] .bg-field select:focus,[data-teacher-kiemtra] .bg-field textarea:focus{outline:2px solid rgba(7,86,165,.18);border-color:#0756A5}
+[data-teacher-kiemtra] .kt-main-editor{min-height:360px;overflow-wrap:anywhere;background:#fff;border:1px solid #aebfd1;border-radius:8px;padding:14px}
+[data-teacher-kiemtra] .bg-editor-panel{background:#edf4fb;border:1px solid #cfdeed;border-radius:10px;padding:10px}
+[data-teacher-kiemtra] .bg-editor-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+[data-teacher-kiemtra] .kt-essay-item{margin:14px 0;padding:14px;border:1px solid #d5e1ed;border-radius:10px;background:#f2f7fc;scroll-margin-top:24px}
+[data-teacher-kiemtra] .kt-essay-content{min-height:130px;background:#fff;border:1px solid #aebfd1;border-radius:8px;padding:12px}
+[data-teacher-kiemtra] .kt-essay-score{min-width:130px}
+[data-teacher-kiemtra] .kt-essay-score input{width:110px}
+[data-teacher-kiemtra] .kt-actions{min-width:340px;display:flex;flex-wrap:nowrap;gap:6px;white-space:nowrap}
+[data-teacher-kiemtra] .kt-actions .bg-btn{flex:0 0 auto;white-space:nowrap}
+[data-teacher-kiemtra] .kt-delete,[data-teacher-kiemtra] .kt-remove-essay,[data-teacher-kiemtra] #ktCloseAll{background:#c62828!important;border-color:#b71c1c!important;color:#fff!important}
+[data-teacher-kiemtra] .kt-delete:hover,[data-teacher-kiemtra] .kt-remove-essay:hover,[data-teacher-kiemtra] #ktCloseAll:hover{background:#a71919!important}
+[data-teacher-kiemtra] .kt-status{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;white-space:nowrap}
+[data-teacher-kiemtra] .kt-status.is-open{background:#e7f7ed;color:#176b36}
+[data-teacher-kiemtra] .kt-status.is-closed{background:#f1f1f1;color:#555}
+[data-teacher-kiemtra] .kt-bulk-actions{margin:8px 0 14px}
+[data-teacher-kiemtra] .kt-main-actions{display:flex;justify-content:flex-start;padding:4px 0 12px}
+[data-teacher-kiemtra] #ktSubmit{min-width:190px;background:#0756A5;color:#fff;border-color:#0756A5;font-weight:700}
+[data-teacher-kiemtra] .bg-table-wrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid #d3dfeb;border-radius:9px;background:#fff}
+[data-teacher-kiemtra] .bg-table{min-width:1120px;width:max-content;border-collapse:collapse}
+[data-teacher-kiemtra] .bg-table th,[data-teacher-kiemtra] .bg-table td{white-space:nowrap;vertical-align:middle}
+[data-teacher-kiemtra] .bg-table th{background:#0756A5;color:#fff}
+[data-teacher-kiemtra] .bg-table tbody tr:nth-child(even){background:#f1f6fb}
+[data-teacher-kiemtra] .kt-preview-modal[hidden]{display:none!important}
+[data-teacher-kiemtra] .kt-preview-modal{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.58)}
+[data-teacher-kiemtra] .kt-preview-dialog{width:min(100%,1000px);max-height:92vh;overflow:auto;background:#fff;color:#222;border-radius:12px;padding:18px}
+[data-teacher-kiemtra] .kt-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ddd;padding-bottom:12px;margin-bottom:16px}
+[data-teacher-kiemtra] .kt-preview-paper{max-width:850px;margin:0 auto;padding:22px}
+[data-teacher-kiemtra] .kt-preview-paper header{text-align:center;margin-bottom:28px}
+[data-teacher-kiemtra] .kt-preview-paper img{max-width:100%;height:auto}
+[data-teacher-kiemtra] .kt-preview-paper table{max-width:100%;border-collapse:collapse}
+[data-teacher-kiemtra] .kt-preview-paper td,[data-teacher-kiemtra] .kt-preview-paper th{border:1px solid #888;padding:5px}
+[data-teacher-kiemtra] .kt-preview-essay{margin-top:22px}
+@media(max-width:700px){[data-teacher-kiemtra] .bg-panel{padding:11px}[data-teacher-kiemtra] .kt-preview-modal{padding:6px}[data-teacher-kiemtra] .kt-preview-dialog{padding:10px;max-height:96vh}[data-teacher-kiemtra] .kt-preview-paper{padding:8px}[data-teacher-kiemtra] .kt-essay-item .bg-panel-heading{align-items:flex-start;flex-wrap:wrap}}
+</style>
+
+<style>
+  [data-teacher-kiemtra] .kt-auto-lock-note { display:block; margin-top:4px; color:#a15c18; font-size:11px; line-height:1.4; }
+  [data-teacher-kiemtra] .kt-actions button:disabled { opacity:.42; cursor:not-allowed; pointer-events:none; }
+  [data-teacher-kiemtra] tr.kt-exam-locked { background:rgba(161,92,24,.035); }
+</style>

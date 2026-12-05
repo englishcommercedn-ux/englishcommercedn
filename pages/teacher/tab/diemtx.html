@@ -1,0 +1,151 @@
+<section class="teacher-diemtx" data-teacher-diemtx>
+  <div class="dtx-header">
+    <div>
+      <p class="dtx-eyebrow">SỔ ĐIỂM • GIÁO VIÊN</p>
+      <h2>Cập nhật điểm thường xuyên</h2>
+      <p class="dtx-subtitle">Quản lý từng lần kiểm tra thường xuyên của sinh viên</p>
+    </div>
+    <button type="button" class="dtx-btn dtx-btn-light" id="dtxReload">↻ Làm mới</button>
+  </div>
+
+  <div class="dtx-teacher-line">
+    <span class="dtx-teacher-icon">GV</span>
+    <div>
+      <small>Giáo viên</small>
+      <strong id="dtxTeacherName">Đang tải thông tin...</strong>
+    </div>
+  </div>
+
+  <div class="dtx-panel">
+    <div class="dtx-panel-heading">
+      <div>
+        <h3>Thông tin điểm</h3>
+        <p>Chọn lớp để tìm nhanh sinh viên trong lớp đó</p>
+      </div>
+      <span class="dtx-required-note">* Thông tin bắt buộc</span>
+    </div>
+
+    <div class="dtx-form-grid">
+      <label class="dtx-field">
+        <span>Kỳ kiểm tra <b>*</b></span>
+        <select id="dtxTerm">
+          <option value="">-- Chọn kỳ kiểm tra --</option>
+        </select>
+      </label>
+
+      <label class="dtx-field">
+        <span>Lớp <b>*</b></span>
+        <select id="dtxClass">
+          <option value="">-- Chọn lớp --</option>
+        </select>
+      </label>
+
+      <label class="dtx-field">
+        <span>Môn học <b>*</b></span>
+        <select id="dtxSubject">
+          <option value="">-- Chọn môn học --</option>
+        </select>
+      </label>
+
+      <div class="dtx-field dtx-student-field">
+        <span>Sinh viên <b>*</b></span>
+        <div class="dtx-search-wrap">
+          <input id="dtxStudentSearch" type="search" autocomplete="off"
+            aria-haspopup="listbox" aria-expanded="false"
+            placeholder="Chọn lớp trước, nhập tên hoặc chọn trong danh sách..." disabled>
+          <button type="button" id="dtxStudentDropdown" class="dtx-dropdown-toggle"
+            aria-label="Mở danh sách sinh viên" aria-expanded="false" disabled>▾</button>
+          <button type="button" id="dtxClearStudent" class="dtx-clear-search"
+            aria-label="Xóa sinh viên đã chọn" hidden>×</button>
+          <div id="dtxStudentSuggestions" class="dtx-suggestions" hidden></div>
+        </div>
+        <small id="dtxStudentHint" class="dtx-field-hint">Vui lòng chọn lớp trước.</small>
+        <div id="dtxSelectedStudent" class="dtx-selected-student" hidden></div>
+      </div>
+
+      <label class="dtx-field">
+        <span>Số điểm <b>*</b></span>
+        <input id="dtxScore" type="number" min="0" max="10" step="0.1"
+          inputmode="decimal" placeholder="Ví dụ: 8.5">
+        <small class="dtx-field-hint">Thang điểm từ 0 đến 10</small>
+      </label>
+
+      <label class="dtx-field">
+        <span>Ngày cập nhật <b>*</b></span>
+        <input id="dtxDate" type="date">
+      </label>
+    </div>
+
+    <div class="dtx-form-actions">
+      <button type="button" id="dtxSave" class="dtx-btn dtx-btn-primary">＋ Thêm điểm</button>
+      <button type="button" id="dtxCancelEdit" class="dtx-btn dtx-btn-light" hidden>Hủy sửa</button>
+      <span id="dtxEditHint" class="dtx-edit-hint" hidden>Đang sửa một bản ghi điểm</span>
+    </div>
+  </div>
+
+  <div class="dtx-message" id="dtxMessage" role="status" aria-live="polite"></div>
+
+  <div class="dtx-panel dtx-list-panel">
+    <div class="dtx-panel-heading dtx-list-heading">
+      <div>
+        <h3>Danh sách điểm thường xuyên</h3>
+        <p id="dtxListSummary">Các điểm TX đã cập nhật</p>
+      </div>
+      <div class="dtx-total">
+        <strong id="dtxRecordCount">0</strong>
+        <span>bản ghi</span>
+      </div>
+    </div>
+
+    <div class="dtx-filter-grid">
+      <label class="dtx-field">
+        <span>Lọc kỳ kiểm tra</span>
+        <select id="dtxFilterTerm"><option value="">Tất cả kỳ kiểm tra</option></select>
+      </label>
+      <label class="dtx-field">
+        <span>Lọc lớp</span>
+        <select id="dtxFilterClass"><option value="">Tất cả lớp</option></select>
+      </label>
+      <label class="dtx-field">
+        <span>Lọc môn học</span>
+        <select id="dtxFilterSubject"><option value="">Tất cả môn học</option></select>
+      </label>
+      <label class="dtx-field">
+        <span>Tìm tên sinh viên</span>
+        <input id="dtxFilterName" type="search" placeholder="Nhập tên cần tìm...">
+      </label>
+    </div>
+
+    <div class="dtx-table-wrap">
+      <table class="dtx-table">
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>Tên sinh viên</th>
+            <th>Lớp</th>
+            <th>Ngày KT</th>
+            <th>Môn</th>
+            <th>Kỳ kiểm tra</th>
+            <th>Loại KT</th>
+            <th>Điểm</th>
+            <th>Hành động</th>
+          </tr>
+        </thead>
+        <tbody id="dtxRows">
+          <tr><td colspan="9" class="dtx-empty">Đang tải dữ liệu...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="dtx-confirm" id="dtxConfirm" hidden>
+    <div class="dtx-confirm-card" role="dialog" aria-modal="true" aria-labelledby="dtxConfirmTitle">
+      <h3 id="dtxConfirmTitle">Xác nhận xóa điểm</h3>
+      <p id="dtxConfirmText">Anh có chắc muốn xóa bản ghi điểm này?</p>
+      <div class="dtx-confirm-actions">
+        <button type="button" id="dtxConfirmCancel" class="dtx-btn dtx-btn-light">Hủy</button>
+        <button type="button" id="dtxConfirmDelete" class="dtx-btn dtx-btn-danger">Xóa điểm</button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher - English Commerce DN</title>
+
+    <link rel="stylesheet" href="../css/teacher.css">
+</head>
+
+<body>
+
+<div class="teacher-page">
+
+    <!-- HEADER -->
+    <header class="teacher-header">
+
+        <div class="teacher-header-title">
+            <div class="teacher-icon">👨‍🏫</div>
+
+            <div>
+                <h1>TEACHER PORTAL</h1>
+                <p>ENGLISH COMMERCE DN</p>
+            </div>
+        </div>
+
+        <div class="teacher-header-actions">
+
+            <a class="teacher-btn profile-btn" href="hosogv.html">
+   		 👤 Profile
+		</a>
+
+		<a class="teacher-btn change-pass-btn" href="changepass.html">
+    		🔑 Change Pass
+		</a>
+
+            <a class="teacher-btn home-btn" href="../../../index.html">
+                🏠 Home
+            </a>
+		<button type="button" class="teacher-logout-btn" data-logout>
+    		🚪 Đăng xuất
+		</button>
+        </div>
+
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <main class="teacher-layout">
+
+        <!-- LEFT MENU: 25% -->
+        <aside class="teacher-sidebar">
+
+            <div class="teacher-sidebar-heading">
+                <span>☰</span>
+                <span>CHỨC NĂNG GIÁO VIÊN</span>
+            </div>
+
+            <nav class="teacher-menu">
+
+                <!-- NHÓM 1 -->
+                <details class="teacher-menu-group" open>
+                    <summary>
+                        <span class="teacher-group-icon">👤</span>
+                        <span>Hồ sơ - Văn bản - Sinh viên</span>
+                    </summary>
+
+                    <div class="teacher-submenu">
+
+                        <button type="button"
+    			data-tab-src="/pages/teacher/tab/xemhosogv.html">
+    			<span>📋</span> Xem hồ sơ
+			</button>
+			
+			<button type="button"
+                            data-tab-src="/pages/teacher/tab/vanban.html">
+                            <span>📄</span> Văn bản hội thảo
+                        </button>
+
+                        <button type="button"
+                            data-tab-src="/pages/teacher/tab/doihead.html">
+                            <span>🖥️</span> Đổi thông tin tiêu đề web
+                        </button>
+                        
+                    </div>
+                </details>
+
+                                <!-- NHÓM 3 -->
+                <details class="teacher-menu-group">
+                    <summary>
+                        <span class="teacher-group-icon">📅</span>
+                        <span>Lịch dạy - Link online</span>
+                        
+                    </summary>
+
+                    <div class="teacher-submenu">
+
+                        <button type="button"
+                            data-tab-src="/pages/teacher/tab/lichday.html">
+                            <span>🗓️</span> Cập nhật lịch dạy
+                        </button>
+
+                        <button type="button"
+                            data-tab-src="/pages/teacher/tab/linkonline.html">
+                            <span>🔗</span> Cập nhật link dạy online
+                        </button>
+
+                        <button type="button"
+                            data-tab-src="/pages/teacher/tab/thongbaosinhvien.html">
+                            <span>📢</span> Cập nhật thông báo sinh viên
+                        </button>
+
+                    </div>
+                </details>
+
+                <!-- NHÓM 4 -->
+                <details class="teacher-menu-group">
+                    <summary>
+                        <span class="teacher-group-icon">📚</span>
+                        <span>Bài giảng - Bài tập</span>
+                 
+                    </summary>
+
+                    <div class="teacher-submenu">
+
+                        <button type="button"
+                            data-tab-src="/pages/teacher/tab/baigiang.html">
+                            <span>📖</span> Cập nhật bài giảng
+                        </button>
+
+                        <button type="button"
+                            data-tab-src="/pages/teacher/tab/baitap.html">
+                            <span>✍️</span> Cập nhật bài tập
+                        </button>
+
+                    </div>
+                </details>
+
+                <!-- NHÓM 5 -->
+                <details class="teacher-menu-group">
+                    <summary>
+                        <span class="teacher-group-icon">📝</span>
+                        <span>Cập nhật đề thi</span>
+                        
+                    </summary>
+
+                    <div class="teacher-submenu">
+
+                        
+
+                        <button type="button"
+                            data-tab-src="/pages/teacher/tab/kiemtra.html">
+                            <span>📃</span> Đề Trắc nghiệm +T.hợp
+                        </button>
+			
+			<button type="button"
+                            data-tab-src="/pages/teacher/tab/kiemtratuluan.html">
+                            <span>📃</span> Đề Tự luận
+                        </button>
+
+			<button type="button"
+                            data-tab-src="/pages/teacher/tab/kiemtravandap.html">
+                            <span>📃</span> Đề vấn đáp
+                        </button>
+
+                    </div>
+                </details>
+
+                <!-- NHÓM 6 -->
+                <details class="teacher-menu-group">
+                    <summary>
+                        <span class="teacher-group-icon">🎯</span>
+                        <span>Chấm điểm - Xem điểm</span>
+                      
+                    </summary>
+
+                    <div class="teacher-submenu">
+			<button type="button"
+                            data-tab-src="/pages/teacher/tab/diemtx.html">
+                            <span>📊</span> Chấm điểm TX
+                        </button>
+
+                        <button type="button"
+                            data-tab-src="/pages/teacher/tab/chamkiemtra.html">
+                            <span>🖊️</span> Chấm bài kiểm tra
+                        </button>
+
+                        <button type="button"
+                            data-tab-src="/pages/teacher/tab/xemdiem.html">
+                            <span>📈</span> Xem điểm kiểm tra
+                        </button>
+			
+			<button type="button"
+                            data-tab-src="/pages/teacher/tab/xemvandap.html">
+                            <span>📈</span> Xem bài thi vấn đáp
+                        </button>
+
+                    </div>
+                </details>
+<details class="teacher-menu-group">
+    <summary>
+        <span class="teacher-group-icon">💬</span>
+        <span>Chat room</span>
+    </summary>
+
+    <div class="teacher-submenu">
+        <button type="button"
+            data-tab-src="/pages/chat/chat.html">
+            <span>💬</span> Group class & Private
+        </button>
+    </div>
+</details>
+
+            </nav>
+
+        </aside>
+
+        <!-- RIGHT CONTENT: 75% -->
+        <section class="teacher-content">
+
+            <div class="teacher-content-topbar">
+
+                <div>
+                    <span class="teacher-content-label">TEACHER WORKSPACE</span>
+                    <h2>Khu vực làm việc</h2>
+                </div>
+
+                <div class="teacher-status">
+                    <span class="teacher-status-dot"></span>
+                    Giáo viên
+                </div>
+
+            </div>
+
+            <!-- KHU VỰC LOAD TAB -->
+            <div class="teacher-tab-container" id="teacherTabContent">
+
+                <div class="teacher-welcome">
+
+                    <div class="teacher-welcome-icon">👨‍🏫</div>
+
+                    <h2>WELCOME, TEACHER!</h2>
+
+                    <p>
+                        Chào mừng Thầy/Cô đến với hệ thống quản lý
+                        giảng dạy English Commerce DN.
+                    </p>
+
+                    <p class="teacher-welcome-guide">
+                        Vui lòng chọn chức năng ở danh mục bên trái
+                        để bắt đầu làm việc.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="teacher-footer">
+        ENGLISH COMMERCE DN
+        <span> | TEACHER PORTAL</span>
+    </footer>
+
+</div>
+<script type="module" src="../js/teacherAuth.js"></script>
+<script type="module" src="../js/teacherTabs.js"></script>
+</body>
+</html>

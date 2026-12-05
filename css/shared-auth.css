@@ -1,0 +1,138 @@
+/* Shared authentication page styles: change password */
+
+/* ==============================
+   CHANGE PASSWORD
+============================== */
+
+.change-password-page {
+    min-height: 100vh;
+    margin: 0;
+    padding: 25px 15px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #F0F5FA;
+    font-family: Arial, sans-serif;
+}
+
+.change-password-container {
+    width: 100%;
+    max-width: 460px;
+}
+
+.change-password-card {
+    background: #FFFFFF;
+    padding: 32px;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.10);
+}
+
+.change-password-icon {
+    text-align: center;
+    font-size: 42px;
+    margin-bottom: 12px;
+}
+
+.change-password-card h1 {
+    text-align: center;
+    color: #0756A5;
+    font-size: 24px;
+    margin: 0 0 8px;
+}
+
+.change-password-subtitle {
+    text-align: center;
+    color: #777777;
+    font-size: 13px;
+    margin: 0 0 28px;
+}
+
+.change-password-field {
+    margin-bottom: 18px;
+}
+
+.change-password-field label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333333;
+    margin-bottom: 7px;
+}
+
+.change-password-field input {
+    width: 100%;
+    height: 43px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid #CCCCCC;
+    border-radius: 6px;
+    font-size: 15px;
+    outline: none;
+}
+
+.change-password-field input:focus {
+    border-color: #0756A5;
+    box-shadow: 0 0 0 2px rgba(7, 86, 165, 0.10);
+}
+
+.change-password-submit {
+    width: 100%;
+    min-height: 44px;
+    border: none;
+    border-radius: 6px;
+    background: #0756A5;
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.change-password-submit:hover {
+    background: #F28C28;
+}
+
+.change-password-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.change-password-message {
+    min-height: 20px;
+    font-size: 13px;
+    text-align: center;
+    margin: 12px 0;
+}
+
+.change-password-message.success {
+    color: #15803D;
+}
+
+.change-password-message.error {
+    color: #DC2626;
+}
+
+.change-password-home {
+    display: block;
+    text-align: center;
+    margin-top: 23px;
+    color: #0756A5;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.change-password-home:hover {
+    color: #F28C28;
+}
+
+@media (max-width: 480px) {
+    .change-password-card {
+        padding: 24px 18px;
+    }
+
+    .change-password-card h1 {
+        font-size: 21px;
+    }
+}

@@ -1,0 +1,58 @@
+
+<div class="data-category sukien-page">
+    <h2>CẬP NHẬT HOẠT ĐỘNG</h2>
+
+    <form id="suKienForm">
+        <input type="hidden" id="suKienId">
+
+        <div class="form-group">
+            <label for="suKienTieuDe">Tiêu đề</label>
+            <input type="text" id="suKienTieuDe" required
+                   placeholder="Nhập tiêu đề hoạt động">
+        </div>
+
+        <div class="form-group">
+            <label for="suKienLink">Link (MP4 / YouTube)</label>
+            <input type="text" id="suKienLink"
+                   placeholder="Nhập link video nếu có">
+        </div>
+
+        
+	<div class="form-group">
+    	<label for="suKienAnh">Ảnh hoạt động</label>
+    	<input type="file"
+           id="suKienAnh"
+           accept="image/*"
+           multiple>
+   	 <div id="suKienPreview" class="media-preview"></div>
+	</div>
+
+        <div class="form-actions">
+            <button type="submit" id="suKienSubmit">Thêm</button>
+            <button type="button" id="suKienCancel" hidden>Hủy sửa</button>
+        </div>
+    </form>
+
+    <div id="suKienMessage"></div>
+
+    <h3>Danh sách hoạt động</h3>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Ảnh</th>
+                    <th>Tiêu đề</th>
+                    <th>Link</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="suKienList">
+                <tr>
+                    <td colspan="5">Đang tải dữ liệu...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

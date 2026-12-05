@@ -1,0 +1,671 @@
+<div class="teacher-grading-page" data-teacher-chamkiemtra>
+    <style>
+        .teacher-grading-page {
+            --cg-blue: #14558b;
+            --cg-ink: #203247;
+            --cg-muted: #718096;
+            --cg-line: #e3eaf1;
+            color: var(--cg-ink);
+            font-size: 14px;
+        }
+
+        .teacher-grading-page * {
+            box-sizing: border-box;
+        }
+
+        .cg-header {
+            margin-bottom: 18px;
+        }
+
+        .cg-header h2 {
+            margin: 0;
+            color: #164c78;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .cg-header p {
+            margin: 6px 0 0;
+            color: var(--cg-muted);
+            font-size: 13px;
+        }
+
+        .cg-panel {
+            padding: 18px;
+            margin-bottom: 16px;
+            background: #fff;
+            border: 1px solid var(--cg-line);
+            border-radius: 13px;
+            box-shadow: 0 4px 16px rgba(26, 65, 99, .045);
+        }
+
+        .cg-panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .cg-panel-heading h3 {
+            margin: 0;
+            color: #24445f;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .cg-panel-heading p {
+            margin: 4px 0 0;
+            color: var(--cg-muted);
+            font-size: 12px;
+        }
+
+        .cg-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .cg-field {
+            display: grid;
+            gap: 6px;
+            color: #42576b;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .cg-field select,
+        .cg-score-input,
+        .cg-comment {
+            width: 100%;
+            min-height: 39px;
+            padding: 9px 11px;
+            color: #24384c;
+            background: #fff;
+            border: 1px solid #d9e3ec;
+            border-radius: 8px;
+            font: inherit;
+            outline: none;
+        }
+
+        .cg-field select:focus,
+        .cg-score-input:focus,
+        .cg-comment:focus {
+            border-color: #5aa2d1;
+            box-shadow: 0 0 0 3px rgba(50, 137, 194, .12);
+        }
+
+        .cg-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 22px;
+            padding: 12px 14px;
+            background: #f3f8fc;
+            border-radius: 9px;
+            color: #476176;
+            font-weight: 700;
+        }
+
+        .cg-summary strong {
+            color: #174f7c;
+        }
+
+        .cg-chart {
+            display: grid;
+            gap: 8px;
+        }
+
+        .cg-chart-row {
+            display: grid;
+            grid-template-columns: 46px minmax(70px, 1fr) 46px 62px;
+            align-items: center;
+            gap: 9px;
+            font-size: 12px;
+        }
+
+        .cg-chart-label {
+            color: #536a7d;
+            font-weight: 800;
+        }
+
+        .cg-chart-track {
+            height: 11px;
+            overflow: hidden;
+            background: #edf2f6;
+            border-radius: 99px;
+        }
+
+        .cg-chart-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #5aa8d7, #17669d);
+            border-radius: 99px;
+        }
+
+        .cg-chart-count,
+        .cg-chart-percent {
+            color: #506477;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .cg-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .cg-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        .cg-table th,
+        .cg-table td {
+            padding: 11px 10px;
+            border-bottom: 1px solid #eaf0f5;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .cg-table th {
+            color: #52697c;
+            background: #f5f8fb;
+            font-size: 11px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .cg-table td {
+            font-size: 13px;
+        }
+
+        .cg-table tbody tr:hover {
+            background: #f9fbfd;
+        }
+
+        .cg-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .cg-status.done {
+            color: #21804b;
+            background: #e9f7ef;
+        }
+
+        .cg-status.pending {
+            color: #a56516;
+            background: #fff5e7;
+        }
+
+        .cg-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            min-height: 35px;
+            padding: 8px 12px;
+            color: #34536d;
+            background: #fff;
+            border: 1px solid #d7e2eb;
+            border-radius: 8px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .cg-btn:hover {
+            background: #f3f8fc;
+        }
+
+        .cg-btn-primary {
+            color: #fff;
+            background: var(--cg-blue);
+            border-color: var(--cg-blue);
+        }
+
+        .cg-btn-primary:hover {
+            color: #fff;
+            background: #0f456f;
+        }
+
+        .cg-btn:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .cg-empty,
+        .cg-loading {
+            padding: 25px 12px;
+            color: #718096;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .cg-message {
+            display: none;
+            margin-bottom: 14px;
+            padding: 10px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .cg-message.show {
+            display: block;
+        }
+
+        .cg-message.error {
+            color: #a73535;
+            background: #fff0f0;
+            border: 1px solid #f3d1d1;
+        }
+
+        .cg-message.success {
+            color: #247443;
+            background: #eef9f1;
+            border: 1px solid #ccebd6;
+        }
+
+        .cg-detail-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 15px;
+        }
+
+        .cg-detail-top h3 {
+            margin: 0;
+            color: #1b4f78;
+            font-size: 17px;
+        }
+
+        .cg-detail-top p {
+            margin: 5px 0 0;
+            color: var(--cg-muted);
+            font-size: 12px;
+        }
+
+        .cg-exam-section {
+            margin-top: 18px;
+        }
+
+        .cg-exam-section h4 {
+            margin: 0 0 10px;
+            color: #24445f;
+            font-size: 14px;
+        }
+
+        .cg-essay-card {
+            padding: 15px;
+            margin: 13px 0;
+            background: #fff;
+            border: 1px solid var(--cg-line);
+            border-radius: 10px;
+        }
+
+        .cg-essay-title {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+            color: #294a65;
+            font-weight: 800;
+        }
+
+        .cg-question-content {
+            padding: 10px 12px;
+            overflow-wrap: anywhere;
+            background: #f7fafc;
+            border-radius: 8px;
+            line-height: 1.65;
+        }
+
+        .cg-answer-label {
+            margin: 13px 0 6px;
+            color: #52697c;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .cg-answer-content {
+            min-height: 48px;
+            padding: 11px 12px;
+            overflow-wrap: anywhere;
+            border: 1px solid #e5edf3;
+            border-radius: 8px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+        }
+
+        .cg-student-exam {
+            padding: 18px;
+            background: #fff;
+            border: 1px solid #e5eaf0;
+            border-radius: 12px;
+            line-height: 1.65;
+        }
+
+        .cg-student-exam p { margin: 10px 0; }
+        .cg-student-exam .cg-question-correct,
+        .cg-student-exam .cg-question-wrong {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 10px 12px;
+            border-left: 4px solid #198754;
+            border-radius: 8px;
+            background: #eaf8f0;
+            font-weight: 700;
+        }
+        .cg-student-exam .cg-question-wrong {
+            border-left-color: #c43d3d;
+            background: #fff0f0;
+        }
+        .cg-student-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            font-weight: 400;
+        }
+        .cg-student-option input {
+            flex: 0 0 auto;
+            margin-top: 4px;
+            accent-color: #64748b;
+        }
+        .cg-student-option.is-selected.is-correct,
+        .cg-student-option.is-answer-key {
+            border-color: #9be0b8;
+            background: #dff7e8;
+        }
+        .cg-student-option.is-selected.is-wrong {
+            border-color: #efaaaa;
+            background: #ffeded;
+        }
+        .cg-answer-result {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            margin-left: auto;
+            border-radius: 50%;
+            font-weight: 900;
+        }
+        .cg-answer-result.correct { color: #176b3b; background: #c5f0d5; }
+        .cg-answer-result.wrong { color: #a32222; background: #ffd4d4; }
+
+        .cg-mcq-card {
+            padding: 13px;
+            margin: 10px 0;
+            border: 1px solid var(--cg-line);
+            border-radius: 9px;
+            background: #fff;
+        }
+
+        .cg-mcq-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            margin-top: 9px;
+            color: #52697c;
+            font-size: 12px;
+        }
+
+        .cg-correct {
+            color: #21804b;
+            font-weight: 800;
+        }
+
+        .cg-wrong {
+            color: #b23a3a;
+            font-weight: 800;
+        }
+
+        .cg-grade-grid {
+            display: grid;
+            grid-template-columns: minmax(130px, .35fr) minmax(0, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .cg-grade-field {
+            display: grid;
+            gap: 6px;
+            color: #536a7d;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .cg-comment {
+            min-height: 39px;
+            resize: vertical;
+        }
+
+        .cg-detail-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 15px;
+            border-top: 1px solid var(--cg-line);
+        }
+
+        .cg-score-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            color: #52697c;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .cg-score-summary strong {
+            color: #174f7c;
+        }
+
+        .cg-teacher-sign {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #5b7184;
+            font-size: 12px;
+        }
+
+        .cg-teacher-sign img {
+            max-width: 130px;
+            max-height: 55px;
+            object-fit: contain;
+        }
+
+        @media (max-width: 700px) {
+            .cg-filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cg-panel {
+                padding: 14px;
+            }
+
+            .cg-header h2 {
+                font-size: 19px;
+            }
+
+            .cg-grade-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cg-chart-row {
+                grid-template-columns: 36px minmax(40px, 1fr) 30px 52px;
+                gap: 6px;
+            }
+        }
+    </style>
+
+    <div class="cg-header">
+        <h2>CHẤM BÀI KIỂM TRA (Trắc nghiệm - Tổng hợp - Tự luận)</h2>
+        <p>Quản lý bài đã nộp, chấm điểm tự luận và theo dõi kết quả kiểm tra.</p>
+    </div>
+
+    <div class="cg-message" id="cgMessage" role="status" aria-live="polite"></div>
+
+    <!-- BỘ LỌC -->
+    <section class="cg-panel">
+        <div class="cg-panel-heading">
+            <div>
+                <h3>Lọc bài kiểm tra</h3>
+                <p>Để trống bộ lọc để xem tất cả bài thi đã nộp của giáo viên.</p>
+            </div>
+
+            <button type="button" class="cg-btn" id="cgReload">
+                ↻ Làm mới
+            </button>
+        </div>
+
+        <div class="cg-filter-grid">
+            <label class="cg-field">
+                Lớp
+                <select id="cgClass">
+                    <option value="">-- Tất cả lớp --</option>
+                </select>
+            </label>
+
+            <label class="cg-field">
+                Môn thi
+                <select id="cgSubject">
+                    <option value="">-- Tất cả môn --</option>
+                </select>
+            </label>
+
+            <label class="cg-field">
+                Kỳ thi
+                <select id="cgTerm">
+                    <option value="">-- Tất cả kỳ thi --</option>
+                </select>
+            </label>
+
+            <label class="cg-field">
+                Hình thức thi
+                <select id="cgForm">
+                    <option value="">-- Tất cả hình thức --</option>
+                    <option value="multiple_choice">Trắc nghiệm</option>
+                    <option value="mixed">Tổng hợp</option>
+                    <option value="essay">Tự luận</option>
+                </select>
+            </label>
+        </div>
+    </section>
+
+    <!-- THỐNG KÊ -->
+    <section class="cg-panel">
+        <div class="cg-panel-heading">
+            <div>
+                <h3>📊 THỐNG KÊ CHẤM BÀI</h3>
+                <p>Thống kê theo danh sách bài đã nộp đang hiển thị.</p>
+            </div>
+        </div>
+
+        <div class="cg-summary">
+            <span>Tổng số bài: <strong id="cgTotal">0</strong></span>
+            <span>Đã chấm: <strong id="cgGraded">0</strong></span>
+            <span>Còn lại: <strong id="cgRemaining">0</strong></span>
+        </div>
+
+        <div style="height:15px"></div>
+
+        <div class="cg-chart" id="cgScoreChart">
+            <div class="cg-empty">Chưa có dữ liệu thống kê.</div>
+        </div>
+    </section>
+
+    <!-- DANH SÁCH BÀI NỘP -->
+    <section class="cg-panel" id="cgListPanel">
+        <div class="cg-panel-heading">
+            <div>
+                <h3>Danh sách bài kiểm tra đã nộp</h3>
+                <p id="cgListCaption">Đang tải danh sách...</p>
+            </div>
+        </div>
+
+        <div class="cg-table-wrap">
+            <table class="cg-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Họ tên sinh viên</th>
+                        <th>Mã đề</th>
+                        <th>Hình thức thi</th>
+                        <th>Điểm TN</th>
+                        <th>Điểm TL</th>
+                        <th>Tổng điểm</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+
+                <tbody id="cgSubmissionRows">
+                    <tr>
+                        <td colspan="9" class="cg-loading">Đang tải dữ liệu...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- MÀN HÌNH CHẤM TỪNG BÀI -->
+    <section class="cg-panel" id="cgGradingPanel" hidden>
+        <div class="cg-detail-top">
+            <div>
+                <h3 id="cgStudentTitle">Chấm bài sinh viên</h3>
+                <p id="cgStudentMeta"></p>
+            </div>
+
+            <button type="button" class="cg-btn" id="cgBack">
+                ← Quay lại danh sách
+            </button>
+        </div>
+
+        <section class="cg-exam-section">
+            <h4>NỘI DUNG ĐỀ THI</h4>
+            <div id="cgExamContent" class="cg-question-content"></div>
+        </section>
+
+        <section class="cg-exam-section" hidden>
+            <div id="cgMcqList"></div>
+        </section>
+
+        <section class="cg-exam-section">
+            <h4>Bài làm tự luận</h4>
+            <div id="cgEssayList"></div>
+        </section>
+
+        <div class="cg-detail-footer">
+            <div class="cg-score-summary">
+                <span>Điểm TN: <strong id="cgDetailTN">0</strong></span>
+                <span>Điểm TL: <strong id="cgDetailTL">0</strong></span>
+                <span>Tổng điểm: <strong id="cgDetailTotal">0</strong></span>
+            </div>
+
+            <div class="cg-teacher-sign" id="cgTeacherSignature"></div>
+
+            <button type="button" class="cg-btn cg-btn-primary" id="cgSaveGrade">
+                Lưu điểm chấm
+            </button>
+        </div>
+    </section>
+</div>

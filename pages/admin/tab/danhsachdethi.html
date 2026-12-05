@@ -1,0 +1,64 @@
+
+<section class="danhsachdethi-page">
+  <div class="dsdt-header">
+    <h2>DANH SÁCH ĐỀ THI</h2>
+    <span class="dsdt-count" data-role="count">Đang tải...</span>
+  </div>
+
+  <div class="dsdt-tools">
+    <input type="search" data-role="search"
+      placeholder="Tìm mã đề, giáo viên, môn học...">
+
+    <select data-role="teacher-filter">
+      <option value="">Tất cả giáo viên</option>
+    </select>
+
+    <select data-role="form-filter">
+      <option value="">Tất cả hình thức thi</option>
+      <option value="Trắc nghiệm">Trắc nghiệm</option>
+      <option value="Tự luận">Tự luận</option>
+      <option value="Vấn đáp">Vấn đáp</option>
+      <option value="Tổng hợp">Tổng hợp</option>
+    </select>
+
+    <select data-role="class-filter">
+      <option value="">Tất cả lớp</option>
+    </select>
+
+    <select data-role="subject-filter">
+      <option value="">Tất cả môn học</option>
+    </select>
+
+    <select data-role="period-filter">
+      <option value="">Tất cả kỳ thi</option>
+    </select>
+  </div>
+
+  <div class="dsdt-message" data-role="message">
+    Đang tải dữ liệu đề thi...
+  </div>
+
+  <div class="dsdt-table-wrap">
+    <table class="dsdt-table">
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th>Giáo viên</th>
+          <th>Mã đề</th>
+          <th>Hình thức</th>
+          <th>Loại đề</th>
+          <th>Môn học</th>
+          <th>Lớp</th>
+          <th>Kỳ thi</th>
+          <th>Ngày thi</th>
+          <th>Thời lượng</th>
+          <th>Trạng thái</th>
+          <th>Nội dung</th>
+        </tr>
+      </thead>
+      <tbody data-role="tbody"></tbody>
+    </table>
+  </div>
+
+  <div data-role="modal-root"></div>
+</section>

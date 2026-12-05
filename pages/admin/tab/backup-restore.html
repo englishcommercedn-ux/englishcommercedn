@@ -1,0 +1,24 @@
+<section class="admin-tool-page" data-admin-backup>
+  <header class="admin-tool-heading">
+    <div><span class="admin-tool-kicker">SYSTEM DATA</span><h2>💾 BACKUP &amp; RESTORE</h2>
+      <p>Sao lưu toàn bộ Realtime Database thành tệp JSON hoặc khôi phục từ bản sao lưu.</p></div>
+  </header>
+  <div class="admin-tool-warning"><strong>Chú ý:</strong> Khôi phục toàn bộ sẽ thay thế dữ liệu RTDB hiện tại. Trước khi khôi phục, hệ thống tự tải một bản sao lưu hiện trạng về máy.</div>
+  <div class="admin-tool-grid">
+    <article class="admin-tool-card">
+      <h3>📥 Sao lưu dữ liệu</h3>
+      <p>Đọc dữ liệu gốc từ Realtime Database và xuất thành tệp JSON có thời gian tạo.</p>
+      <button type="button" class="admin-tool-btn" data-action="backup">Tạo bản sao lưu</button>
+    </article>
+    <article class="admin-tool-card">
+      <h3>📤 Khôi phục dữ liệu</h3>
+      <p>Chọn tệp JSON đã sao lưu. Chỉ chấp nhận dữ liệu dạng object ở cấp gốc.</p>
+      <input type="file" accept=".json,application/json" data-role="restore-file">
+      <label class="admin-tool-confirm-label">Nhập chính xác <b>PHUC HOI TOAN BO</b> để xác nhận</label>
+      <input type="text" autocomplete="off" data-role="restore-confirm" placeholder="PHUC HOI TOAN BO">
+      <button type="button" class="admin-tool-btn danger" data-action="restore">Khôi phục toàn bộ RTDB</button>
+    </article>
+  </div>
+  <div class="admin-tool-message" data-role="message" aria-live="polite"></div>
+  <p class="admin-tool-footnote">Tệp sao lưu được tải trực tiếp về máy Admin; hệ thống không tự gửi bản sao lưu lên Google Drive.</p>
+</section>

@@ -1,0 +1,288 @@
+<section class="sv-report" data-bao-cao-thuc-hanh>
+    <header class="sv-report-header">
+        <div>
+            <span class="sv-report-eyebrow">STUDENT WORKSPACE</span>
+            <h1>BÁO CÁO THỰC HÀNH – THỰC TẬP</h1>
+            <p>Quản lý và lưu trữ nội dung báo cáo thực hành, thực tập của bạn.</p>
+        </div>
+        <div class="sv-report-header-icon">📑</div>
+    </header>
+
+    <div class="sv-report-message" data-report-message hidden></div>
+
+    <section class="sv-report-profile">
+        <div class="sv-report-profile-item">
+            <span>Mã sinh viên</span>
+            <strong data-report-uid>Đang tải...</strong>
+        </div>
+        <div class="sv-report-profile-item">
+            <span>Họ và tên</span>
+            <strong data-report-name>Đang tải...</strong>
+        </div>
+        <div class="sv-report-profile-item">
+            <span>Lớp</span>
+            <strong data-report-class>Đang tải...</strong>
+        </div>
+    </section>
+
+    <section class="sv-report-form-card">
+        <div class="sv-report-section-heading">
+            <div>
+                <span class="sv-report-step">01</span>
+                <div>
+                    <h2>Thông tin báo cáo</h2>
+                    <p>Nhập thông tin cho báo cáo thực hành – thực tập.</p>
+                </div>
+            </div>
+            <span class="sv-report-mode" data-report-mode>Thêm báo cáo mới</span>
+        </div>
+
+        <form data-report-form>
+            <div class="sv-report-form-grid">
+                <label class="sv-report-field">
+                    <span>Môn học <b>*</b></span>
+                    <select data-report-subject required>
+                        <option value="">Đang tải danh mục...</option>
+                    </select>
+                </label>
+
+                <label class="sv-report-field">
+                    <span>Ngày thực hành – thực tập <b>*</b></span>
+                    <input type="date" data-report-date required>
+                </label>
+
+                <label class="sv-report-field sv-report-field-full">
+                    <span>Tên báo cáo <b>*</b></span>
+                    <input
+                        type="text"
+                        data-report-title
+                        maxlength="250"
+                        placeholder="Nhập tên báo cáo..."
+                        required
+                    >
+                </label>
+            </div>
+
+
+<!-- =====================================================
+     CÁC LIÊN KẾT MEDIA: MP3 / MP4 / YOUTUBE
+===================================================== -->
+<section class="sv-report-media-groups" aria-label="Liên kết media của báo cáo">
+
+    <!-- MP3 -->
+    <div class="sv-report-media-group" data-report-media-group="mp3">
+        <h3>🎧 Link MP3 – Âm thanh</h3>
+
+        <div class="sv-report-media-add-row">
+            <input
+                type="url"
+                data-report-media-input="mp3"
+                placeholder="Dán link MP3 (https://...)"
+                autocomplete="url"
+            >
+            <button type="button" data-report-media-add="mp3">
+                ＋ Thêm
+            </button>
+        </div>
+
+        <div class="sv-report-media-list" data-report-media-list="mp3"></div>
+    </div>
+
+    <!-- MP4 -->
+    <div class="sv-report-media-group" data-report-media-group="mp4">
+        <h3>🎥 Link MP4 – Video</h3>
+
+        <div class="sv-report-media-add-row">
+            <input
+                type="url"
+                data-report-media-input="mp4"
+                placeholder="Dán link MP4 (https://...)"
+                autocomplete="url"
+            >
+            <button type="button" data-report-media-add="mp4">
+                ＋ Thêm
+            </button>
+        </div>
+
+        <div class="sv-report-media-list" data-report-media-list="mp4"></div>
+    </div>
+
+    <!-- YOUTUBE -->
+    <div class="sv-report-media-group" data-report-media-group="youtube">
+        <h3>▶️ Link YouTube</h3>
+
+        <div class="sv-report-media-add-row">
+            <input
+                type="url"
+                data-report-media-input="youtube"
+                placeholder="Dán link video YouTube (https://...)"
+                autocomplete="url"
+            >
+            <button type="button" data-report-media-add="youtube">
+                ＋ Thêm
+            </button>
+        </div>
+
+        <div class="sv-report-media-list" data-report-media-list="youtube"></div>
+    </div>
+
+</section>
+
+            <div class="sv-report-editor-section">
+                <div class="sv-report-editor-heading">
+                    <div>
+                        <span class="sv-report-step">02</span>
+                        <div>
+                            <h2>Nội dung thực tập – thực hành</h2>
+                            <p>Soạn nội dung, chèn hình ảnh và tài liệu trực tiếp tại vị trí con trỏ.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sv-report-toolbar">
+                    <button type="button" data-report-command="bold" title="In đậm"><b>B</b></button>
+                    <button type="button" data-report-command="italic" title="In nghiêng"><i>I</i></button>
+                    <button type="button" data-report-command="underline" title="Gạch chân"><u>U</u></button>
+                    <span class="sv-report-toolbar-divider"></span>
+
+                    <select data-report-format title="Định dạng đoạn">
+                        <option value="P">Văn bản</option>
+                        <option value="H1">Tiêu đề 1</option>
+                        <option value="H2">Tiêu đề 2</option>
+                        <option value="H3">Tiêu đề 3</option>
+                        <option value="BLOCKQUOTE">Trích dẫn</option>
+                    </select>
+
+                    <button type="button" data-report-command="insertUnorderedList" title="Danh sách">☷</button>
+                    <button type="button" data-report-command="insertOrderedList" title="Danh sách số">1.</button>
+                    <button type="button" data-report-command="justifyLeft" title="Căn trái">⇤</button>
+                    <button type="button" data-report-command="justifyCenter" title="Căn giữa">↔</button>
+                    <button type="button" data-report-command="justifyRight" title="Căn phải">⇥</button>
+
+                    <label class="sv-report-color" title="Màu chữ">
+                        A
+                        <input type="color" data-report-color value="#26384a">
+                    </label>
+
+                    <span class="sv-report-toolbar-divider"></span>
+
+                    <button type="button" class="sv-report-tool-primary" data-report-insert-image>
+                        🖼️ Chèn ảnh
+                    </button>
+                    <button type="button" class="sv-report-tool-primary" data-report-insert-link>
+                        🔗 Chèn link
+                    </button>
+
+                    <input
+                        type="file"
+                        accept="image/*"
+                        data-report-image-file
+                        hidden
+                    >
+                </div>
+
+                <div class="sv-report-editor-wrap">
+                    <div
+                        class="sv-report-editor"
+                        data-report-editor
+                        contenteditable="true"
+                        spellcheck="true"
+                        data-placeholder="Nhập nội dung báo cáo thực hành – thực tập tại đây..."
+                    ></div>
+                </div>
+
+                <div class="sv-report-editor-note">
+                    <span>💡</span>
+                    <span>
+                        Ảnh được tải lên Google Drive. Link Google Drive, FlipHTML5,
+                        YouTube và các tài liệu khác được chèn trực tiếp vào nội dung.
+                    </span>
+                </div>
+            </div>
+
+            <div class="sv-report-form-actions">
+                <button type="button" class="sv-report-btn sv-report-btn-light" data-report-cancel hidden>
+                    Hủy chỉnh sửa
+                </button>
+                <button type="button" class="sv-report-btn sv-report-btn-preview" data-report-preview>
+                    👁 Xem trước
+                </button>
+                <button type="submit" class="sv-report-btn sv-report-btn-submit" data-report-submit>
+                    ＋ Thêm
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="sv-report-list-section">
+        <div class="sv-report-section-heading">
+            <div>
+                <span class="sv-report-step">03</span>
+                <div>
+                    <h2>Danh sách báo cáo</h2>
+                    <p>Các báo cáo đã được lưu trong tài khoản của bạn.</p>
+                </div>
+            </div>
+            <span class="sv-report-count" data-report-count>0 báo cáo</span>
+        </div>
+
+        <div class="sv-report-list" data-report-list>
+            <div class="sv-report-empty">
+                <span>📂</span>
+                <strong>Đang tải danh sách báo cáo...</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hộp thoại chèn đường dẫn -->
+    <div class="sv-report-dialog" data-report-link-dialog hidden>
+        <div class="sv-report-dialog-backdrop" data-report-dialog-close></div>
+        <div class="sv-report-dialog-card">
+            <div class="sv-report-dialog-heading">
+                <div>
+                    <h3>Chèn liên kết tài liệu</h3>
+                    <p>Dán đường dẫn Google Drive, FlipHTML5, YouTube hoặc website.</p>
+                </div>
+                <button type="button" data-report-dialog-close>×</button>
+            </div>
+
+            <label class="sv-report-field">
+                <span>Tên tài liệu</span>
+                <input type="text" data-report-link-title placeholder="Tên tài liệu (không bắt buộc)">
+            </label>
+
+            <label class="sv-report-field">
+                <span>Đường dẫn <b>*</b></span>
+                <input type="url" data-report-link-url placeholder="https://..." required>
+            </label>
+
+            <div class="sv-report-dialog-actions">
+                <button type="button" class="sv-report-btn sv-report-btn-light" data-report-dialog-close>Hủy</button>
+                <button type="button" class="sv-report-btn sv-report-btn-submit" data-report-link-insert>Chèn vào nội dung</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hộp thoại xem trước -->
+    <div class="sv-report-preview-modal" data-report-preview-modal hidden>
+        <div class="sv-report-preview-backdrop" data-report-preview-close></div>
+        <div class="sv-report-preview-window">
+            <div class="sv-report-preview-header">
+                <div>
+                    <span>PREVIEW</span>
+                    <h2>Xem trước báo cáo</h2>
+                </div>
+                <button type="button" data-report-preview-close>×</button>
+            </div>
+
+            <div class="sv-report-preview-meta" data-report-preview-meta></div>
+            <article class="sv-report-preview-content" data-report-preview-content></article>
+
+            <div class="sv-report-preview-footer">
+                <button type="button" class="sv-report-btn sv-report-btn-light" data-report-preview-close>
+                    Đóng xem trước
+                </button>
+            </div>
+        </div>
+    </div>
+</section>

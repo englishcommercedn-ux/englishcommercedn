@@ -1,0 +1,67 @@
+
+<section class="teacher-xemdiem" data-teacher-xemdiem>
+  <header class="xd-header">
+    <div>
+      <p class="xd-eyebrow">SỔ ĐIỂM • GIÁO VIÊN</p>
+      <h2>Bảng điểm sinh viên</h2>
+      <p class="xd-subtitle">Dữ liệu điểm theo các kỳ kiểm tra thực tế có phát sinh</p>
+    </div>
+    <button type="button" id="xdReload" class="xd-btn xd-btn-light">↻ Làm mới</button>
+  </header>
+
+  <section class="xd-panel">
+    <div class="xd-filter-grid">
+      <label class="xd-field">
+        <span>Lớp</span>
+        <select id="xdClass">
+          <option value="">-- Chọn lớp --</option>
+        </select>
+      </label>
+      <label class="xd-field">
+        <span>Môn học</span>
+        <select id="xdSubject">
+          <option value="">-- Chọn môn học --</option>
+        </select>
+      </label>
+      <div class="xd-export-wrap">
+        <button type="button" id="xdExport" class="xd-btn xd-btn-primary" disabled>📊 Xuất bảng điểm Excel</button>
+      </div>
+    </div>
+    <div id="xdMessage" class="xd-message" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="xd-panel xd-results-panel">
+    <div class="xd-results-heading">
+      <div>
+        <h3 id="xdTableTitle">Bảng điểm</h3>
+        <p id="xdTableCaption">Vui lòng chọn lớp và môn học để xem bảng điểm.</p>
+      </div>
+      <span id="xdStudentCount" class="xd-count">0 sinh viên</span>
+    </div>
+
+    <div class="xd-table-wrap">
+      <table class="xd-table" id="xdTable">
+        <thead id="xdHead">
+          <tr>
+            <th>STT</th>
+            <th>TÊN SINH VIÊN</th>
+            <th>LỚP</th>
+            <th>MÔN HỌC</th>
+          </tr>
+        </thead>
+        <tbody id="xdRows">
+          <tr>
+            <td class="xd-empty" colspan="4">
+              Chọn lớp và môn học để tải bảng điểm.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="xd-note">
+      Chỉ hiển thị các kỳ có phát sinh điểm của giáo viên. Mỗi kỳ và loại điểm có một cột;
+      bảng không tự cộng điểm, tính trung bình hoặc tính điểm cuối kỳ.
+    </p>
+  </section>
+</section>

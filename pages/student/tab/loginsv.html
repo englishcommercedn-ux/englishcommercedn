@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập Sinh viên</title>
+  <link rel="stylesheet" href="../css/student.css">
+</head>
+<body class="student-auth-page">
+
+  <main class="student-auth-container">
+    <section class="student-auth-card">
+
+      <div class="student-auth-logo">🎓</div>
+
+      <h1>SINH VIÊN</h1>
+      <p class="student-auth-subtitle">
+        ĐĂNG NHẬP HỆ THỐNG
+      </p>
+
+      <form id="studentLoginForm">
+        <div class="student-auth-field">
+          <label for="studentUsername">Tên đăng nhập</label>
+          <input
+            type="text"
+            id="studentUsername"
+            name="username"
+            placeholder="Nhập tên đăng nhập"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="student-auth-field">
+          <label for="studentPassword">Mật khẩu</label>
+          <input
+            type="password"
+            id="studentPassword"
+            name="password"
+            placeholder="Nhập mật khẩu"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button type="submit" class="student-auth-submit">
+          ĐĂNG NHẬP
+        </button>
+      </form>
+
+      <div class="student-auth-switch">
+        Chưa có tài khoản?
+        <a href="registersv.html">Đăng ký tại đây</a>
+      </div>
+
+      <a href="../../../index.html" class="student-auth-home">
+        ← Trở về trang chủ
+      </a>
+
+    </section>
+  </main>
+<script type="module" src="../js/studentAuth.js"></script>
+</body>
+</html>

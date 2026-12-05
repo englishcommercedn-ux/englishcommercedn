@@ -1,0 +1,81 @@
+<section class="danhsachgv-page">
+  <style>
+    .danhsachgv-page{color:var(--text-color,#222)}.dsgv-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.dsgv-header h2{margin:0;font-size:20px}.dsgv-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.dsgv-tools input,.dsgv-tools select{min-width:190px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#222}.dsgv-table-wrap{width:100%;overflow:auto}.dsgv-table{width:100%;border-collapse:collapse;min-width:900px}.dsgv-table th,.dsgv-table td{padding:10px 9px;border:1px solid #e2e8f0;text-align:left;vertical-align:middle}.dsgv-table th{background:#f1f5f9;white-space:nowrap}.dsgv-actions{display:flex;gap:6px;flex-wrap:wrap}.dsgv-btn{border:0;border-radius:6px;padding:7px 11px;cursor:pointer}.dsgv-view{background:#e0f2fe;color:#075985}.dsgv-reset{background:#fff1db;color:#92400e}.dsgv-muted{color:#64748b}.dsgv-overlay{position:fixed;inset:0;background:#0008;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}.dsgv-modal{background:#fff;color:#1e293b;width:min(620px,100%);max-height:90vh;overflow:auto;border-radius:12px;padding:20px;box-shadow:0 15px 45px #0003}.dsgv-modal h3{margin:0 0 16px}.dsgv-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dsgv-profile-item{padding:9px;background:#f8fafc;border-radius:7px;overflow-wrap:anywhere}.dsgv-profile-item strong{display:block;font-size:12px;color:#64748b;margin-bottom:4px}.dsgv-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.dsgv-primary{background:#2563eb;color:white}.dsgv-secondary{background:#e2e8f0;color:#1e293b}.dsgv-password{font-size:20px;font-weight:700;letter-spacing:1px;padding:13px;background:#f1f5f9;border-radius:8px;overflow-wrap:anywhere}.dsgv-message{margin:10px 0;color:#64748b}.dsgv-avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;margin-bottom:12px}@media(max-width:560px){.dsgv-profile-grid{grid-template-columns:1fr}}
+
+/* ===== DANH SÁCH GIÁO VIÊN: GIỮ CÁC TRƯỜNG TRÊN MỘT DÒNG ===== */
+
+/* Thanh tìm kiếm và lọc lớp */
+.dsgv-tools {
+    display: flex;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.dsgv-tools input,
+.dsgv-tools select {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* Bảng giáo viên: không cho nội dung ô tự xuống dòng */
+.dsgv-table {
+    width: 100%;
+    min-width: 1100px;
+    table-layout: auto;
+}
+
+.dsgv-table th,
+.dsgv-table td {
+    white-space: nowrap !important;
+    vertical-align: middle;
+}
+
+/* Các nút thao tác nằm cùng một hàng */
+.dsgv-actions {
+    display: flex;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.dsgv-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* Không để tiêu đề và số lượng giáo viên xuống dòng */
+.dsgv-header {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+/* Màn hình nhỏ: cuộn ngang thay vì làm vỡ bố cục */
+.dsgv-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.dsgv-page {
+    min-width: 0;
+}
+
+  </style>
+  <div class="dsgv-header"><h2>DANH SÁCH GIÁO VIÊN</h2><span class="dsgv-muted" data-role="count"></span></div>
+  <div class="dsgv-tools">
+    <input type="search" data-role="search" placeholder="Tìm username, họ tên, điện thoại..." aria-label="Tìm giáo viên">
+    <select data-role="specialization-filter" aria-label="Lọc theo chuyên môn">
+    <option value="">Lọc theo chuyên môn</option>
+</select>
+  </div>
+  <div class="dsgv-message" data-role="message">Đang tải danh sách giáo viên...</div>
+  <div class="dsgv-table-wrap"><table class="dsgv-table">
+    <thead><tr><th>STT</th><th>ID</th><th>username</th><th>Họ và tên</th><th>Điện thoại</th><th>Chuyên Môn</th><th>Hồ sơ</th><th>Pass</th></tr></thead>
+    <tbody data-role="tbody"></tbody>
+  </table></div>
+  <div data-role="modal-root"></div>
+</section>

@@ -1,0 +1,98 @@
+<div class="teacher-thongbao-page" data-teacher-thongbao>
+
+    <div class="teacher-page-heading">
+        <h2>📘 CẬP NHẬT THÔNG BÁO CHO SINH VIÊN</h2>
+        <p>Soạn và quản lý thông báo gửi đến sinh viên theo từng lớp</p>
+    </div>
+
+    <section class="thongbao-form-card">
+
+        <div class="thongbao-form-grid">
+
+            <div class="thongbao-field">
+                <label for="tbLop">Chọn lớp</label>
+                <select id="tbLop">
+                    <option value="">Đang tải danh sách lớp...</option>
+                </select>
+            </div>
+
+            <div class="thongbao-field">
+                <label for="tieude">Tiêu đề thông báo</label>
+                <input
+                    type="text"
+                    id="tieude"
+                    placeholder="Nhập tiêu đề thông báo..."
+                >
+            </div>
+
+        </div>
+
+        <div class="thongbao-field thongbao-content-field">
+            <label for="tbNoiDung">Nội dung thông báo</label>
+
+            <div class="thongbao-editor-toolbar">
+                <button type="button" data-command="bold" title="In đậm"><b>B</b></button>
+                <button type="button" data-command="italic" title="In nghiêng"><i>I</i></button>
+                <button type="button" data-command="underline" title="Gạch chân"><u>U</u></button>
+                <button type="button" data-command="insertUnorderedList" title="Danh sách">☷</button>
+                <button type="button" data-command="insertOrderedList" title="Danh sách đánh số">1.</button>
+            </div>
+
+            <div
+                id="tbNoiDung"
+                contenteditable="true"
+                data-placeholder="Nhập nội dung thông báo cho sinh viên..."
+            ></div>
+        </div>
+
+        <div class="thongbao-form-actions">
+            <button type="button" id="btnAdd" class="thongbao-btn primary">
+                ➕ Thêm thông báo
+            </button>
+
+            <button type="button" id="btnSave" class="thongbao-btn success" hidden>
+                💾 Lưu thay đổi
+            </button>
+
+            <button type="button" id="btnCancel" class="thongbao-btn secondary" hidden>
+                Hủy sửa
+            </button>
+        </div>
+
+    </section>
+
+    <section class="thongbao-list-card">
+
+        <div class="thongbao-list-heading">
+            <h3>📋 DANH SÁCH THÔNG BÁO</h3>
+            <span id="thongbaoCount">0 thông báo</span>
+        </div>
+
+        <div class="thongbao-table-wrap">
+            <table class="thongbao-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Ngày</th>
+                        <th>Lớp</th>
+                        <th>Tiêu đề</th>
+                        <th>Nội dung</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+
+                <tbody id="test_list">
+                    <tr>
+                        <td colspan="6" class="thongbao-empty">
+                            Đang tải danh sách thông báo...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <div id="thongbaoToast" class="thongbao-toast" role="status"></div>
+
+</div>

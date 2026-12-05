@@ -1,0 +1,55 @@
+<div class="xbt-container" data-teacher-xemvandap>
+    <div class="xbt-header">
+        <h2>XEM BÀI THI VẤN ĐÁP</h2>
+        <p>Xem lại nội dung bài thi, điểm và clip ghi hình của sinh viên.</p>
+    </div>
+
+    <div class="xbt-filter">
+        <div class="xbt-filter-item">
+            <label for="xbtLop">Lớp</label>
+            <select id="xbtLop">
+                <option value="">Đang tải lớp...</option>
+            </select>
+        </div>
+        <div class="xbt-filter-item">
+            <label for="xbtMonHoc">Môn thi</label>
+            <select id="xbtMonHoc">
+                <option value="">Đang tải môn học...</option>
+            </select>
+        </div>
+        <div class="xbt-filter-item">
+            <label for="xbtKyThi">Kỳ thi</label>
+            <select id="xbtKyThi">
+                <option value="">Đang tải kỳ thi...</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="xbtMessage" class="xbt-message" role="status"></div>
+
+    <section class="xbt-list-section">
+        <h3>DANH SÁCH BÀI THI</h3>
+        <div class="xbt-table-wrap">
+            <table class="xbt-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Họ tên SV</th>
+                        <th>Mã đề</th>
+                        <th>Ngày thi</th>
+                        <th>Hình thức thi</th>
+                        <th>Điểm</th>
+                        <th>Clip</th>
+                    </tr>
+                </thead>
+                <tbody id="xbtRows">
+                    <tr><td colspan="7" class="xbt-empty-cell">Chọn Lớp, Môn thi và Kỳ thi để tải danh sách.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="xbtReview" class="xbt-review" hidden>
+        <div class="xbt-empty">Chọn [Xem] ở một sinh viên để tải bài làm và clip ghi hình.</div>
+    </section>
+</div>

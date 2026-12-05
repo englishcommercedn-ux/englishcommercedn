@@ -1,0 +1,115 @@
+
+<div class="vd-page" data-xem-van-dap-sv>
+    <style>
+        .vd-page{width:100%;color:#172033;font-family:inherit}
+        .vd-header{margin-bottom:20px}
+        .vd-header h2{margin:0 0 6px;color:#123b68;font-size:22px;font-weight:800}
+        .vd-header p{margin:0;color:#64748b}
+        .vd-filters{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:14px;padding:16px;background:#f4f8fc;border:1px solid #dbe7f2;border-radius:12px;margin-bottom:16px}
+        .vd-filter label{display:block;font-weight:700;font-size:14px;margin-bottom:7px;color:#334155}
+        .vd-filter select{width:100%;min-height:42px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172033;font:inherit}
+        .vd-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
+        .vd-count{font-size:13px;color:#64748b}
+        .vd-refresh,.vd-close{border:0;border-radius:8px;padding:9px 14px;background:#164a7b;color:#fff;font-weight:700;cursor:pointer}
+        .vd-refresh:disabled{opacity:.6;cursor:wait}
+        .vd-table-wrap{width:100%;overflow-x:auto;border:1px solid #dbe3ec;border-radius:10px;background:#fff}
+        .vd-table{width:100%;border-collapse:collapse;min-width:850px}
+        .vd-table th{background:#eaf2fa;color:#183b5b;font-size:13px;text-align:center;padding:12px 10px;white-space:nowrap}
+        .vd-table td{padding:12px 10px;border-top:1px solid #e7edf3;text-align:center;font-size:14px}
+        .vd-table td.vd-left{text-align:left}
+        .vd-action{border:0;border-radius:7px;background:#164a7b;color:#fff;padding:8px 12px;font-weight:700;cursor:pointer;white-space:nowrap}
+        .vd-action:hover,.vd-refresh:hover,.vd-close:hover{filter:brightness(1.08)}
+        .vd-action:disabled{opacity:.6;cursor:wait}
+        .vd-empty{padding:24px!important;color:#64748b;text-align:center!important}
+        .vd-message{display:none;margin:10px 0;padding:10px 12px;border-radius:8px;background:#eff6ff;color:#1e40af;font-size:13px}
+        .vd-message.show{display:block}
+        .vd-message.error{background:#fef2f2;color:#b91c1c}
+        .vd-type{display:inline-block;padding:4px 8px;border-radius:6px;background:#eef4fb;color:#164a7b;font-size:12px;font-weight:700;white-space:nowrap}
+        .vd-score-cell{font-weight:800;color:#164a7b;white-space:nowrap}
+        .vd-status{display:inline-block;padding:4px 8px;border-radius:6px;background:#f1f5f9;color:#475569;font-size:12px;font-weight:700}
+        .vd-status.graded{background:#dcfce7;color:#166534}
+        .vd-review{margin-top:22px;padding:18px;border:1px solid #cbd9e8;border-radius:12px;background:#fff}
+        .vd-review[hidden]{display:none}
+        .vd-review-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+        .vd-review-top h3{margin:0;color:#164a7b;font-size:18px}
+        .vd-review-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;padding:12px;background:#f5f8fb;border-radius:8px;font-size:13px;margin-bottom:16px}
+        .vd-score-strip{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
+        .vd-score{padding:10px 14px;background:#edf5fc;border-radius:8px;font-weight:700;color:#164a7b}
+        .vd-section{margin-top:18px}
+        .vd-section h4{margin:0 0 10px;color:#164a7b}
+        .vd-exam-content{padding:14px;border:1px solid #e2e8f0;border-radius:8px;overflow-wrap:anywhere;line-height:1.65}
+        .vd-player-wrap{padding:14px;border:1px solid #dbe3ec;border-radius:10px;background:#f8fafc}
+        .vd-player{display:block;width:100%;max-height:520px;border-radius:8px;background:#111827}
+        .vd-player-note{margin:10px 0 0;color:#64748b;font-size:13px}
+        .vd-loading{padding:20px;text-align:center;color:#64748b}
+        .vd-note{color:#64748b;font-size:13px;margin-top:10px}
+        @media(max-width:640px){
+            .vd-filters{grid-template-columns:1fr}
+            .vd-review-meta{grid-template-columns:1fr}
+            .vd-review{padding:12px}
+            .vd-review-top{align-items:center}
+        }
+    </style>
+
+    <div class="vd-header">
+        <h2>XEM BÀI THI VẤN ĐÁP</h2>
+        <p>Xem lại kết quả và bản ghi các bài thi vấn đáp đã hoàn thành.</p>
+    </div>
+
+    <div class="vd-filters">
+        <div class="vd-filter">
+            <label for="vdSubject">Môn</label>
+            <select id="vdSubject">
+                <option value="">Tất cả môn học</option>
+            </select>
+        </div>
+
+        <div class="vd-filter">
+            <label for="vdTerm">Kỳ thi</label>
+            <select id="vdTerm">
+                <option value="">Tất cả kỳ thi</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="vdMessage" class="vd-message" role="status"></div>
+
+    <div class="vd-toolbar">
+        <span id="vdCount" class="vd-count">Đang tải danh sách...</span>
+        <button type="button" id="vdRefresh" class="vd-refresh">
+            ↻ Làm mới
+        </button>
+    </div>
+
+    <div class="vd-table-wrap">
+        <table class="vd-table">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>MÔN HỌC</th>
+                    <th>GIÁO VIÊN</th>
+                    <th>KỲ THI</th>
+                    <th>HÌNH THỨC THI</th>
+                    <th>ĐIỂM</th>
+                    <th>HÀNH ĐỘNG</th>
+                </tr>
+            </thead>
+            <tbody id="vdRows">
+                <tr>
+                    <td colspan="7" class="vd-empty">Đang tải dữ liệu...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <section id="vdReview" class="vd-review" hidden>
+        <div class="vd-review-top">
+            <h3 id="vdReviewTitle">BÀI THI VẤN ĐÁP</h3>
+            <button type="button" id="vdCloseReview" class="vd-close">
+                Đóng
+            </button>
+        </div>
+
+        <div id="vdReviewContent"></div>
+    </section>
+</div>

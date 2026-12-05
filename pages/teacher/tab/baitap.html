@@ -1,0 +1,187 @@
+
+<div class="teacher-baigiang-page" data-teacher-baitap>
+  <div class="bg-page-header">
+    <div>
+      <h2>CẬP NHẬT BÀI TẬP</h2>
+      <p>Quản lý nội dung và tài liệu giảng dạy</p>
+    </div>
+  </div>
+
+  <section class="bg-panel">
+    <div class="bg-panel-heading">
+      <h3>Thông tin bài tập</h3>
+      <span class="bg-id-badge">ID: <b id="bgId">Tự động</b></span>
+    </div>
+
+    <div class="bg-form-grid">
+      <div class="bg-field">
+        <label for="bgMonHoc">Môn học *</label>
+        <select id="bgMonHoc">
+          <option value="">Đang tải môn học...</option>
+        </select>
+      </div>
+
+      <div class="bg-field">
+        <label for="bgLop">Lớp *</label>
+        <select id="bgLop">
+          <option value="">Đang tải lớp...</option>
+        </select>
+      </div>
+
+      <div class="bg-field bg-field-full">
+        <label for="bgTenBai">Tên bài tập *</label>
+        <input id="bgTenBai" type="text" placeholder="Nhập tên bài tập">
+      </div>
+
+      <div class="bg-field">
+        <label for="bgNgay">Ngày bài tập</label>
+        <input id="bgNgay" type="date">
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-panel">
+    <div class="bg-panel-heading">
+      <div>
+        <h3>Tài liệu và đa phương tiện</h3>
+        <p>Thêm một hoặc nhiều đường dẫn cho từng loại tài liệu</p>
+      </div>
+    </div>
+
+    <div class="bg-media-grid">
+      <div class="bg-media-group" data-media-group="mp3">
+        <div class="bg-media-heading">
+          <label><span>🎧</span> Tài liệu MP3</label>
+          <button type="button" class="bg-add-media" data-add-media="mp3">＋ Thêm link</button>
+        </div>
+        <div class="bg-media-list" id="bgMp3List"></div>
+      </div>
+
+      <div class="bg-media-group" data-media-group="mp4">
+        <div class="bg-media-heading">
+          <label><span>🎬</span> Video MP4</label>
+          <button type="button" class="bg-add-media" data-add-media="mp4">＋ Thêm link</button>
+        </div>
+        <div class="bg-media-list" id="bgMp4List"></div>
+      </div>
+
+      <div class="bg-media-group" data-media-group="youtube">
+        <div class="bg-media-heading">
+          <label><span>▶️</span> Video YouTube</label>
+          <button type="button" class="bg-add-media" data-add-media="youtube">＋ Thêm link</button>
+        </div>
+        <div class="bg-media-list" id="bgYoutubeList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-panel bg-editor-panel">
+    <div class="bg-panel-heading">
+      <div>
+        <h3>Nội dung bài tập</h3>
+        <p>Có thể sao chép và dán nội dung trực tiếp từ Microsoft Word</p>
+      </div>
+    </div>
+
+    <div class="bg-editor-note">
+      <span>💡</span>
+      Ưu tiên giữ định dạng Word: font chữ, màu sắc, bảng biểu, căn lề,
+      tiêu đề, danh sách và khoảng cách đoạn.
+    </div>
+
+    <div class="bg-editor-toolbar">
+      <button type="button" id="bgInsertLink">🔗 Chèn link tài liệu</button>
+      <button type="button" id="bgPreview">👁️ Preview bài tập</button>
+    </div>
+
+    <div
+      id="bgNoiDung"
+      class="bg-editor-content"
+      contenteditable="true"
+      spellcheck="false"
+      data-placeholder="Dán nội dung từ Word hoặc nhập nội dung bài tâp tại đây..."
+    ></div>
+  </section>
+
+  <div class="bg-form-actions">
+    <button type="button" id="bgAdd" class="bg-btn bg-btn-primary">＋ Thêm bài tập</button>
+    <button type="button" id="bgSave" class="bg-btn bg-btn-success" hidden>💾 Lưu thay đổi</button>
+    <button type="button" id="bgCancel" class="bg-btn bg-btn-light" hidden>Hủy chỉnh sửa</button>
+  </div>
+
+  <section class="bg-panel bg-list-panel">
+    <div class="bg-panel-heading">
+      <div>
+        <h3>Danh sách bài tập</h3>
+        <p id="bgCount">Đang tải dữ liệu...</p>
+      </div>
+    </div>
+
+    <div class="bg-table-wrap">
+      <table class="bg-table">
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>Tên bài tập</th>
+            <th>Môn học</th>
+            <th>Lớp</th>
+            <th>Ngày</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="bgList">
+          <tr><td colspan="6" class="bg-empty">Đang tải bài tập...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div id="bgToast" class="bg-toast" role="status"></div>
+
+  <!-- Hộp thoại chèn link -->
+  <div class="bg-modal" id="bgLinkModal" hidden>
+    <div class="bg-modal-backdrop" data-close-modal></div>
+    <div class="bg-modal-dialog bg-link-dialog">
+      <div class="bg-modal-header">
+        <h3>Chèn link tài liệu</h3>
+        <button type="button" class="bg-modal-close" data-close-modal>×</button>
+      </div>
+      <div class="bg-modal-body">
+        <label for="bgLinkTitle">Tên tài liệu</label>
+        <input id="bgLinkTitle" type="text" placeholder="Ví dụ: Bài 1 - Giới thiệu">
+
+        <label for="bgLinkUrl">Đường dẫn tài liệu *</label>
+        <input id="bgLinkUrl" type="url" placeholder="Dán link Google Drive, Slides, PPTX, FlipHTML5, HTML...">
+
+        <p class="bg-modal-help">
+          Hỗ trợ Google Drive PDF, Google Slides, PPTX, FlipHTML5 và trang HTML.
+          Tài liệu sẽ được chèn tại vị trí con trỏ trong nội dung.
+        </p>
+      </div>
+      <div class="bg-modal-actions">
+        <button type="button" class="bg-btn bg-btn-light" data-close-modal>Hủy</button>
+        <button type="button" class="bg-btn bg-btn-primary" id="bgConfirmLink">Chèn vào bài tập</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview toàn màn hình -->
+  <div class="bg-preview-modal" id="bgPreviewModal" hidden>
+    <div class="bg-preview-topbar">
+      <div>
+        <b>PREVIEW BÀI GIẢNG</b>
+        <span>Xem trước nội dung trước khi lưu</span>
+      </div>
+      <button type="button" id="bgClosePreview">✕ Đóng xem trước</button>
+    </div>
+    <div class="bg-preview-scroll">
+      <article class="bg-preview-document">
+        <header class="bg-preview-document-header">
+          <h1 id="bgPreviewTitle">Tên bài tập</h1>
+          <div id="bgPreviewMeta"></div>
+        </header>
+        <div id="bgPreviewContent" class="bg-preview-document-content"></div>
+      </article>
+    </div>
+  </div>
+</div>

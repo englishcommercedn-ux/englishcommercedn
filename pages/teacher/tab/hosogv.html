@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ sơ giáo viên</title>
+    <link rel="stylesheet" href="../css/teacher.css">
+</head>
+<body>
+
+<div class="teacher-profile-page">
+
+    <h2 class="teacher-profile-title">HỒ SƠ GIÁO VIÊN</h2>
+
+    <form id="teacherProfileForm">
+
+        <!-- ẢNH ĐẠI DIỆN -->
+        <section class="teacher-profile-avatar">
+            <div class="teacher-profile-avatar-preview">
+                <img id="teacherAvatarPreview"
+                     src=""
+                     alt="Avatar giáo viên">
+                <span id="teacherAvatarPlaceholder">AVATAR</span>
+            </div>
+
+            <div class="teacher-profile-avatar-actions">
+                <label for="teacherAvatar" class="teacher-profile-upload">
+                    Chọn ảnh
+                </label>
+                <input type="file" id="teacherAvatar"
+                       accept="image/*" hidden>
+
+                <button type="button" id="teacherDeleteAvatar"
+                        class="teacher-profile-delete">
+                    Xóa ảnh
+                </button>
+            </div>
+        </section>
+
+        <!-- THÔNG TIN CÁ NHÂN -->
+        <div class="teacher-profile-grid">
+
+            <div class="teacher-profile-field teacher-profile-full">
+                <label for="teacherProfileId">ID</label>
+                <input type="text" id="teacherProfileId"
+                       name="uid" readonly
+                       placeholder="ID được tạo sau khi đăng ký">
+            </div>
+
+            <div class="teacher-profile-field teacher-profile-full">
+                <label for="teacherFullName">Họ và tên</label>
+                <input type="text" id="teacherFullName"
+                       name="fullName"
+                       placeholder="Nhập họ và tên">
+            </div>
+
+            <div class="teacher-profile-field">
+                <label for="teacherGender">Giới tính</label>
+                <select id="teacherGender" name="gender">
+                    <option value="">-- Chọn --</option>
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
+                </select>
+            </div>
+
+            <div class="teacher-profile-field">
+                <label for="teacherBirthDate">Ngày sinh</label>
+                <input type="date" id="teacherBirthDate"
+                       name="birthDate">
+            </div>
+
+            <div class="teacher-profile-field">
+                <label for="teacherPhone">Điện thoại</label>
+                <input type="tel" id="teacherPhone"
+                       name="phone"
+                       placeholder="Nhập số điện thoại">
+            </div>
+
+            <div class="teacher-profile-field">
+                <label for="teacherGmail">Gmail</label>
+                <input type="email" id="teacherGmail"
+                       name="gmail"
+                       placeholder="Nhập địa chỉ Gmail">
+            </div>
+
+            <div class="teacher-profile-field">
+                <label for="teacherFacebook">Facebook</label>
+                <input type="url" id="teacherFacebook"
+                       name="facebook"
+                       placeholder="Đường dẫn Facebook">
+            </div>
+
+            <div class="teacher-profile-field">
+                <label for="teacherZalo">Zalo</label>
+                <input type="text" id="teacherZalo"
+                       name="zalo"
+                       placeholder="Số điện thoại Zalo">
+            </div>
+
+            <div class="teacher-profile-field teacher-profile-full">
+                <label for="teacherWorkplace">Nơi công tác</label>
+                <input type="text" id="teacherWorkplace"
+                       name="workplace"
+                       placeholder="Nhập nơi công tác">
+            </div>
+
+            <div class="teacher-profile-field">
+                <label for="teacherAcademicTitle">Học hàm</label>
+                <select id="teacherAcademicTitle"
+                        name="academicTitle">
+                    <option value="">-- Chọn học hàm --</option>
+                </select>
+            </div>
+
+            <div class="teacher-profile-field">
+                <label for="teacherSpecialization">Chuyên môn</label>
+                <select id="teacherSpecialization"
+                        name="specialization">
+                    <option value="">-- Chọn chuyên môn --</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- CHỮ KÝ -->
+        <section class="teacher-profile-signature">
+            <label for="teacherSignature">Chữ ký giáo viên</label>
+
+            <div class="teacher-profile-signature-box">
+                <input type="file" id="teacherSignature"
+                       name="signature"
+                       accept="image/*">
+                <p>Chọn ảnh chữ ký của giáo viên</p>
+            </div>
+        </section>
+
+        <!-- NÚT CHỨC NĂNG -->
+        <div class="teacher-profile-buttons">
+            <button type="submit" class="teacher-profile-save">
+                Cập nhật
+            </button>
+
+            <a href="../../../index.html"
+               class="teacher-profile-home">Home</a>
+
+            <button type="button"
+        class="teacher-profile-mypage"
+        onclick="window.location.href='teacher.html'">
+    	My page
+	</button>
+        </div>
+
+    </form>
+</div>
+<script type="module" src="../js/teacherAuth.js"></script>
+<script type="module" src="../js/teacherProfile.js"></script>
+</body>
+</html>

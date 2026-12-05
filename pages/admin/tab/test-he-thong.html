@@ -1,0 +1,37 @@
+<section class="admin-tool-page" data-admin-system-test>
+  <header class="admin-tool-heading"><div><span class="admin-tool-kicker">LOAD &amp; INTEGRATION TEST</span><h2>🧪 TEST HỆ THỐNG</h2>
+    <p>Dữ liệu giả lập được đánh dấu riêng, không tạo tài khoản Firebase Authentication.</p></div></header>
+  <div class="admin-tool-warning"><strong>Phạm vi:</strong> Tạo hồ sơ giả trong RTDB để đo tải đọc/ghi; Google Drive/Worker được kiểm tra bằng tệp của tài khoản Admin. Đây không phải mô phỏng 500 trình duyệt đăng nhập đồng thời.</div>
+  <div class="admin-tool-grid">
+    <article class="admin-tool-card">
+      <h3>👨‍🎓 1. Tạo học viên giả</h3>
+      <label>Số lượng học viên</label><select data-role="student-count"><option value="100">100 học viên</option><option value="500">500 học viên</option></select>
+      <label>Mã lớp (catalog/lop)</label><select data-role="class"><option value="">Đang tải lớp...</option></select>
+      <label>Mã môn (catalog/monhoc)</label><select data-role="subject"><option value="">Đang tải môn...</option></select>
+      <label>UID giáo viên (để gắn dữ liệu bài thi)</label><input data-role="teacher-uid" type="text" placeholder="Nhập UID giáo viên">
+      <label>Mã kỳ thi (catalog/kythi)</label><select data-role="term"><option value="">-- Không bắt buộc --</option></select>
+      <button type="button" class="admin-tool-btn" data-action="create">Tạo học viên test</button>
+    </article>
+    <article class="admin-tool-card">
+      <h3>📝 2. Giả lập nộp bài &amp; chấm bài</h3>
+      <p>Tạo bài nộp ở trạng thái chờ chấm; thao tác chấm sẽ cập nhật điểm hoàn tất theo từng học viên.</p>
+      <button type="button" class="admin-tool-btn" data-action="submit">Giả lập nộp bài</button>
+      <button type="button" class="admin-tool-btn secondary" data-action="grade">✅ Giả lập chấm bài</button>
+    </article>
+    <article class="admin-tool-card">
+      <h3>☁️ 3. Kiểm tra Google Drive / Worker</h3>
+      <label>Kích thước tệp (MB)</label><select data-role="file-size"><option value="1">1 MB</option><option value="5">5 MB</option><option value="10">10 MB</option><option value="20">20 MB</option><option value="30">30 MB</option></select>
+      <label>Số lượt chạy đồng thời</label><select data-role="file-loops"><option value="1">1 lượt đồng thời</option><option value="3">3 lượt đồng thời</option><option value="5">5 lượt đồng thời</option></select>
+      <button type="button" class="admin-tool-btn" data-action="drive">🚀 Upload / tải lại / xóa tệp test</button>
+      <p class="admin-tool-footnote">Tệp tạm dùng thư mục fileadmin của Admin và được xóa sau mỗi lượt. Nên bắt đầu 1 MB / 1 lượt; 5 lượt × 20 MB có thể dùng khoảng 100 MB bộ nhớ trình duyệt.</p>
+    </article>
+    <article class="admin-tool-card">
+      <h3>📊 4. Thống kê &amp; dọn dữ liệu</h3>
+      <p>Xem số lượng hồ sơ, bài nộp và trạng thái của các phiên test đã tạo.</p>
+      <button type="button" class="admin-tool-btn secondary" data-action="stats">📊 Thống kê dữ liệu test</button>
+      <button type="button" class="admin-tool-btn danger" data-action="delete">🗑 Xóa dữ liệu test</button>
+    </article>
+  </div>
+  <div class="admin-tool-message" data-role="message" aria-live="polite"></div>
+  <pre class="admin-test-log" data-role="log">Chưa có hoạt động kiểm thử.</pre>
+</section>

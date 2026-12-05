@@ -1,0 +1,260 @@
+
+<section class="teacher-view-profile" data-tab-module="/pages/teacher/js/viewTeacherProfile.js">
+
+    <style>
+        .teacher-view-profile {
+            width: 100%;
+            color: var(--text-color, #1f2937);
+        }
+
+        .teacher-view-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 22px;
+            background: #f0f5ff;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .teacher-view-avatar {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            background: #e5e7eb;
+        }
+
+        .teacher-view-avatar-placeholder {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: #dbeafe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+        }
+
+        .teacher-view-header h2 {
+            margin: 0 0 8px;
+            color: #1d4ed8;
+        }
+
+        .teacher-view-header p {
+            margin: 4px 0;
+        }
+
+        .teacher-view-section {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+
+        .teacher-view-section h3 {
+            margin: 0 0 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            color: #1d4ed8;
+            font-size: 17px;
+        }
+
+        .teacher-view-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px 24px;
+        }
+
+        .teacher-view-field {
+            min-width: 0;
+        }
+
+        .teacher-view-field label {
+            display: block;
+            color: #6b7280;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .teacher-view-field p {
+            margin: 0;
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+
+        .teacher-view-signature {
+            min-height: 130px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f9fafb;
+            border: 1px dashed #d1d5db;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .teacher-view-signature img {
+            max-width: 100%;
+            max-height: 160px;
+            object-fit: contain;
+        }
+
+        .teacher-view-empty {
+            color: #9ca3af;
+            font-style: italic;
+            font-weight: normal;
+        }
+
+        .teacher-view-status {
+            color: #15803d;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .teacher-view-header {
+                padding: 16px;
+                gap: 14px;
+            }
+
+            .teacher-view-avatar,
+            .teacher-view-avatar-placeholder {
+                width: 82px;
+                height: 82px;
+            }
+
+            .teacher-view-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .teacher-view-section {
+                padding: 15px;
+            }
+        }
+    </style>
+
+    <div class="teacher-view-header">
+
+        <div>
+            <img
+                id="viewTeacherAvatar"
+                class="teacher-view-avatar"
+                alt="Ảnh đại diện giáo viên"
+                hidden
+            >
+
+            <div
+                id="viewTeacherAvatarPlaceholder"
+                class="teacher-view-avatar-placeholder"
+            >👨‍🏫</div>
+        </div>
+
+        <div>
+            <h2 id="viewTeacherName">Đang tải hồ sơ...</h2>
+            <p id="viewTeacherTitle">Thông tin giáo viên</p>
+            <p id="viewTeacherWorkplace"></p>
+            <p id="viewTeacherUid"></p>
+        </div>
+
+    </div>
+
+    <div class="teacher-view-section">
+
+        <h3>👤 I. THÔNG TIN CÁ NHÂN</h3>
+
+        <div class="teacher-view-grid">
+
+            <div class="teacher-view-field">
+                <label>Họ và tên</label>
+                <p id="viewFullName"></p>
+            </div>
+
+            <div class="teacher-view-field">
+                <label>Giới tính</label>
+                <p id="viewGender"></p>
+            </div>
+
+            <div class="teacher-view-field">
+                <label>Ngày sinh</label>
+                <p id="viewBirthDate"></p>
+            </div>
+
+            <div class="teacher-view-field">
+                <label>Số điện thoại</label>
+                <p id="viewPhone"></p>
+            </div>
+
+            <div class="teacher-view-field">
+                <label>Gmail</label>
+                <p id="viewGmail"></p>
+            </div>
+
+            <div class="teacher-view-field">
+                <label>Facebook</label>
+                <p id="viewFacebook"></p>
+            </div>
+
+            <div class="teacher-view-field">
+                <label>Zalo</label>
+                <p id="viewZalo"></p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="teacher-view-section">
+
+        <h3>🏫 II. THÔNG TIN CÔNG TÁC</h3>
+
+        <div class="teacher-view-grid">
+
+            <div class="teacher-view-field">
+                <label>Nơi công tác</label>
+                <p id="viewWorkplace"></p>
+            </div>
+
+            <div class="teacher-view-field">
+                <label>Học hàm</label>
+                <p id="viewAcademicTitle"></p>
+            </div>
+
+            <div class="teacher-view-field">
+                <label>Chuyên môn</label>
+                <p id="viewSpecialization"></p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="teacher-view-section">
+
+        <h3>✍️ III. CHỮ KÝ GIÁO VIÊN</h3>
+
+        <div class="teacher-view-signature">
+
+            <img
+                id="viewTeacherSignature"
+                alt="Chữ ký giáo viên"
+                hidden
+            >
+
+            <p id="viewSignaturePlaceholder" class="teacher-view-empty">
+                Chưa cập nhật chữ ký
+            </p>
+
+        </div>
+
+        <p class="teacher-view-status">
+            <span>✓</span> Hồ sơ ở chế độ chỉ xem, không thể chỉnh sửa tại đây.
+        </p>
+
+    </div>
+
+</section>

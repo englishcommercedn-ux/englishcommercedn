@@ -1,0 +1,120 @@
+<section class="sv-hocbai" data-hoc-bai>
+    <div class="sv-hocbai-header">
+        <h2>📚 Bài Giảng – Bài Tập</h2>
+        <p>Chọn loại nội dung, giáo viên, lớp và môn học để xem tài liệu.</p>
+    </div>
+
+    <!-- BỘ LỌC -->
+    <div class="sv-hocbai-filter">
+        <div class="sv-hocbai-type">
+            <label class="sv-hocbai-radio">
+                <input type="radio" name="svHocBaiType" value="baigiang" checked>
+                <span>📖 Bài Giảng</span>
+            </label>
+
+            <label class="sv-hocbai-radio">
+                <input type="radio" name="svHocBaiType" value="baitap">
+                <span>✍️ Bài Tập</span>
+            </label>
+        </div>
+
+        <div class="sv-hocbai-selects">
+            <div class="sv-hocbai-field">
+                <label for="svHocBaiTeacher">Giáo viên </label>
+                <select id="svHocBaiTeacher">
+                    <option value="">Đang tải giáo viên...</option>
+                </select>
+            </div>
+
+            <div class="sv-hocbai-field">
+                <label for="svHocBaiClass">Lớp</label>
+                <select id="svHocBaiClass">
+                    <option value="">Đang tải lớp...</option>
+                </select>
+            </div>
+
+            <div class="sv-hocbai-field">
+                <label for="svHocBaiSubject">Môn học</label>
+                <select id="svHocBaiSubject">
+                    <option value="">Đang tải môn học...</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="button" id="svHocBaiLoad" class="sv-hocbai-load-btn">
+            🔎 Tải nội dung
+        </button>
+    </div>
+
+    <div class="sv-hocbai-message" id="svHocBaiMessage">
+    </div>
+
+    <!-- KHÔNG GIAN HỌC TẬP -->
+    <div class="sv-hocbai-workspace">
+
+        <!-- CỘT TRÁI: UNIT VÀ MEDIA -->
+        <aside class="sv-hocbai-left">
+
+            <div class="sv-hocbai-left-section">
+                <div class="sv-hocbai-section-heading">
+                    <span>📚</span>
+                    <strong>DANH SÁCH BÀI HỌC</strong>
+                </div>
+
+                <div class="sv-hocbai-results" id="svHocBaiResults">
+                    <div class="sv-hocbai-empty">
+                        <p>Chọn giáo viên, lớp và môn học để tải bài học.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sv-hocbai-left-section sv-hocbai-media-list-section">
+                <div class="sv-hocbai-section-heading">
+                   <strong>MEDIA BÀI HỌC</strong>
+                </div>
+
+                <div class="sv-hocbai-media-list" id="svHocBaiMediaList">
+                    <p class="sv-hocbai-muted">Chọn một bài học để xem media.</p>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- CỘT PHẢI: NỘI DUNG BÀI HỌC -->
+        <main class="sv-hocbai-main">
+            <div class="sv-hocbai-main-heading">
+                <strong>📖 NỘI DUNG BÀI HỌC</strong>
+            </div>
+
+            <div class="sv-hocbai-content" id="svHocBaiContent">
+                <div class="sv-hocbai-empty sv-hocbai-content-empty">
+                    <span>📘</span>
+                    <p>Chọn một bài học ở danh sách bên trái để xem nội dung tại đây.</p>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- MEDIA PLAYER NỔI -->
+    <div class="sv-hocbai-media" id="svHocBaiMedia">
+        <div class="sv-hocbai-media-head">
+            <strong id="svHocBaiMediaTitle">🎬 Media bài học</strong>
+
+            <div class="sv-hocbai-media-actions">
+                <button type="button" id="svHocBaiMediaToggle"
+                    aria-label="Thu nhỏ media" title="Thu nhỏ">−</button>
+
+                <button type="button" id="svHocBaiMediaMaximize"
+                    aria-label="Phóng to media" title="Phóng to">□</button>
+
+                <button type="button" id="svHocBaiMediaClose"
+                    aria-label="Đóng media" title="Đóng">×</button>
+            </div>
+        </div>
+
+        <div class="sv-hocbai-media-body" id="svHocBaiMediaBody">
+            <p>Chọn một media ở danh sách bên trái để phát.</p>
+        </div>
+    </div>
+</section>

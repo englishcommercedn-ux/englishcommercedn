@@ -1,0 +1,88 @@
+<div class="dm-page" data-diem-mon>
+    <style>
+        .dm-page{color:#172033;width:100%;font-family:inherit}
+        .dm-header{margin-bottom:20px}
+        .dm-header h2{margin:0 0 6px;color:#123b68;font-size:22px;font-weight:800}
+        .dm-header p{margin:0;color:#64748b}
+        .dm-filters{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:14px;padding:16px;background:#f4f8fc;border:1px solid #dbe7f2;border-radius:12px;margin-bottom:16px}
+        .dm-filter label{display:block;font-weight:700;font-size:14px;margin-bottom:7px;color:#334155}
+        .dm-filter select{width:100%;min-height:42px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172033;font:inherit}
+        .dm-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
+        .dm-count{font-size:13px;color:#64748b}
+        .dm-refresh,.dm-close{border:0;border-radius:8px;padding:9px 14px;background:#164a7b;color:#fff;font-weight:700;cursor:pointer}
+        .dm-refresh:disabled{opacity:.6;cursor:wait}
+        .dm-table-wrap{width:100%;overflow-x:auto;border:1px solid #dbe3ec;border-radius:10px;background:#fff}
+        .dm-table{width:100%;border-collapse:collapse;min-width:920px}
+        .dm-table th{background:#eaf2fa;color:#183b5b;font-size:13px;text-align:center;padding:12px 10px;white-space:nowrap}
+        .dm-table td{padding:12px 10px;border-top:1px solid #e7edf3;text-align:center;font-size:14px}
+        .dm-table td.dm-left{text-align:left}
+        .dm-action{border:0;border-radius:7px;background:#164a7b;color:#fff;padding:8px 12px;font-weight:700;cursor:pointer;white-space:nowrap}
+        .dm-action:hover,.dm-refresh:hover,.dm-close:hover{filter:brightness(1.08)}
+        .dm-empty{padding:24px!important;color:#64748b;text-align:center!important}
+        .dm-message{display:none;margin:10px 0;padding:10px 12px;border-radius:8px;background:#eff6ff;color:#1e40af;font-size:13px}
+        .dm-message.show{display:block}.dm-message.error{background:#fef2f2;color:#b91c1c}
+        .dm-review{margin-top:22px;padding:18px;border:1px solid #cbd9e8;border-radius:12px;background:#fff}
+        .dm-review[hidden]{display:none}
+        .dm-review-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+        .dm-review-top h3{margin:0;color:#164a7b;font-size:18px}
+        .dm-review-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;padding:12px;background:#f5f8fb;border-radius:8px;font-size:13px;margin-bottom:16px}
+        .dm-score-strip{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
+        .dm-score{padding:10px 14px;background:#edf5fc;border-radius:8px;font-weight:700;color:#164a7b}
+        .dm-review-section{margin-top:18px}
+        .dm-review-section h4{margin:0 0 10px;color:#164a7b}
+        .dm-exam-content{padding:14px;border:1px solid #e2e8f0;border-radius:8px;overflow-wrap:anywhere;line-height:1.65}
+        .dm-answer-list{display:grid;gap:8px}
+        .dm-answer-item{padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:14px}
+        .dm-answer-item strong{color:#164a7b}
+        .dm-student-exam p{margin:8px 0}
+        .dm-student-option{display:flex;align-items:flex-start;gap:10px;width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc}
+        .dm-student-option input{margin:4px 0 0;flex:0 0 auto}
+        .dm-student-option .dm-option-text{flex:1;min-width:0}
+        .dm-student-option.is-correct{background:#dcfce7;border-color:#86efac;color:#14532d}
+        .dm-student-option.is-wrong{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+        .dm-answer-result{display:inline-flex;align-items:center;justify-content:center;margin-left:8px;font-weight:900;font-size:17px}
+        .dm-answer-result.correct{color:#15803d}
+        .dm-answer-result.wrong{color:#dc2626}
+        .dm-type{display:inline-block;padding:4px 8px;border-radius:6px;background:#eef4fb;color:#164a7b;font-size:12px;font-weight:700;white-space:nowrap}
+        .dm-table td.dm-score-cell{font-weight:800;color:#164a7b;white-space:nowrap}
+        .dm-note{color:#64748b;font-size:13px;margin-top:10px}
+        @media(max-width:640px){.dm-filters{grid-template-columns:1fr}.dm-review-meta{grid-template-columns:1fr}.dm-review{padding:12px}.dm-review-top{align-items:center}}
+    </style>
+
+    <div class="dm-header">
+        <h2>ĐIỂM CHI TIẾT MÔN</h2>
+        <p>Lọc theo môn học và kỳ thi để xem lại bài thi đã được chấm hoàn tất.</p>
+    </div>
+
+    <div class="dm-filters">
+        <div class="dm-filter">
+            <label for="dmSubject">Môn</label>
+            <select id="dmSubject"><option value="">Tất cả môn học</option></select>
+        </div>
+        <div class="dm-filter">
+            <label for="dmTerm">Kỳ thi</label>
+            <select id="dmTerm"><option value="">Tất cả kỳ thi</option></select>
+        </div>
+    </div>
+
+    <div id="dmMessage" class="dm-message" role="status"></div>
+    <div class="dm-toolbar">
+        <span id="dmCount" class="dm-count">Đang tải danh sách...</span>
+        <button type="button" id="dmRefresh" class="dm-refresh">↻ Làm mới</button>
+    </div>
+
+    <div class="dm-table-wrap">
+        <table class="dm-table">
+            <thead><tr><th>STT</th><th>MÔN HỌC</th><th>GIÁO VIÊN</th><th>KỲ THI</th><th>HÌNH THỨC THI</th><th>ĐIỂM</th><th>HÀNH ĐỘNG</th></tr></thead>
+            <tbody id="dmRows"><tr><td colspan="7" class="dm-empty">Đang tải dữ liệu...</td></tr></tbody>
+        </table>
+    </div>
+
+    <section id="dmReview" class="dm-review" hidden>
+        <div class="dm-review-top">
+            <h3 id="dmReviewTitle">BÀI THI ĐÃ LÀM</h3>
+            <button type="button" id="dmCloseReview" class="dm-close">Đóng</button>
+        </div>
+        <div id="dmReviewContent"></div>
+    </section>
+</div>

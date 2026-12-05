@@ -1,0 +1,68 @@
+<section class="sv-score" data-xem-bang-diem>
+  <style>
+    .sv-score{color:#172033;font-family:inherit;width:100%;}
+    .sv-score *{box-sizing:border-box}
+    .sv-score .sxd-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+    .sv-score .sxd-eyebrow{margin:0 0 5px;color:#2563a6;font-size:12px;font-weight:800;letter-spacing:.09em}
+    .sv-score h2{margin:0;font-size:24px;font-weight:800;color:#14243b}
+    .sv-score .sxd-sub{margin:6px 0 0;color:#64748b;font-size:14px}
+    .sv-score .sxd-btn{border:0;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer;background:#164b83;color:#fff}
+    .sv-score .sxd-btn:disabled{opacity:.55;cursor:not-allowed}
+    .sv-score .sxd-panel{background:#fff;border:1px solid #e3eaf2;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 4px 16px #0f27400a}
+    .sv-score .sxd-filter{display:grid;grid-template-columns:minmax(220px,360px) 1fr;gap:14px;align-items:end}
+    .sv-score .sxd-field span{display:block;margin-bottom:7px;color:#334155;font-size:13px;font-weight:700}
+    .sv-score select{width:100%;min-height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:8px 11px;background:#fff;color:#172033;font:inherit}
+    .sv-score .sxd-info{align-self:center;color:#64748b;font-size:13px;line-height:1.5}
+    .sv-score .sxd-message{display:none;margin-top:12px;padding:10px 12px;border-radius:9px;font-size:13px}
+    .sv-score .sxd-message.show{display:block;background:#eff6ff;color:#1e40af}
+    .sv-score .sxd-message.error{background:#fef2f2;color:#b91c1c}
+    .sv-score .sxd-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .sv-score .sxd-summary h3{margin:0;font-size:17px;color:#172b45}
+    .sv-score .sxd-count{background:#edf4fb;color:#1e4f80;border-radius:20px;padding:6px 11px;font-size:12px;font-weight:800}
+    .sv-score .sxd-table-wrap{width:100%;overflow:auto;border:1px solid #e2e8f0;border-radius:10px}
+    .sv-score table{border-collapse:separate;border-spacing:0;width:100%;min-width:680px;font-size:13px}
+    .sv-score th,.sv-score td{padding:12px 13px;border-bottom:1px solid #e8edf3;border-right:1px solid #edf1f5;text-align:center;white-space:nowrap}
+    .sv-score th{background:#edf4fb;color:#1d4268;font-size:11px;font-weight:800;letter-spacing:.025em;position:sticky;top:0;z-index:1}
+    .sv-score td.sxd-left{text-align:left;white-space:normal;min-width:180px;font-weight:700;color:#26384e}
+    .sv-score td.sxd-score{font-size:15px;font-weight:800;color:#0f477d}
+    .sv-score tr:last-child td{border-bottom:0}
+    .sv-score th:last-child,.sv-score td:last-child{border-right:0}
+    .sv-score .sxd-empty{padding:28px 14px;color:#64748b;text-align:center;white-space:normal}
+    .sv-score .sxd-note{margin:12px 2px 0;color:#64748b;font-size:12px;line-height:1.6}
+    @media(max-width:650px){.sv-score .sxd-filter{grid-template-columns:1fr}.sv-score .sxd-panel{padding:12px}.sv-score h2{font-size:21px}}
+  </style>
+
+  <header class="sxd-head">
+    <div>
+      <p class="sxd-eyebrow">KẾT QUẢ HỌC TẬP</p>
+      <h2>Bảng điểm của tôi</h2>
+      <p class="sxd-sub">Các điểm đã được giáo viên ghi nhận và hoàn tất chấm</p>
+    </div>
+    <button type="button" class="sxd-btn" id="sxdReload">↻ Làm mới</button>
+  </header>
+
+  <section class="sxd-panel">
+    <div class="sxd-filter">
+      <label class="sxd-field">
+        <span>Lọc theo môn học</span>
+        <select id="sxdSubject"><option value="">Tất cả môn học</option></select>
+      </label>
+      <div class="sxd-info" id="sxdInfo">Đang tải bảng điểm của bạn...</div>
+    </div>
+    <div class="sxd-message" id="sxdMessage" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="sxd-panel">
+    <div class="sxd-summary">
+      <h3>Bảng điểm chi tiết</h3>
+      <span class="sxd-count" id="sxdCount">0 kết quả</span>
+    </div>
+    <div class="sxd-table-wrap">
+      <table aria-label="Bảng điểm sinh viên">
+        <thead id="sxdHead"><tr><th>STT</th><th>MÔN HỌC</th><th>GIÁO VIÊN</th></tr></thead>
+        <tbody id="sxdRows"><tr><td class="sxd-empty" colspan="3">Đang tải dữ liệu...</td></tr></tbody>
+      </table>
+    </div>
+    <p class="sxd-note">Bảng chỉ hiển thị điểm đã có trong hệ thống. Bài thi chưa hoàn tất chấm sẽ chưa xuất hiện. Không tự cộng điểm, tính trung bình hoặc quy đổi điểm.</p>
+  </section>
+</section>

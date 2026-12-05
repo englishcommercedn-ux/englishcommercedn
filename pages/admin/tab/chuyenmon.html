@@ -1,0 +1,70 @@
+
+<section
+    class="catalog-page"
+    data-category="chuyenmon"
+    data-title="Chuyên Môn"
+    data-has-duration="false"
+>
+    <div class="catalog-header">
+        <h2>CẬP NHẬT CHUYÊN MÔN</h2>
+        <p>Quản lý danh sách chuyên môn trong hệ thống</p>
+    </div>
+
+    <form id="catalogForm" class="catalog-form">
+        <div class="catalog-input-group">
+            <label for="catalogName">Tên chuyên môn</label>
+            <input
+                type="text"
+                id="catalogName"
+                placeholder="Nhập tên chuyên môn..."
+                maxlength="150"
+                required
+            >
+        </div>
+
+        <div class="catalog-form-actions">
+            <button
+                type="submit"
+                id="catalogSubmit"
+                class="catalog-add-btn"
+            >
+                Thêm
+            </button>
+
+            <button
+                type="button"
+                id="catalogCancel"
+                class="catalog-cancel-btn"
+                hidden
+            >
+                Hủy sửa
+            </button>
+        </div>
+
+        <p id="catalogMessage" class="catalog-message"></p>
+    </form>
+
+    <div class="catalog-list">
+        <h3>DANH SÁCH CHUYÊN MÔN</h3>
+
+        <div class="catalog-table-wrap">
+            <table class="catalog-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Tên chuyên môn</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+
+                <tbody id="catalogTableBody">
+                    <tr>
+                        <td colspan="3" class="catalog-empty">
+                            Đang tải dữ liệu...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

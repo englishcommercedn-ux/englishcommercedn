@@ -1,0 +1,110 @@
+<div class="ec-chat" data-chat-root>
+  <header class="ec-chat-header">
+    <div class="ec-chat-heading">
+      <div class="ec-chat-heading-icon" aria-hidden="true">💬</div>
+      <div>
+        <h2>Trao đổi trực tuyến</h2>
+        <p>Kết nối giáo viên và sinh viên English Commerce DN</p>
+      </div>
+    </div>
+    <div class="ec-chat-role" data-chat-role-label>CHAT</div>
+  </header>
+
+  <div class="ec-chat-modebar" role="tablist" aria-label="Loại trò chuyện">
+    <button type="button" class="ec-chat-mode is-active" data-chat-mode="group" role="tab" aria-selected="true">
+      <span aria-hidden="true">👥</span> Chat nhóm lớp
+    </button>
+    <button type="button" class="ec-chat-mode" data-chat-mode="private" role="tab" aria-selected="false">
+      <span aria-hidden="true">🔒</span> Chat riêng
+    </button>
+  </div>
+
+  <div class="ec-chat-workspace">
+    <aside class="ec-chat-sidebar">
+      <div class="ec-chat-sidebar-top">
+        <label class="ec-chat-field-label" for="ecChatClassSelect" data-chat-picker-label>Chọn lớp</label>
+        <select id="ecChatClassSelect" class="ec-chat-select" data-chat-class-select>
+          <option value="">Đang tải dữ liệu...</option>
+        </select>
+        <label class="ec-chat-search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" data-chat-search placeholder="Tìm kiếm..." autocomplete="off" disabled>
+        </label>
+      </div>
+
+      <div class="ec-chat-list-heading" data-chat-list-heading>Thành viên lớp</div>
+      <div class="ec-chat-list" data-chat-list aria-live="polite">
+        <div class="ec-chat-list-empty">Đang tải danh sách...</div>
+      </div>
+      <div class="ec-chat-sidebar-foot" data-chat-sidebar-foot></div>
+    </aside>
+
+    <section class="ec-chat-conversation" aria-label="Nội dung trò chuyện">
+      <div class="ec-chat-empty-state" data-chat-empty>
+        <div class="ec-chat-empty-icon" aria-hidden="true">💬</div>
+        <h3 data-chat-empty-title>Chat nhóm lớp</h3>
+        <p data-chat-empty-text>Chọn lớp để mở phòng trò chuyện chung của lớp.</p>
+      </div>
+
+      <div class="ec-chat-room" data-chat-room hidden>
+        <header class="ec-chat-room-header">
+          <div class="ec-chat-room-avatar" data-chat-room-avatar aria-hidden="true">👥</div>
+          <div class="ec-chat-room-title-wrap">
+            <h3 data-chat-room-title>Cuộc trò chuyện</h3>
+            <p data-chat-room-subtitle></p>
+          </div>
+          <div class="ec-chat-room-actions">
+            <span class="ec-chat-room-status" data-chat-room-status></span>
+            <button type="button" class="ec-chat-meeting-button is-start" data-chat-meeting-start hidden>🎥 Bắt đầu họp</button>
+            <button type="button" class="ec-chat-meeting-button" data-chat-meeting-join hidden>Tham gia họp</button>
+            <button type="button" class="ec-chat-meeting-button is-end" data-chat-meeting-end hidden>Kết thúc họp</button>
+            <button type="button" class="ec-chat-refresh" data-chat-refresh title="Tải tin nhắn mới" aria-label="Tải tin nhắn mới">↻</button>
+          </div>
+        </header>
+
+        <section class="ec-chat-meeting-panel" data-chat-meeting-panel hidden aria-label="Họp trực tuyến">
+          <div class="ec-chat-meeting-panel-head">
+            <div>
+              <strong data-chat-meeting-label>Phòng họp trực tuyến</strong>
+              <small data-chat-meeting-subtitle>Họp nhóm lớp · Không ghi hình</small>
+            </div>
+            <button type="button" class="ec-chat-meeting-leave" data-chat-meeting-leave>Rời phòng họp</button>
+          </div>
+          <div class="ec-chat-meeting-frame" data-chat-meeting-frame></div>
+        </section>
+
+        <div class="ec-chat-history-tools">
+          <button type="button" class="ec-chat-load-older" data-chat-load-older hidden>↑ Tải tin nhắn cũ hơn</button>
+          <span data-chat-history-label>Tin nhắn được lưu tối đa 30 ngày</span>
+        </div>
+
+        <div class="ec-chat-messages" data-chat-messages aria-live="polite" aria-relevant="additions text">
+          <div class="ec-chat-messages-empty">Chưa có tin nhắn.</div>
+        </div>
+
+        <div class="ec-chat-reply-bar" data-chat-reply-bar hidden>
+          <div class="ec-chat-reply-copy">
+            <strong data-chat-reply-title>Đang trả lời</strong>
+            <span data-chat-reply-preview></span>
+          </div>
+          <button type="button" data-chat-reply-cancel aria-label="Hủy trả lời" title="Hủy trả lời">×</button>
+        </div>
+
+        <div class="ec-chat-sticker-picker" data-chat-sticker-picker hidden></div>
+
+        <form class="ec-chat-composer" data-chat-composer>
+          <input type="file" data-chat-file-input hidden accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.csv,.rtf,.odt,.ods,.odp">
+          <button type="button" class="ec-chat-attach" data-chat-attach title="Gửi ảnh, clip hoặc tệp" aria-label="Gửi ảnh, clip hoặc tệp" disabled>📎</button>
+          <textarea data-chat-message-input rows="1" maxlength="4000" placeholder="Nhập tin nhắn..." aria-label="Nội dung tin nhắn" disabled></textarea>
+          <button type="button" class="ec-chat-sticker-toggle" data-chat-sticker-toggle aria-expanded="false" title="Chọn sticker" aria-label="Chọn sticker" disabled>☺</button>
+          <button type="submit" data-chat-send disabled>
+            <span aria-hidden="true">➤</span>
+            <span>Gửi</span>
+          </button>
+        </form>
+        <div class="ec-chat-composer-note" data-chat-composer-note>Chọn phòng trò chuyện để bắt đầu.</div>
+      </div>
+    </section>
+  </div>
+  <div class="ec-chat-notice" data-chat-notice role="status" aria-live="polite"></div>
+</div>

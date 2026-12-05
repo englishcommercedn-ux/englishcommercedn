@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đổi mật khẩu Giáo viên</title>
+    <link rel="stylesheet" href="../css/teacher.css">
+    <link rel="stylesheet" href="../../../css/shared-auth.css">
+</head>
+<body class="change-password-page">
+
+    <main class="change-password-container">
+        <section class="change-password-card">
+
+            <div class="change-password-icon">🔐</div>
+
+            <h1>ĐỔI MẬT KHẨU</h1>
+            <p class="change-password-subtitle">TEACHER</p>
+
+            <form
+                id="changePasswordForm"
+                data-role="teacher"
+                data-login-page="logingv.html"
+            >
+                <div class="change-password-field">
+                    <label for="currentPassword">Mật khẩu hiện tại</label>
+                    <input
+                        type="password"
+                        id="currentPassword"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <div class="change-password-field">
+                    <label for="newPassword">Mật khẩu mới</label>
+                    <input
+                        type="password"
+                        id="newPassword"
+                        autocomplete="new-password"
+                        minlength="6"
+                        required
+                    >
+                </div>
+
+                <div class="change-password-field">
+                    <label for="confirmPassword">Xác nhận mật khẩu mới</label>
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        autocomplete="new-password"
+                        minlength="6"
+                        required
+                    >
+                </div>
+
+                <p id="changePasswordMessage" class="change-password-message"></p>
+
+                <button type="submit" class="change-password-submit">
+                    Cập nhật mật khẩu
+                </button>
+            </form>
+
+            <a href="teacher.html" class="change-password-home">
+                ← Trở về Giáo viên
+            </a>
+
+        </section>
+    </main>
+
+    <script type="module" src="../../../scripts/changePassword.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký Sinh viên</title>
+  <link rel="stylesheet" href="../css/student.css">
+</head>
+<body class="student-auth-page">
+
+  <main class="student-auth-container">
+    <section class="student-auth-card">
+
+      <div class="student-auth-logo">📝</div>
+
+      <h1>ĐĂNG KÝ SINH VIÊN</h1>
+      <p class="student-auth-subtitle">
+        TẠO TÀI KHOẢN MỚI
+      </p>
+
+      <form id="studentRegisterForm">
+        <div class="student-auth-field">
+          <label for="registerStudentUsername">Tên đăng nhập</label>
+          <input
+            type="text"
+            id="registerStudentUsername"
+            name="username"
+            placeholder="Tự chọn tên đăng nhập"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="student-auth-field">
+          <label for="registerStudentPassword">Mật khẩu</label>
+          <input
+            type="password"
+            id="registerStudentPassword"
+            name="password"
+            placeholder="Tối thiểu 6 ký tự"
+            minlength="6"
+            autocomplete="new-password"
+            required
+          >
+        </div>
+
+        <div class="student-auth-field">
+          <label for="confirmStudentPassword">Xác nhận mật khẩu</label>
+          <input
+            type="password"
+            id="confirmStudentPassword"
+            name="confirmPassword"
+            placeholder="Nhập lại mật khẩu"
+            minlength="6"
+            autocomplete="new-password"
+            required
+          >
+        </div>
+
+        <button type="submit" class="student-auth-submit">
+          ĐĂNG KÝ
+        </button>
+      </form>
+
+      <div class="student-auth-switch">
+        Đã có tài khoản?
+        <a href="loginsv.html">Đăng nhập</a>
+      </div>
+
+      <a href="../../../index.html" class="student-auth-home">
+        ← Trở về trang chủ
+      </a>
+
+    </section>
+  </main>
+<script type="module" src="../js/studentAuth.js"></script>
+</body>
+</html>

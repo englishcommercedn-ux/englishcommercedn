@@ -1,0 +1,83 @@
+
+<section
+    class="catalog-page"
+    data-category="kythi"
+    data-title="Kỳ thi"
+    data-has-duration="true"
+>
+    <div class="catalog-header">
+        <h2>CẬP NHẬT KỲ THI</h2>
+        <p>Quản lý danh sách kỳ thi trong hệ thống</p>
+    </div>
+
+    <form id="catalogForm" class="catalog-form">
+        <div class="catalog-input-group">
+            <label for="catalogName">Tên kỳ thi</label>
+            <input
+                type="text"
+                id="catalogName"
+                placeholder="Nhập tên kỳ thi..."
+                maxlength="150"
+                required
+            >
+        </div>
+
+        <div class="catalog-input-group">
+            <label for="catalogDuration">Thời gian thi (phút)</label>
+            <input
+                type="number"
+                id="catalogDuration"
+                min="1"
+                step="1"
+                placeholder="Ví dụ: 45, 60, 90"
+                required
+            >
+        </div>
+
+        <div class="catalog-form-actions">
+            <button
+                type="submit"
+                id="catalogSubmit"
+                class="catalog-add-btn"
+            >
+                Thêm
+            </button>
+
+            <button
+                type="button"
+                id="catalogCancel"
+                class="catalog-cancel-btn"
+                hidden
+            >
+                Hủy sửa
+            </button>
+        </div>
+
+        <p id="catalogMessage" class="catalog-message"></p>
+    </form>
+
+    <div class="catalog-list">
+        <h3>DANH SÁCH KỲ THI</h3>
+
+        <div class="catalog-table-wrap">
+            <table class="catalog-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Tên kỳ thi</th>
+                        <th>Thời gian thi</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+
+                <tbody id="catalogTableBody">
+                    <tr>
+                        <td colspan="4" class="catalog-empty">
+                            Đang tải dữ liệu...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

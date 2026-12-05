@@ -1,0 +1,88 @@
+
+<section class="chungchi-page">
+    <div class="chungchi-header">
+        <h2>CHỨNG NHẬN HOÀN THÀNH DỰ ÁN - THỰC HÀNH SINH VIÊN</h2>
+    </div>
+
+    <form class="chungchi-form" data-role="form">
+        <input type="hidden" data-role="record-id">
+
+        <div class="chungchi-form-grid">
+            <div class="chungchi-field">
+                <label for="ccLop">Lớp</label>
+                <select id="ccLop" data-role="class" required>
+                    <option value="">-- Chọn lớp --</option>
+                </select>
+            </div>
+
+            <div class="chungchi-field">
+                <label for="ccSinhVien">Chọn sinh viên</label>
+                <select id="ccSinhVien" data-role="student" required disabled>
+                    <option value="">-- Chọn sinh viên --</option>
+                </select>
+            </div>
+
+            <div class="chungchi-field">
+                <label>Ảnh đại diện</label>
+                <div class="chungchi-avatar-box">
+                    <img data-role="avatar" alt="Ảnh đại diện sinh viên" hidden>
+                    <span data-role="avatar-empty">Chưa chọn sinh viên</span>
+                </div>
+            </div>
+
+            <div class="chungchi-field">
+                <label for="ccMonHoc">Môn học</label>
+                <select id="ccMonHoc" data-role="subject" required>
+                    <option value="">-- Chọn môn học --</option>
+                </select>
+            </div>
+
+            <div class="chungchi-field">
+                <label for="ccNgay">Ngày</label>
+                <input id="ccNgay" type="date" data-role="date" required>
+            </div>
+
+            <div class="chungchi-field chungchi-field-wide">
+                <label for="ccThanhTich">Thành tích</label>
+                <textarea id="ccThanhTich" data-role="achievement"
+                    rows="3" placeholder="Nhập thành tích của sinh viên..." required></textarea>
+            </div>
+        </div>
+
+        <div class="chungchi-form-actions">
+            <button type="submit" class="chungchi-btn chungchi-save" data-role="submit">
+                Thêm
+            </button>
+            <button type="button" class="chungchi-btn chungchi-cancel"
+                data-role="cancel" hidden>
+                Hủy sửa
+            </button>
+            <span class="chungchi-message" data-role="message"></span>
+        </div>
+    </form>
+
+    <div class="chungchi-list">
+        <h3>DANH SÁCH CHỨNG NHẬN</h3>
+
+        <div class="chungchi-table-wrap">
+            <table class="chungchi-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Họ và tên</th>
+                        <th>Lớp</th>
+                        <th>Môn học</th>
+                        <th>Ngày</th>
+                        <th>Thành tích</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody data-role="tbody">
+                    <tr>
+                        <td colspan="7">Đang tải dữ liệu...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

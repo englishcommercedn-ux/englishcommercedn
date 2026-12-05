@@ -1,0 +1,110 @@
+
+<section class="thuvien-page" data-thuvien-type="tailieu">
+
+    <div class="thuvien-header">
+        <h2>CẬP NHẬT DANH MỤC TÀI LIỆU</h2>
+    </div>
+
+    <form class="thuvien-form" id="thuVienForm">
+
+        <input type="hidden" id="thuVienId">
+
+        <div class="thuvien-field">
+            <label>Ảnh bìa</label>
+
+            <div class="thuvien-image-area">
+                <img id="thuVienPreview"
+                     class="thuvien-preview"
+                     src=""
+                     alt="Ảnh xem trước"
+                     hidden>
+
+                <div class="thuvien-image-actions">
+                    <input type="file"
+                           id="thuVienImage"
+                           accept="image/*"
+                           hidden>
+
+                    <button type="button"
+                            id="thuVienChooseImage"
+                            class="catalog-btn">
+                        Chọn ảnh
+                    </button>
+
+                    <button type="button"
+                            id="thuVienRemoveImage"
+                            class="catalog-btn">
+                        Xóa ảnh
+                    </button>
+                </div>
+            </div>
+
+            <small>Hiện tại chỉ xem trước ảnh, chưa tải lên Google Drive.</small>
+        </div>
+
+        <div class="thuvien-field">
+            <label for="thuVienTheLoai">Thể loại tài liệu</label>
+            <select id="thuVienTheLoai" required>
+                <option value="">Đang tải danh mục...</option>
+            </select>
+        </div>
+
+        <div class="thuvien-field">
+            <label for="thuVienTen">Tên tài liệu</label>
+            <input type="text"
+                   id="thuVienTen"
+                   placeholder="Nhập tên tài liệu"
+                   required>
+        </div>
+
+        <div class="thuvien-field">
+            <label for="thuVienLink">Link</label>
+            <input type="url"
+                   id="thuVienLink"
+                   placeholder="Nhập đường dẫn tài liệu">
+        </div>
+
+        <div class="thuvien-actions">
+            <button type="submit"
+                    id="thuVienSubmit"
+                    class="catalog-btn">
+                Thêm
+            </button>
+
+            <button type="button"
+                    id="thuVienCancel"
+                    class="catalog-btn"
+                    hidden>
+                Hủy sửa
+            </button>
+        </div>
+
+        <p id="thuVienMessage"></p>
+
+    </form>
+
+    <div class="thuvien-list">
+        <h3>DANH SÁCH TÀI LIỆU</h3>
+
+        <div class="catalog-table-wrapper">
+            <table class="catalog-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Ảnh</th>
+                        <th>Tên tài liệu</th>
+                        <th>Link</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+
+                <tbody id="thuVienTableBody">
+                    <tr>
+                        <td colspan="5">Đang tải dữ liệu...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</section>

@@ -1,0 +1,150 @@
+<section class="teacher-vanban" data-teacher-vanban>
+  <header class="vb-header">
+    <div>
+      <p class="vb-eyebrow">KHO TÀI LIỆU CHUYÊN MÔN</p>
+      <h2>📄 Văn bản hội thảo</h2>
+      <p class="vb-subtitle">Quản lý văn bản đề tài và hội thảo của giáo viên</p>
+    </div>
+    <div class="vb-header-actions">
+      <span class="vb-role-pill" data-vb-role>Đang xác thực…</span>
+      <button type="button" class="vb-btn vb-btn-primary" data-vb-new>＋ Tạo văn bản</button>
+    </div>
+  </header>
+
+  <div class="vb-alert" data-vb-message role="status" aria-live="polite" hidden></div>
+
+  <section class="vb-panel" data-vb-form-panel hidden>
+    <div class="vb-panel-heading">
+      <div>
+        <h3 data-vb-form-title>Thêm văn bản mới</h3>
+        <p>Các trường có dấu * là bắt buộc.</p>
+      </div>
+      <button type="button" class="vb-icon-btn" data-vb-close-form aria-label="Đóng biểu mẫu">✕</button>
+    </div>
+
+    <form data-vb-form>
+      <div class="vb-form-grid">
+        <label class="vb-field">
+          <span>ID giáo viên</span>
+          <input type="text" data-vb-uid readonly>
+        </label>
+        <label class="vb-field">
+          <span>Chọn văn bản <b>*</b></span>
+          <select data-vb-type required>
+            <option value="Đề tài">Đề tài</option>
+            <option value="Hội thảo">Hội thảo</option>
+          </select>
+        </label>
+        <label class="vb-field">
+          <span>Số</span>
+          <input type="text" data-vb-number maxlength="100" placeholder="Nhập số văn bản">
+        </label>
+        <label class="vb-field vb-field-wide">
+          <span>Tiêu đề <b>*</b></span>
+          <input type="text" data-vb-title maxlength="500" required placeholder="Nhập tiêu đề văn bản">
+        </label>
+        <label class="vb-field">
+          <span>Ngày cập nhật <b>*</b></span>
+          <input type="date" data-vb-date required>
+        </label>
+      </div>
+
+      <div class="vb-media-grid">
+        <section class="vb-media-group">
+          <div class="vb-media-heading"><strong>🎧 Link MP3</strong><button type="button" class="vb-btn vb-btn-light vb-add-link" data-vb-add="audio">＋ Thêm link</button></div>
+          <div class="vb-link-list" data-vb-links="audio"></div>
+        </section>
+        <section class="vb-media-group">
+          <div class="vb-media-heading"><strong>🎬 Link MP4</strong><button type="button" class="vb-btn vb-btn-light vb-add-link" data-vb-add="video">＋ Thêm link</button></div>
+          <div class="vb-link-list" data-vb-links="video"></div>
+        </section>
+        <section class="vb-media-group vb-media-group-wide">
+          <div class="vb-media-heading"><strong>▶️ Link YouTube</strong><button type="button" class="vb-btn vb-btn-light vb-add-link" data-vb-add="youtube">＋ Thêm link</button></div>
+          <div class="vb-link-list" data-vb-links="youtube"></div>
+        </section>
+      </div>
+
+      <section class="vb-editor-section">
+        <div class="vb-editor-instruction">Đặt trỏ tại vị trí cần chèn rồi nhấn các nút bên dưới để chèn nội dung.</div>
+        <div class="vb-insert-row">
+          <button type="button" class="vb-btn vb-btn-light" data-vb-insert="image">🖼️ Chèn ảnh từ thiết bị</button>
+          <input type="file" accept="image/*" data-vb-image-file hidden aria-label="Chọn ảnh từ thiết bị">
+          <button type="button" class="vb-btn vb-btn-light" data-vb-insert="pdf">📕 Link PDF</button>
+          <button type="button" class="vb-btn vb-btn-light" data-vb-insert="flip">📖 FlipHTML5</button>
+          <button type="button" class="vb-btn vb-btn-light" data-vb-insert="youtube">▶️ YouTube</button>
+          <button type="button" class="vb-btn vb-btn-light" data-vb-preview>👁️ Preview</button>
+        </div>
+        <div class="vb-editor-shell">
+          <div class="vb-toolbar" role="toolbar" aria-label="Định dạng nội dung">
+            <button type="button" data-vb-command="bold" title="In đậm"><b>B</b></button>
+            <button type="button" data-vb-command="italic" title="In nghiêng"><i>I</i></button>
+            <button type="button" data-vb-command="underline" title="Gạch chân"><u>U</u></button>
+            <button type="button" data-vb-command="strikeThrough" title="Gạch ngang"><s>S</s></button>
+            <span class="vb-toolbar-sep"></span>
+            <select data-vb-format title="Kiểu đoạn">
+              <option value="P">Đoạn văn</option><option value="H1">Tiêu đề 1</option><option value="H2">Tiêu đề 2</option><option value="H3">Tiêu đề 3</option><option value="BLOCKQUOTE">Trích dẫn</option>
+            </select>
+            <select data-vb-font title="Phông chữ">
+              <option value="Arial">Arial</option><option value="Times New Roman">Times New Roman</option><option value="Calibri">Calibri</option><option value="Tahoma">Tahoma</option><option value="Verdana">Verdana</option>
+            </select>
+            <select data-vb-size title="Cỡ chữ">
+              <option value="3">Mặc định</option><option value="2">10pt</option><option value="3">12pt</option><option value="4">14pt</option><option value="5">18pt</option><option value="6">24pt</option><option value="7">36pt</option>
+            </select>
+            <label class="vb-color-control" title="Màu chữ">A<input type="color" data-vb-color value="#222222" aria-label="Màu chữ"></label>
+            <label class="vb-color-control vb-highlight-control" title="Màu nền chữ">▰<input type="color" data-vb-highlight value="#fff2a8" aria-label="Màu nền chữ"></label>
+            <span class="vb-toolbar-sep"></span>
+            <button type="button" data-vb-command="justifyLeft" title="Căn trái">≡←</button>
+            <button type="button" data-vb-command="justifyCenter" title="Căn giữa">≡</button>
+            <button type="button" data-vb-command="justifyRight" title="Căn phải">→≡</button>
+            <button type="button" data-vb-command="justifyFull" title="Căn đều">☰</button>
+            <span class="vb-toolbar-sep"></span>
+            <button type="button" data-vb-command="insertUnorderedList" title="Danh sách dấu đầu dòng">• Danh sách</button>
+            <button type="button" data-vb-command="insertOrderedList" title="Danh sách đánh số">1. Danh sách</button>
+            <button type="button" data-vb-command="outdent" title="Giảm thụt lề">⇤</button>
+            <button type="button" data-vb-command="indent" title="Tăng thụt lề">⇥</button>
+            <button type="button" data-vb-link title="Chèn liên kết">🔗</button>
+            <button type="button" data-vb-command="removeFormat" title="Xóa định dạng">Tx</button>
+          </div>
+          <div class="vb-editor" data-vb-editor contenteditable="true" spellcheck="true" data-placeholder="Nhập nội dung hoặc dán nội dung từ Word vào đây…"></div>
+        </div>
+        <p class="vb-editor-note">Có thể dán văn bản từ Word để giữ định dạng phổ biến như font chữ, cỡ chữ, màu sắc, căn lề, danh sách và bảng. Một số đối tượng Word đặc biệt có thể không giữ nguyên hoàn toàn.</p>
+      </section>
+
+      <div class="vb-form-actions">
+        <button type="button" class="vb-btn vb-btn-light" data-vb-cancel>Hủy</button>
+        <button type="submit" class="vb-btn vb-btn-primary" data-vb-save>Lưu văn bản</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="vb-panel">
+    <div class="vb-panel-heading vb-list-heading">
+      <div><h3>Danh sách văn bản</h3><p data-vb-list-caption>Văn bản do tài khoản quản lý</p></div>
+      <input class="vb-search" type="search" data-vb-search placeholder="Tìm theo tiêu đề, số, loại văn bản…" aria-label="Tìm văn bản">
+    </div>
+    <div class="vb-table-wrap">
+      <table class="vb-table">
+        <thead><tr><th>STT</th><th>LOẠI VĂN BẢN</th><th>TÊN TIÊU ĐỀ</th><th>NGÀY</th><th>HÀNH ĐỘNG</th></tr></thead>
+        <tbody data-vb-table-body><tr><td colspan="5" class="vb-empty">Đang tải dữ liệu…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="vb-modal" data-vb-modal hidden role="dialog" aria-modal="true" aria-labelledby="vb-preview-title">
+    <div class="vb-modal-card vb-preview-card">
+      <div class="vb-modal-heading"><h3 id="vb-preview-title" data-vb-preview-title>Xem trước văn bản</h3><button type="button" class="vb-icon-btn" data-vb-close-preview aria-label="Đóng xem trước">✕</button></div>
+      <div class="vb-preview-meta" data-vb-preview-meta></div>
+      <div class="vb-preview-content" data-vb-preview-content></div>
+      <div class="vb-preview-media" data-vb-preview-media></div>
+    </div>
+  </div>
+
+  <div class="vb-modal" data-vb-url-modal hidden role="dialog" aria-modal="true" aria-labelledby="vb-url-title">
+    <form class="vb-modal-card vb-url-card" data-vb-url-form>
+      <div class="vb-modal-heading"><h3 id="vb-url-title" data-vb-url-heading>Chèn liên kết</h3><button type="button" class="vb-icon-btn" data-vb-close-url aria-label="Đóng">✕</button></div>
+      <label class="vb-field"><span>Đường dẫn HTTPS</span><input type="url" data-vb-url-input required placeholder="https://…"></label>
+      <label class="vb-field" data-vb-url-label-wrap><span>Tên hiển thị (không bắt buộc)</span><input type="text" data-vb-url-label placeholder="Tên liên kết"></label>
+      <div class="vb-form-actions"><button type="button" class="vb-btn vb-btn-light" data-vb-close-url>Hủy</button><button type="submit" class="vb-btn vb-btn-primary">Chèn vào nội dung</button></div>
+    </form>
+  </div>
+</section>

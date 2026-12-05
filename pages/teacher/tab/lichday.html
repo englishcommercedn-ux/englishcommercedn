@@ -1,0 +1,188 @@
+
+<div class="teacher-lichday-page" data-teacher-lichday>
+
+    <div class="teacher-page-heading">
+        <h2>CẬP NHẬT LỊCH GIẢNG DẠY</h2>
+        <p>Quản lý lịch giảng dạy theo lớp, môn học và tuần</p>
+    </div>
+
+    <section class="lichday-form-card">
+
+        <div class="lichday-form-grid">
+
+            <div class="lichday-field">
+                <label for="ldLop">Lớp</label>
+                <select id="ldLop">
+                    <option value="">Đang tải danh sách lớp...</option>
+                </select>
+            </div>
+
+            <div class="lichday-field">
+                <label for="ldMonHoc">Môn học</label>
+                <select id="ldMonHoc">
+                    <option value="">Đang tải danh sách môn học...</option>
+                </select>
+            </div>
+
+            <div class="lichday-field">
+                <label for="ldNam">Năm</label>
+                <input type="number" id="ldNam" readonly>
+            </div>
+
+            <div class="lichday-field">
+                <label for="ldThang">Tháng</label>
+                <select id="ldThang"></select>
+            </div>
+
+            <div class="lichday-field">
+                <label for="ldTuan">Tuần</label>
+                <select id="ldTuan">
+                    <option value="1">Tuần 1</option>
+                    <option value="2">Tuần 2</option>
+                    <option value="3">Tuần 3</option>
+                    <option value="4">Tuần 4</option>
+                </select>
+            </div>
+
+            <div class="lichday-field">
+                <label for="ldTuNgay">Từ ngày</label>
+                <input type="date" id="ldTuNgay">
+            </div>
+
+            <div class="lichday-field">
+                <label for="ldDenNgay">Đến ngày</label>
+                <input type="date" id="ldDenNgay">
+            </div>
+
+        </div>
+
+        <div class="lichday-schedule-box">
+
+            <div class="lichday-section-heading">
+                <h3>LỊCH DẠY TRONG TUẦN</h3>
+                <span>Đánh dấu ngày có dạy và ghi chú tiết học</span>
+            </div>
+
+            <div class="lichday-day-grid">
+
+                <div class="lichday-day-item">
+                    <label>
+                        <input type="checkbox" class="day-check" data-day="t2">
+                        <span>Thứ 2</span>
+                    </label>
+                    <input type="text" class="day-time" data-day="t2"
+                        placeholder="VD: Tiết 1-2-3" disabled>
+                </div>
+
+                <div class="lichday-day-item">
+                    <label>
+                        <input type="checkbox" class="day-check" data-day="t3">
+                        <span>Thứ 3</span>
+                    </label>
+                    <input type="text" class="day-time" data-day="t3"
+                        placeholder="VD: Tiết 1-2-3" disabled>
+                </div>
+
+                <div class="lichday-day-item">
+                    <label>
+                        <input type="checkbox" class="day-check" data-day="t4">
+                        <span>Thứ 4</span>
+                    </label>
+                    <input type="text" class="day-time" data-day="t4"
+                        placeholder="VD: Tiết 1-2-3" disabled>
+                </div>
+
+                <div class="lichday-day-item">
+                    <label>
+                        <input type="checkbox" class="day-check" data-day="t5">
+                        <span>Thứ 5</span>
+                    </label>
+                    <input type="text" class="day-time" data-day="t5"
+                        placeholder="VD: Tiết 1-2-3" disabled>
+                </div>
+
+                <div class="lichday-day-item">
+                    <label>
+                        <input type="checkbox" class="day-check" data-day="t6">
+                        <span>Thứ 6</span>
+                    </label>
+                    <input type="text" class="day-time" data-day="t6"
+                        placeholder="VD: Tiết 1-2-3" disabled>
+                </div>
+
+                <div class="lichday-day-item">
+                    <label>
+                        <input type="checkbox" class="day-check" data-day="t7">
+                        <span>Thứ 7</span>
+                    </label>
+                    <input type="text" class="day-time" data-day="t7"
+                        placeholder="VD: Tiết 1-2-3" disabled>
+                </div>
+
+                <div class="lichday-day-item">
+                    <label>
+                        <input type="checkbox" class="day-check" data-day="cn">
+                        <span>Chủ nhật</span>
+                    </label>
+                    <input type="text" class="day-time" data-day="cn"
+                        placeholder="VD: Tiết 1-2-3" disabled>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="lichday-form-actions">
+            <button type="button" id="btnThem" class="lichday-btn lichday-btn-primary">
+                + Thêm lịch
+            </button>
+
+            <button type="button" id="btnLuu"
+                class="lichday-btn lichday-btn-success" hidden>
+                Lưu thay đổi
+            </button>
+
+            <button type="button" id="btnXoa"
+                class="lichday-btn lichday-btn-danger" hidden>
+                Xóa lịch
+            </button>
+
+            <button type="button" id="btnHuySua"
+                class="lichday-btn lichday-btn-secondary" hidden>
+                Hủy sửa
+            </button>
+        </div>
+
+    </section>
+
+    <section class="lichday-view-section">
+
+        <div class="lichday-view-heading">
+            <div>
+                <h3>XEM LỊCH GIẢNG DẠY</h3>
+                <p>Chọn năm và tháng để xem lịch đã đăng ký</p>
+            </div>
+        </div>
+
+        <div class="lichday-filter">
+            <div class="lichday-field">
+                <label for="fNam">Năm</label>
+                <select id="fNam"></select>
+            </div>
+
+            <div class="lichday-field">
+                <label for="fThang">Tháng</label>
+                <select id="fThang"></select>
+            </div>
+        </div>
+
+        <div id="lichdayWeeksWrap" class="lichday-weeks-wrap">
+            <div class="lichday-empty">
+                Đang tải lịch giảng dạy...
+            </div>
+        </div>
+
+    </section>
+
+    <div id="toast" class="lichday-toast" role="status"></div>
+
+</div>

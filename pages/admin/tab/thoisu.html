@@ -1,0 +1,47 @@
+
+<div class="data-category thoisu-page">
+    <h2>CẬP NHẬT THỜI SỰ</h2>
+
+    <form id="thoiSuForm">
+        <input type="hidden" id="thoiSuId">
+
+        <div class="form-group">
+            <label for="thoiSuTieuDe">Tiêu đề</label>
+            <input type="text" id="thoiSuTieuDe" required
+                   placeholder="Nhập tiêu đề thời sự">
+        </div>
+
+        <div class="form-group">
+            <label for="thoiSuLink">Link</label>
+            <input type="url" id="thoiSuLink" required
+                   placeholder="Nhập đường dẫn bài viết">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" id="thoiSuSubmit">Thêm</button>
+            <button type="button" id="thoiSuCancel" hidden>Hủy sửa</button>
+        </div>
+    </form>
+
+    <div id="thoiSuMessage"></div>
+
+    <h3>Danh sách thời sự</h3>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Tiêu đề</th>
+                    <th>Link</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="thoiSuList">
+                <tr>
+                    <td colspan="4">Đang tải dữ liệu...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

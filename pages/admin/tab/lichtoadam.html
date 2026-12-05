@@ -1,0 +1,124 @@
+
+<section class="toadam-page">
+
+    <div class="toadam-header">
+        <h2>CẬP NHẬT LINK HỘI THẢO – TỌA ĐÀM SHHT ONLINE</h2>
+        <p>Quản lý lịch hội thảo và tọa đàm trực tuyến</p>
+    </div>
+
+    <form id="toaDamForm" class="toadam-form">
+
+        <input type="hidden" id="toaDamId">
+
+        <div class="toadam-input-group">
+            <label for="toaDamChuDe">Chủ đề</label>
+            <input
+                type="text"
+                id="toaDamChuDe"
+                placeholder="Nhập chủ đề hội thảo..."
+                maxlength="250"
+                required
+            >
+        </div>
+
+        <div class="toadam-input-group">
+            <label for="toaDamNgay">Thời gian</label>
+            <input
+                type="date"
+                id="toaDamNgay"
+                required
+            >
+        </div>
+
+        <div class="toadam-input-group">
+            <label>Thành phần tham dự</label>
+            <div
+                id="toaDamThanhPhan"
+                class="toadam-rich-editor"
+                contenteditable="true"
+                data-placeholder="Dán nội dung thành phần tham dự từ Word vào đây..."
+            ></div>
+        </div>
+
+        <div class="toadam-input-group">
+            <label>Nội dung</label>
+            <div
+                id="toaDamNoiDung"
+                class="toadam-rich-editor"
+                contenteditable="true"
+                data-placeholder="Dán nội dung hội thảo từ Word vào đây..."
+            ></div>
+        </div>
+
+        <div class="toadam-input-group">
+            <label for="toaDamMeet">Link Google Meet</label>
+            <input
+                type="url"
+                id="toaDamMeet"
+                placeholder="https://meet.google.com/..."
+            >
+        </div>
+
+        <div class="toadam-input-group">
+            <label for="toaDamZoom">Link Zoom</label>
+            <input
+                type="url"
+                id="toaDamZoom"
+                placeholder="https://zoom.us/..."
+            >
+        </div>
+
+        <div class="toadam-form-actions">
+            <button
+                type="submit"
+                id="toaDamSubmit"
+                class="catalog-add-btn"
+            >
+                Thêm
+            </button>
+
+            <button
+                type="button"
+                id="toaDamCancel"
+                class="catalog-cancel-btn"
+                hidden
+            >
+                Hủy sửa
+            </button>
+        </div>
+
+        <p id="toaDamMessage" class="catalog-message"></p>
+
+    </form>
+
+    <div class="toadam-list">
+
+        <h3>📋 DANH SÁCH HỘI THẢO</h3>
+
+        <div class="catalog-table-wrap">
+            <table class="catalog-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Ngày</th>
+                        <th>Chủ đề</th>
+                        <th>Tham dự</th>
+                        <th>Nội dung</th>
+                        <th>Link</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+
+                <tbody id="toaDamTableBody">
+                    <tr>
+                        <td colspan="7" class="catalog-empty">
+                            Đang tải dữ liệu...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>

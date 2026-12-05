@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ sơ sinh viên</title>
+    <link rel="stylesheet" href="../css/student.css">
+</head>
+<body>
+
+<div class="student-profile-page">
+
+    <h2 class="student-profile-title">HỒ SƠ SINH VIÊN</h2>
+
+    <form id="studentProfileForm">
+
+        <!-- ẢNH ĐẠI DIỆN -->
+        <section class="student-profile-avatar">
+            <div class="student-profile-avatar-preview">
+                <img id="studentAvatarPreview" src="" alt="Avatar sinh viên">
+                <span id="studentAvatarPlaceholder">AVATAR</span>
+            </div>
+
+            <div class="student-profile-avatar-actions">
+                <label for="studentAvatar" class="student-profile-upload">
+                    Chọn ảnh
+                </label>
+
+                <input type="file" id="studentAvatar"
+                       accept="image/*" hidden>
+
+                <button type="button" id="studentDeleteAvatar"
+                        class="student-profile-delete">
+                    Xóa ảnh
+                </button>
+            </div>
+        </section>
+
+        <!-- THÔNG TIN SINH VIÊN -->
+        <div class="student-profile-grid">
+
+            <div class="student-profile-field student-profile-full">
+                <label for="studentProfileId">ID</label>
+                <input type="text" id="studentProfileId"
+                       name="uid" readonly
+                       placeholder="ID được tạo sau khi đăng ký">
+            </div>
+
+            <div class="student-profile-field student-profile-full">
+                <label for="studentFullName">Họ và tên</label>
+                <input type="text" id="studentFullName"
+                       name="fullName"
+                       placeholder="Nhập họ và tên">
+            </div>
+
+            <div class="student-profile-field">
+                <label for="studentGender">Giới tính</label>
+                <select id="studentGender" name="gender">
+                    <option value="">-- Chọn --</option>
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
+                </select>
+            </div>
+
+            <div class="student-profile-field">
+                <label for="studentBirthDate">Ngày sinh</label>
+                <input type="date" id="studentBirthDate"
+                       name="birthDate">
+            </div>
+
+            <div class="student-profile-field">
+                <label for="studentPhone">Điện thoại</label>
+                <input type="tel" id="studentPhone"
+                       name="phone"
+                       placeholder="Nhập số điện thoại">
+            </div>
+
+            <div class="student-profile-field">
+                <label for="studentGmail">Gmail</label>
+                <input type="email" id="studentGmail"
+                       name="gmail"
+                       placeholder="Nhập địa chỉ Gmail">
+            </div>
+
+            <div class="student-profile-field">
+                <label for="studentFacebook">Facebook</label>
+                <input type="url" id="studentFacebook"
+                       name="facebook"
+                       placeholder="Đường dẫn Facebook">
+            </div>
+
+            <div class="student-profile-field">
+                <label for="studentZalo">Zalo</label>
+                <input type="text" id="studentZalo"
+                       name="zalo"
+                       placeholder="Số điện thoại Zalo">
+            </div>
+
+            <div class="student-profile-field student-profile-full">
+                <label for="studentSchool">Trường học</label>
+                <input type="text" id="studentSchool"
+                       name="school"
+                       placeholder="Nhập tên trường học">
+            </div>
+
+            <div class="student-profile-field student-profile-full">
+                <label for="studentClass">Lớp</label>
+                <select id="studentClass" name="classId">
+                    <option value="">-- Chọn lớp --</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- NÚT CHỨC NĂNG -->
+        <div class="student-profile-buttons">
+            <button type="submit" class="student-profile-save">
+                Cập nhật
+            </button>
+
+            <a href="../../../index.html"
+               class="student-profile-home">Home</a>
+
+            <button type="button" class="student-profile-mypage"
+            onclick="window.location.href='student.html'">
+                My page
+            </button>
+        </div>
+
+    </form>
+</div>
+<script type="module" src="../js/studentAuth.js"></script>
+<script type="module" src="../js/hososv.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<div class="teacher-linkonline-page" data-teacher-linkonline>
+
+    <div class="teacher-page-heading">
+        <h2>📘 CẬP NHẬT LINK DẠY ONLINE</h2>
+        <p>Quản lý đường dẫn lớp học trực tuyến Zoom và Google Meet</p>
+    </div>
+
+    <section class="linkonline-form-card">
+        <div class="linkonline-form-grid">
+
+            <div class="linkonline-field">
+                <label for="linkLop">Chọn lớp</label>
+                <select id="linkLop">
+                    <option value="">Đang tải danh sách lớp...</option>
+                </select>
+            </div>
+
+            <div class="linkonline-field">
+                <label for="link_made">Link dạy online</label>
+                <input
+                    id="link_made"
+                    type="url"
+                    placeholder="https://zoom.us/... hoặc https://meet.google.com/..."
+                    required
+                >
+                <small>Chỉ chấp nhận link Zoom hoặc Google Meet.</small>
+            </div>
+
+        </div>
+
+        <div class="linkonline-actions">
+            <button type="button" id="btnAdd" class="linkonline-btn primary">
+                ➕ Thêm link
+            </button>
+
+            <button type="button" id="btnSave" class="linkonline-btn success" hidden>
+                💾 Lưu thay đổi
+            </button>
+
+            <button type="button" id="btnCancel" class="linkonline-btn secondary" hidden>
+                Hủy sửa
+            </button>
+        </div>
+    </section>
+
+    <section class="linkonline-list-card">
+        <div class="linkonline-list-heading">
+            <h3>📋 DANH SÁCH LINK DẠY ONLINE</h3>
+            <span id="linkCount">0 link</span>
+        </div>
+
+        <div class="linkonline-table-wrap">
+            <table class="linkonline-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Link dạy</th>
+                        <th>Lớp</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+
+                <tbody id="test_list">
+                    <tr>
+                        <td colspan="4" class="linkonline-empty">
+                            Đang tải danh sách link...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div id="linkToast" class="linkonline-toast" role="status"></div>
+
+</div>

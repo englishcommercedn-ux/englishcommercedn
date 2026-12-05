@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập Giáo viên</title>
+  <link rel="stylesheet" href="../css/teacher.css">
+</head>
+<body class="teacher-auth-page">
+
+  <main class="teacher-auth-container">
+    <section class="teacher-auth-card">
+
+      <div class="teacher-auth-logo">👨‍🏫</div>
+
+      <h1>GIÁO VIÊN</h1>
+      <p class="teacher-auth-subtitle">
+        ĐĂNG NHẬP HỆ THỐNG
+      </p>
+
+      <form id="teacherLoginForm">
+        <div class="teacher-auth-field">
+          <label for="teacherUsername">Tên đăng nhập</label>
+          <input
+            type="text"
+            id="teacherUsername"
+            name="username"
+            placeholder="Nhập tên đăng nhập"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="teacher-auth-field">
+          <label for="teacherPassword">Mật khẩu</label>
+          <input
+            type="password"
+            id="teacherPassword"
+            name="password"
+            placeholder="Nhập mật khẩu"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button type="submit" class="teacher-auth-submit">
+          ĐĂNG NHẬP
+        </button>
+      </form>
+
+      <div class="teacher-auth-switch">
+        Chưa có tài khoản?
+        <a href="registergv.html">Đăng ký tại đây</a>
+      </div>
+
+      <a href="../../../index.html" class="teacher-auth-home">
+        ← Trở về trang chủ
+      </a>
+
+    </section>
+  </main>
+<script type="module" src="../js/teacherAuth.js"></script>
+</body>
+</html>

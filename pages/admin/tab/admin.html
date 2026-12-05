@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - English Commerce DN</title>
+
+    <!-- CSS riêng của trang Admin -->
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+
+<body>
+
+    <div class="admin-page">
+
+        <!-- HEADER -->
+        <header class="admin-header">
+            <div class="admin-header-title">
+                <span class="admin-icon">⚙</span>
+                <div>
+                    <h1>ADMINISTRATION</h1>
+                    <p>ENGLISH COMMERCE DN</p>
+                </div>
+            </div>
+
+            <div class="admin-header-actions">
+                <a class="admin-btn change-pass-btn" href="changepass.html">
+    		🔑 Change Pass
+		</a>
+
+                <a class="admin-btn home-btn" href="../../../index.html">
+                    🏠 Home
+                </a>
+		<button type="button" class="admin-logout-btn" data-logout>
+    		🚪 Đăng xuất
+		</button>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="admin-layout">
+
+            <!-- LEFT MENU: 25% -->
+            <aside class="admin-sidebar">
+
+                <div class="sidebar-heading">
+                    <span>☰</span>
+                    <span>DANH MỤC QUẢN LÝ</span>
+                </div>
+
+                <nav class="admin-menu">
+
+                    <!-- NHÓM 1: DANH MỤC -->
+                    <details class="menu-group" open>
+                        <summary>
+                            <span class="group-icon">📚</span>
+                            <span>Danh mục</span>
+                            
+                        </summary>
+
+                        <div class="submenu">
+                            <button type="button" data-tab-src="/pages/admin/tab/monhoc.html">
+                                <span>📘</span> Môn học
+                            </button>
+
+                            <button type="button" data-tab-src="/pages/admin/tab/hocham.html">
+                                <span>🎓</span> Học hàm
+                            </button>
+
+                            <button type="button" data-tab-src="/pages/admin/tab/chuyenmon.html">
+                                <span>🧠</span> Chuyên môn
+                            </button>
+
+                            <button type="button" data-tab-src="/pages/admin/tab/kythi.html">
+                                <span>📝</span> Kỳ thi
+                            </button>
+
+                            <button type="button" data-tab-src="/pages/admin/tab/lop.html">
+                                <span>🏫</span> Lớp
+                            </button>
+
+                            <button type="button" data-tab-src="/pages/admin/tab/sachtailieu.html">
+                                <span>📖</span> Sách - Tài liệu
+                            </button>
+
+                            <button type="button" data-tab-src="/pages/admin/tab/phimnhac.html">
+                                <span>🎬</span> Nhạc - Phim
+                            </button>
+                        </div>
+                    </details>
+
+                    <!-- NHÓM 2: TỌA ĐÀM -->
+                    <details class="menu-group">
+                        <summary>
+                            <span class="group-icon">🗣️</span>
+                            <span>Tọa đàm - SHHT</span>
+                            
+                        </summary>
+
+                        <div class="submenu">
+                            <button type="button" data-tab-src="/pages/admin/tab/lichtoadam.html">
+                                <span>📅</span> Lịch tọa đàm
+                            </button>
+
+                            <button type="button" data-tab-src="/pages/admin/tab/bienban.html">
+                                <span>📄</span> Cập nhật biên bản
+                            </button>
+                        </div>
+                    </details>
+
+                    <!-- NHÓM 3: GIÁO VIÊN - SINH VIÊN -->
+                    <details class="menu-group">
+                        <summary>
+                            <span class="group-icon">👥</span>
+                            <span>Giáo viên - Sinh viên - Đề thi</span>
+
+                        </summary>
+
+                        <div class="submenu">
+                            <button type="button" data-tab-src="/pages/admin/tab/danhsachgv.html">
+                                <span>👨‍🏫</span> Danh sách giáo viên
+                            </button>
+
+                            <button type="button" data-tab-src="/pages/admin/tab/danhsachsv.html">
+                                <span>👨‍🎓</span> Danh sách sinh viên
+                            </button>
+
+			    <button type="button" data-tab-src="/pages/admin/tab/danhsachdethi.html">
+                                <span>👨‍🎓</span> Danh sách đề thi
+                            </button>
+                        </div>
+                    </details>
+
+                    <!-- NHÓM 4: THƯ VIỆN -->
+                    <details class="menu-group">
+                        <summary>
+                            <span class="group-icon">📚</span>
+                            <span>Thư viện</span>
+                            
+                        </summary>
+
+                        <div class="submenu">
+                            <button type="button" data-tab-src="/pages/admin/tab/capnhatsach.html">
+                                <span>📕</span> Cập nhật sách
+                            </button>
+
+                            <button type="button" data-tab-src="/pages/admin/tab/capnhattailieu.html">
+                                <span>📑</span> Cập nhật tài liệu
+                            </button>
+                        </div>
+                    </details>
+
+                    <!-- NHÓM 5: THỜI SỰ - SỰ KIỆN -->
+                    <details class="menu-group">
+                        <summary>
+                            <span class="group-icon">🌐</span>
+                            <span>Thời sự - Sự kiện</span>
+                            
+                        </summary>
+
+                        <div class="submenu">
+                            <button type="button" data-tab-src="/pages/admin/tab/thoisu.html">
+                                <span>📰</span> Thời sự trong nước
+                            </button>
+
+                            <button type="button" data-tab-src="/pages/admin/tab/sukien.html">
+                                <span>📸</span> Clip - Ảnh sự kiện
+                            </button>
+                        </div>
+                    </details>
+
+                    <!-- NHÓM 6: ÂM NHẠC - PHIM -->
+                    <details class="menu-group">
+                        <summary>
+                            <span class="group-icon">🎵</span>
+                            <span>Âm nhạc - Phim</span>
+                            
+                        </summary>
+
+                        <div class="submenu">
+                            <button type="button" data-tab-src="/pages/admin/tab/amnhac.html">
+                                <span>🎵</span> Âm nhạc
+                            </button>
+
+                            <button type="button" data-tab-src="/pages/admin/tab/phim.html">
+                                <span>🎥</span> Phim
+                            </button>
+                        </div>
+                    </details>
+
+                    <!-- NHÓM 7: CHỨNG CHỈ -->
+                    <details class="menu-group">
+                        <summary>
+                            <span class="group-icon">🏅</span>
+                            <span>Chứng chỉ</span>
+                            
+                        </summary>
+
+                        <div class="submenu">
+                            <button type="button" data-tab-src="/pages/admin/tab/chungchi.html">
+                                <span>📜</span> Cấp chứng chỉ SV
+                            </button>
+                        </div>
+                    </details>
+
+                    <!-- NHÓM 8: HỆ THỐNG -->
+                    <details class="menu-group">
+                        <summary>
+                            <span class="group-icon">🛠️</span>
+                            <span>Hệ thống</span>
+                        </summary>
+                        <div class="submenu">
+                            <button type="button" data-tab-src="/pages/admin/tab/backup-restore.html">
+                                <span>💾</span> Backup &amp; Restore
+                            </button>
+                            <button type="button" data-tab-src="/pages/admin/tab/test-he-thong.html">
+                                <span>🧪</span> Test hệ thống
+                            </button>
+                        </div>
+                    </details>
+
+                </nav>
+            </aside>
+
+            <!-- RIGHT CONTENT: 75% -->
+            <section class="admin-content">
+
+                <div class="content-topbar">
+                    <div>
+                        <span class="content-label">WORKSPACE</span>
+                        <h2>Khu vực quản lý</h2>
+                    </div>
+
+                    <div class="admin-status">
+    			<button type="button" id="reconnectGoogleDriveBtn" class="admin-btn">
+        		🔄 Kết nối lại Google Drive
+   			 </button>
+
+    			<button type="button" id="setupGoogleDriveBtn" class="admin-btn">
+        		☁️ Tạo folder Google Drive
+    			</button>
+
+    			<span class="status-dot"></span>
+    			Admin
+			</div>
+                </div>
+
+                <!-- KHU VỰC LOAD TAB SAU NÀY -->
+                <div class="admin-tab-container" id="adminTabContent">
+
+                    <div class="admin-welcome">
+                        <div class="welcome-icon">🏛️</div>
+
+                        <h2>WELCOME TO ADMIN</h2>
+
+                        <p>
+                            Hệ thống quản lý chương trình Tiếng Anh
+                            - College of Commerce.
+                        </p>
+
+                        <p class="welcome-guide">
+                            Vui lòng chọn một chức năng ở danh mục bên trái
+                            để bắt đầu quản lý.
+                        </p>
+                    </div>
+
+                </div>
+		<div id="googleDriveSetupResult"
+     		style="margin: 12px 0; white-space: pre-wrap;">
+		</div>
+		<!-- GOOGLE DRIVE CRUD TEST -->
+<div class="google-drive-test" style="margin: 16px 0; padding: 16px; border: 1px solid #ccc; border-radius: 8px;">
+    <h3>☁️ KIỂM TRA GOOGLE DRIVE</h3>
+
+    <p>Thử nghiệm upload, đọc/xem, đổi tên, thay nội dung và xóa tệp trong thư mục riêng của Admin.</p>
+
+    <label for="googleDriveTestCategory">Thư mục:</label>
+    <select id="googleDriveTestCategory">
+        <option value="Imagesadmin">Imagesadmin - Hình ảnh</option>
+        <option value="Avataradmin">Avataradmin - Ảnh đại diện</option>
+        <option value="fileadmin">fileadmin - Tệp</option>
+        <option value="Clipadmin">Clipadmin - Video</option>
+    </select>
+
+    <div style="margin: 10px 0;">
+        <input type="file" id="googleDriveTestFile">
+        <button type="button" id="googleDriveTestUploadBtn" class="admin-btn">
+            📤 Upload lên Google Drive
+        </button>
+        <button type="button" id="googleDriveRefreshBtn" class="admin-btn">
+            Làm mới danh sách
+        </button>
+    </div>
+
+    <div id="googleDriveUploadResult" style="margin: 12px 0; white-space: pre-wrap;"></div>
+    <div id="googleDriveFileList" style="overflow-x: auto;"></div>
+    <div id="googleDrivePreview" style="margin-top: 16px;"></div>
+</div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="admin-footer">
+            ENGLISH COMMERCE DN
+            <span> | ADMINISTRATION SYSTEM</span>
+        </footer>
+
+    </div>
+<script type="module" src="../js/adminAuth.js"></script>
+<script type="module" src="../js/adminTabs.js"></script>
+<script type="module" src="../js/adminDriveSetup.js"></script>
+</body>
+</html>

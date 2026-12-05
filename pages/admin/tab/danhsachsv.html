@@ -1,0 +1,70 @@
+
+<section class="danhsachsv-page">
+  <style>
+    .danhsachsv-page{color:var(--text-color,#222);min-width:0}
+    .dssv-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:nowrap;white-space:nowrap;margin-bottom:16px}
+    .dssv-header h2{margin:0;font-size:20px}
+    .dssv-tools{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;white-space:nowrap;margin-bottom:14px;overflow-x:auto}
+    .dssv-tools select{flex:0 0 auto;min-width:230px;max-width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#222}
+    .dssv-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .dssv-table{width:100%;border-collapse:collapse;min-width:1250px;table-layout:auto}
+    .dssv-table th,.dssv-table td{padding:9px 10px;border:1px solid #e2e8f0;text-align:left;vertical-align:middle;white-space:nowrap}
+    .dssv-table th{background:#f1f5f9}
+    .dssv-table td.dssv-contact{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+    .dssv-btn{border:0;border-radius:6px;padding:7px 11px;cursor:pointer;white-space:nowrap}
+    .dssv-view{background:#e0f2fe;color:#075985}
+    .dssv-reset{background:#fff1db;color:#92400e}
+    .dssv-muted{color:#64748b}
+    .dssv-message{margin:10px 0;color:#64748b}
+    .dssv-overlay{position:fixed;inset:0;background:#0008;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px}
+    .dssv-modal{background:#fff;color:#1e293b;width:min(680px,100%);max-height:90vh;overflow:auto;border-radius:12px;padding:20px;box-shadow:0 15px 45px #0003}
+    .dssv-modal h3{margin:0 0 16px}
+    .dssv-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .dssv-profile-item{padding:9px;background:#f8fafc;border-radius:7px;overflow-wrap:anywhere;min-width:0}
+    .dssv-profile-item strong{display:block;font-size:12px;color:#64748b;margin-bottom:4px}
+    .dssv-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+    .dssv-primary{background:#2563eb;color:#fff}
+    .dssv-secondary{background:#e2e8f0;color:#1e293b}
+    .dssv-password{font-size:20px;font-weight:700;letter-spacing:1px;padding:13px;background:#f1f5f9;border-radius:8px;overflow-wrap:anywhere}
+    .dssv-avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;margin-bottom:12px}
+    @media(max-width:560px){.dssv-profile-grid{grid-template-columns:1fr}}
+  </style>
+
+  <div class="dssv-header">
+    <h2>DANH SÁCH SINH VIÊN</h2>
+    <span class="dssv-muted" data-role="count"></span>
+  </div>
+
+  <div class="dssv-tools">
+    <label for="dssvClassFilter">Theo lớp:</label>
+    <select id="dssvClassFilter" data-role="class-filter">
+      <option value="">-- Tất cả lớp --</option>
+    </select>
+  </div>
+
+  <div class="dssv-message" data-role="message">
+    Đang tải danh sách sinh viên...
+  </div>
+
+  <div class="dssv-table-wrap">
+    <table class="dssv-table">
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th>Họ và tên</th>
+          <th>Điện thoại</th>
+          <th>Lớp</th>
+          <th>Username</th>
+          <th>Pass</th>
+          <th>Hồ sơ</th>
+          <th>Mail</th>
+          <th>Facebook</th>
+          <th>Zalo</th>
+        </tr>
+      </thead>
+      <tbody data-role="tbody"></tbody>
+    </table>
+  </div>
+
+  <div data-role="modal-root"></div>
+</section>

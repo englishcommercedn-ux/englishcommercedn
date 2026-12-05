@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login - English Commerce DN</title>
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body class="admin-login-page">
+
+  <main class="admin-login-container">
+    <section class="admin-login-card">
+
+      <div class="admin-login-logo">🔐</div>
+
+      <h1>ADMINISTRATION</h1>
+      <p class="admin-login-subtitle">
+        HỆ THỐNG QUẢN TRỊ ENGLISH COMMERCE DN
+      </p>
+
+      <form id="adminLoginForm">
+        <div class="admin-login-field">
+          <label for="adminUsername">Tên đăng nhập</label>
+          <input
+            type="text"
+            id="adminUsername"
+            name="username"
+            placeholder="Nhập tên đăng nhập"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="admin-login-field">
+          <label for="adminPassword">Mật khẩu</label>
+          <input
+            type="password"
+            id="adminPassword"
+            name="password"
+            placeholder="Nhập mật khẩu"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button type="submit" class="admin-login-submit">
+          ĐĂNG NHẬP
+        </button>
+      </form>
+
+      <a href="../../../index.html" class="admin-login-home">
+        ← Trở về trang chủ
+      </a>
+
+      <p class="admin-login-footer">
+        English Commerce DN © 2026
+      </p>
+
+    </section>
+  </main>
+<script type="module" src="../js/adminAuth.js"></script>
+</body>
+</html>

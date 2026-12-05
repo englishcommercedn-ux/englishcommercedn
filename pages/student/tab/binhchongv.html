@@ -1,0 +1,88 @@
+
+<section class="sv-binhchon" data-binh-chon-gv>
+    <header class="sv-binhchon-header">
+        <h2>⭐ BÌNH CHỌN GIÁO VIÊN</h2>
+        <p>Gửi đánh giá của bạn dành cho giáo viên.</p>
+    </header>
+
+    <section class="sv-binhchon-form">
+        <div class="sv-binhchon-fields">
+            <div class="sv-binhchon-field">
+                <label for="bcgvYear">Năm</label>
+                <select id="bcgvYear"></select>
+            </div>
+
+            <div class="sv-binhchon-field">
+                <label for="bcgvMonth">Tháng</label>
+                <select id="bcgvMonth"></select>
+            </div>
+
+            <div class="sv-binhchon-field">
+                <label for="bcgvWeek">Tuần</label>
+                <select id="bcgvWeek"></select>
+            </div>
+
+            <div class="sv-binhchon-field sv-binhchon-teacher">
+                <label for="bcgvTeacher">Giáo viên</label>
+                <select id="bcgvTeacher">
+                    <option value="">Đang tải giáo viên...</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="sv-binhchon-rating">
+            <label>Đánh giá của bạn</label>
+            <div class="sv-binhchon-stars" id="bcgvStars" role="group" aria-label="Chọn số sao">
+                <button type="button" data-star="1" aria-label="1 sao">★</button>
+                <button type="button" data-star="2" aria-label="2 sao">★</button>
+                <button type="button" data-star="3" aria-label="3 sao">★</button>
+                <button type="button" data-star="4" aria-label="4 sao">★</button>
+                <button type="button" data-star="5" aria-label="5 sao">★</button>
+            </div>
+            <div id="bcgvRatingText" class="sv-binhchon-rating-text">Chưa chọn số sao</div>
+        </div>
+
+        <div class="sv-binhchon-comment">
+            <label for="bcgvComment">Nhận xét</label>
+            <textarea
+                id="bcgvComment"
+                rows="4"
+                maxlength="2000"
+                placeholder="Nhập nhận xét của bạn..."
+            ></textarea>
+        </div>
+
+        <div id="bcgvMessage" class="sv-binhchon-message" aria-live="polite"></div>
+
+        <button type="button" id="bcgvSubmit" class="sv-binhchon-submit">
+            Gửi bình chọn
+        </button>
+    </section>
+
+    <section class="sv-binhchon-history">
+        <div class="sv-binhchon-history-heading">
+            <h3>📋 DANH SÁCH BÌNH CHỌN GIÁO VIÊN</h3>
+            <p>Danh sách bình chọn của bạn theo giáo viên và thời gian đã chọn.</p>
+        </div>
+
+        <div class="sv-binhchon-table-wrap">
+            <table class="sv-binhchon-table">
+                <thead>
+                    <tr>
+                        <th>Năm</th>
+                        <th>Tháng</th>
+                        <th>Tuần</th>
+                        <th>Tên GV</th>
+                        <th>Sao</th>
+                        <th>Comment</th>
+                    </tr>
+                </thead>
+                <tbody id="bcgvList">
+                    <tr>
+                        <td colspan="6">Chọn giáo viên để xem danh sách bình chọn.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
