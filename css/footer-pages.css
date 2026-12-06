@@ -1,0 +1,175 @@
+/* Englishcommercedn - Footer information pages
+   Shared styles for About Me, Privacy Policy and Terms of Use.
+*/
+
+.footer-info-page {
+    width: 100%;
+    min-width: 0;
+    padding: clamp(20px, 4vw, 42px);
+    border: 1px solid var(--line, #E4ECF3);
+    border-radius: 17px;
+    background:
+        radial-gradient(circle at 100% 0, rgba(56, 169, 232, .09), transparent 30%),
+        #fff;
+    box-shadow: var(--shadow, 0 14px 36px rgba(13, 58, 98, .09));
+}
+
+.footer-info-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(23px, 4vw, 38px);
+    border-radius: 14px;
+    color: #fff;
+    background: linear-gradient(115deg, #063D78, #0756A5 65%, #168BC5);
+}
+
+.footer-info-eyebrow {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: #FFD36A;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .16em;
+}
+
+.footer-info-hero h2 {
+    margin: 0;
+    color: #fff;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(27px, 4vw, 39px);
+    line-height: 1.15;
+}
+
+.footer-info-hero p {
+    max-width: 680px;
+    margin: 12px 0 0;
+    color: rgba(255,255,255,.86);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.footer-info-body {
+    max-width: 900px;
+    margin: 25px auto 0;
+}
+
+.footer-info-body h3 {
+    margin: 25px 0 8px;
+    color: var(--blue-deep, #063D78);
+    font-size: 16px;
+}
+
+.footer-info-body p,
+.footer-info-body li {
+    color: #52677A;
+    font-size: 13px;
+    line-height: 1.85;
+}
+
+.footer-info-body p {
+    margin: 10px 0;
+}
+
+.footer-info-body ul {
+    padding-left: 21px;
+}
+
+.footer-info-body li {
+    margin: 4px 0;
+}
+
+.footer-info-body a {
+    color: var(--blue, #0756A5);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.footer-info-card {
+    margin: 16px 0;
+    padding: 17px 19px;
+    border: 1px solid #E2EDF5;
+    border-left: 4px solid var(--sky, #38A9E8);
+    border-radius: 10px;
+    background: #F6FAFD;
+}
+
+.footer-info-card p {
+    margin-bottom: 0;
+}
+
+.footer-info-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    margin-top: 25px;
+    padding: 9px 15px;
+    border: 0;
+    border-radius: 8px;
+    color: #fff;
+    background: var(--blue, #0756A5);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.footer-info-back:hover {
+    background: var(--blue-deep, #063D78);
+}
+
+.footer-info-loading,
+.footer-info-error {
+    padding: 28px 18px;
+    border: 1px solid var(--line, #E4ECF3);
+    border-radius: 12px;
+    color: var(--muted, #6B7B8D);
+    background: #fff;
+    text-align: center;
+}
+
+.footer-nav a[data-footer-page] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 7px 10px;
+    border: 1px solid rgba(148, 163, 184, .22);
+    border-radius: 8px;
+    color: #D7E4EF;
+    background: rgba(255, 255, 255, .035);
+    transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.footer-nav a[data-footer-page]:hover {
+    color: #FFC36E;
+    border-color: rgba(255, 195, 110, .55);
+    background: rgba(242, 140, 40, .12);
+}
+
+@media (max-width: 700px) {
+    .footer-nav a[data-footer-page] {
+        min-height: 38px;
+        padding: 7px 8px;
+        font-size: 10px;
+    }
+
+    .footer-info-page {
+        padding: 13px;
+        border-radius: 13px;
+    }
+
+    .footer-info-hero {
+        padding: 23px 18px;
+        border-radius: 11px;
+    }
+
+    .footer-info-hero p,
+    .footer-info-body p,
+    .footer-info-body li {
+        font-size: 12px;
+    }
+
+    .footer-info-body h3 {
+        font-size: 14px;
+    }
+}
