@@ -1,0 +1,112 @@
+<section class="ks-page" data-teacher-kynang>
+  <header class="ks-header">
+    <div><h2>📚 BÀI LUYỆN TẬP 4 KỸ NĂNG</h2><p>Tạo, giao và quản lý bài luyện Reading, Writing, Listening, Speaking.</p></div>
+  </header>
+
+
+<section class="ks-panel ks-ai-import">
+  <div class="ks-panel-title">
+    <h3>✨ AI phân tích tài liệu nguồn</h3>
+    <small>1 tài liệu có thể tách thành 4 bài độc lập</small>
+  </div>
+
+  <p class="ks-help">
+    Chọn một file Word tổng hợp. AI phân tích cả 4 kỹ năng một lần;
+    sau đó giáo viên lần lượt chọn kỹ năng và đưa nội dung vào biểu mẫu
+    để kiểm tra, bổ sung trước khi lưu.
+  </p>
+
+  <div class="ks-ai-controls">
+    <input type="file" id="ksAIFile"
+      accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+
+    <button type="button" id="ksAIAnalyze" class="ks-btn ks-primary">
+      ✨ AI phân tích
+    </button>
+  </div>
+
+  <div class="ks-ai-input-row">
+    <label for="ksSkill">
+      Chọn Skill
+      <select id="ksSkill">
+        <option value="reading">Reading</option>
+        <option value="writing">Writing</option>
+        <option value="listening">Listening</option>
+        <option value="speaking">Speaking</option>
+      </select>
+    </label>
+
+    <button type="button" id="ksAIApply"
+      class="ks-btn ks-light" disabled>
+      ↓ Input nội dung
+    </button>
+  </div>
+
+  <div id="ksAIWarnings" class="ks-help" aria-live="polite"></div>
+  <div id="ksAIStatus" class="ks-help" role="status"></div>
+</section>
+
+
+  <section class="ks-panel">
+    <div class="ks-panel-title"><h3>Thông tin bài tập</h3><span>ID: <b id="ksId">Tự động</b></span></div>
+    <div class="ks-grid">
+      <label>Môn học *<select id="ksSubject"><option value="">Đang tải...</option></select></label>
+      <label>Lớp *<select id="ksClass"><option value="">Đang tải...</option></select></label>
+      <label class="ks-wide">Tên bài tập *<input id="ksTitle" type="text" maxlength="180" placeholder="Nhập tên bài tập"></label>
+
+      <label>Ngày giao bài *<input id="ksStart" type="datetime-local"></label>
+      <label>Hạn nộp bài *<input id="ksDue" type="datetime-local"></label>
+      <label>Trạng thái<select id="ksStatus" disabled><option value="draft">Bản nháp</option><option value="published">Đã giao</option><option value="closed">Đã đóng</option></select></label>
+    </div>
+    <p class="ks-help">Bài đã giao sẽ hiển thị cho sinh viên đúng lớp. Quá hạn vẫn được nộp và được ghi nhận trạng thái “Quá hạn”.</p>
+  </section>
+
+  <section class="ks-panel">
+    <div class="ks-panel-title"><h3>📎 Tài liệu và đa phương tiện</h3><small>Mỗi loại có thể thêm nhiều đường dẫn.</small></div>
+    <div class="ks-media-grid">
+      <div><div class="ks-media-head">🎧 MP3 <button type="button" data-add-link="mp3">＋ Thêm link</button></div><div id="ksMp3" class="ks-links"></div></div>
+      <div><div class="ks-media-head">🎬 MP4 <button type="button" data-add-link="mp4">＋ Thêm link</button></div><div id="ksMp4" class="ks-links"></div></div>
+      <div><div class="ks-media-head">▶️ YouTube <button type="button" data-add-link="youtube">＋ Thêm link</button></div><div id="ksYoutube" class="ks-links"></div></div>
+    </div>
+  </section>
+
+  <section class="ks-panel">
+    <div class="ks-panel-title"><h3>Nội dung bài tập và yêu cầu *</h3><button type="button" id="ksPreview" class="ks-btn ks-light">👁 Preview</button></div>
+    <p class="ks-help">Có thể dán nội dung từ Word. Nội dung được lưu dưới dạng HTML đã lọc.</p>
+    <div id="ksContent" class="ks-editor" contenteditable="true" data-placeholder="Nhập hoặc dán nội dung bài tập tại đây..."></div>
+  </section>
+
+  <section class="ks-panel" id="ksKeyPanel">
+    <div class="ks-panel-title"><h3>🔐 Đáp án và hướng dẫn chấm (chỉ giáo viên)</h3></div>
+    <label>Đáp án Reading/Listening (mỗi dòng một câu, ví dụ: 1=A)<textarea id="ksAnswerKey" rows="5" placeholder="1=A&#10;2=C&#10;3=B"></textarea></label>
+    <p class="ks-help">Hệ thống chỉ tự động chấm câu trắc nghiệm có đáp án. Câu tự luận hoặc câu không có đáp án sẽ chờ giáo viên chấm tay. Sinh viên không được đọc node đáp án.</p>
+    <label>Tiêu chí chấm Writing/Speaking và hướng dẫn chấm tay<textarea id="ksCriteria" rows="4" placeholder="Nhập tiêu chí, thang điểm, yêu cầu nhận xét..."></textarea></label>
+    <label>Tổng điểm tối đa<input id="ksMaxScore" type="number" min="0" max="100" step="0.25" value="10"></label>
+  </section>
+
+<div class="ks-actions">
+  <button type="button" id="ksCreate" class="ks-btn ks-primary">
+    ＋ Thêm bài tập
+  </button>
+
+  <button type="button" id="ksSave" class="ks-btn ks-primary" hidden>
+    💾 Lưu thay đổi
+  </button>
+
+  <button type="button" id="ksCancel" class="ks-btn ks-light" hidden>
+    Hủy sửa
+  </button>
+
+  <button type="button" id="ksReset" class="ks-btn ks-light">
+    ↻ Hủy / Làm mới
+  </button>
+</div>
+  <div id="ksMessage" class="ks-message" role="status"></div>
+
+  <section class="ks-panel">
+    <div class="ks-panel-title"><h3>Danh sách bài tập luyện kỹ năng</h3><span id="ksCount">Đang tải...</span></div>
+    <div class="ks-table-wrap"><table class="ks-table"><thead><tr><th>STT</th><th>Lớp</th><th>Tên bài tập</th><th>Môn học</th><th>Kỹ năng</th><th>Ngày giao</th><th>Hạn nộp</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="ksList"><tr><td colspan="9">Đang tải...</td></tr></tbody></table></div>
+  </section>
+
+  <div class="ks-modal" id="ksPreviewModal" hidden><div class="ks-modal-card"><div class="ks-modal-head"><b>Preview bài tập</b><button type="button" data-close-preview>✕</button></div><div id="ksPreviewBody" class="ks-preview-body"></div></div></div>
+</section>

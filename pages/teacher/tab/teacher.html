@@ -7,6 +7,8 @@
     <title>Teacher - English Commerce DN</title>
 
     <link rel="stylesheet" href="../css/teacher.css">
+    <link rel="stylesheet" href="../css/kynang.css">
+    <link rel="stylesheet" href="../../ielts/css/ielts-shell.css">
 </head>
 
 <body>
@@ -28,19 +30,19 @@
         <div class="teacher-header-actions">
 
             <a class="teacher-btn profile-btn" href="hosogv.html">
-   		 👤 Profile
-		</a>
+            👤 Profile
+        </a>
 
-		<a class="teacher-btn change-pass-btn" href="changepass.html">
-    		🔑 Change Pass
-		</a>
+        <a class="teacher-btn change-pass-btn" href="changepass.html">
+            🔑 Change Pass
+        </a>
 
             <a class="teacher-btn home-btn" href="../../../index.html">
                 🏠 Home
             </a>
-		<button type="button" class="teacher-logout-btn" data-logout>
-    		🚪 Đăng xuất
-		</button>
+        <button type="button" class="teacher-logout-btn" data-logout>
+            🚪 Đăng xuất
+        </button>
         </div>
 
     </header>
@@ -68,11 +70,11 @@
                     <div class="teacher-submenu">
 
                         <button type="button"
-    			data-tab-src="/pages/teacher/tab/xemhosogv.html">
-    			<span>📋</span> Xem hồ sơ
-			</button>
-			
-			<button type="button"
+                data-tab-src="/pages/teacher/tab/xemhosogv.html">
+                <span>📋</span> Xem hồ sơ
+            </button>
+
+            <button type="button"
                             data-tab-src="/pages/teacher/tab/vanban.html">
                             <span>📄</span> Văn bản hội thảo
                         </button>
@@ -81,7 +83,7 @@
                             data-tab-src="/pages/teacher/tab/doihead.html">
                             <span>🖥️</span> Đổi thông tin tiêu đề web
                         </button>
-                        
+
                     </div>
                 </details>
 
@@ -90,7 +92,7 @@
                     <summary>
                         <span class="teacher-group-icon">📅</span>
                         <span>Lịch dạy - Link online</span>
-                        
+
                     </summary>
 
                     <div class="teacher-submenu">
@@ -118,7 +120,7 @@
                     <summary>
                         <span class="teacher-group-icon">📚</span>
                         <span>Bài giảng - Bài tập</span>
-                 
+
                     </summary>
 
                     <div class="teacher-submenu">
@@ -133,7 +135,12 @@
                             <span>✍️</span> Cập nhật bài tập
                         </button>
 
-                    </div>
+            <button type="button"
+                data-tab-src="/pages/teacher/tab/kynang.html">
+                <span>🎧</span> Bài luyện tập 4 kỹ năng
+            </button>
+
+            </div>
                 </details>
 
                 <!-- NHÓM 5 -->
@@ -141,24 +148,24 @@
                     <summary>
                         <span class="teacher-group-icon">📝</span>
                         <span>Cập nhật đề thi</span>
-                        
+
                     </summary>
 
                     <div class="teacher-submenu">
 
-                        
+
 
                         <button type="button"
                             data-tab-src="/pages/teacher/tab/kiemtra.html">
                             <span>📃</span> Đề Trắc nghiệm +T.hợp
                         </button>
-			
-			<button type="button"
+
+            <button type="button"
                             data-tab-src="/pages/teacher/tab/kiemtratuluan.html">
                             <span>📃</span> Đề Tự luận
                         </button>
 
-			<button type="button"
+            <button type="button"
                             data-tab-src="/pages/teacher/tab/kiemtravandap.html">
                             <span>📃</span> Đề vấn đáp
                         </button>
@@ -171,11 +178,11 @@
                     <summary>
                         <span class="teacher-group-icon">🎯</span>
                         <span>Chấm điểm - Xem điểm</span>
-                      
+
                     </summary>
 
                     <div class="teacher-submenu">
-			<button type="button"
+            <button type="button"
                             data-tab-src="/pages/teacher/tab/diemtx.html">
                             <span>📊</span> Chấm điểm TX
                         </button>
@@ -185,12 +192,18 @@
                             <span>🖊️</span> Chấm bài kiểm tra
                         </button>
 
+            <button type="button"
+                    data-tab-src="/pages/teacher/tab/cham4skill.html">
+                    <span>🖊️</span> Chấm bài 4 kỹ năng
+            </button>
+
+
                         <button type="button"
                             data-tab-src="/pages/teacher/tab/xemdiem.html">
                             <span>📈</span> Xem điểm kiểm tra
                         </button>
-			
-			<button type="button"
+
+            <button type="button"
                             data-tab-src="/pages/teacher/tab/xemvandap.html">
                             <span>📈</span> Xem bài thi vấn đáp
                         </button>
@@ -211,19 +224,35 @@
     </div>
 </details>
 
+
+                <!-- IELTS MODULE -->
+                <details class="teacher-menu-group" name="teacher-menu">
+                    <summary><span class="teacher-group-icon">🌐</span><span>IELTS</span></summary>
+                    <div class="teacher-submenu">
+                        <button type="button" data-tab-src="/pages/ielts/teacher/ielts-teacher.html"><span>📘</span> Khu vực IELTS</button>
+                    </div>
+                </details>
             </nav>
 
         </aside>
 
         <!-- RIGHT CONTENT: 75% -->
         <section class="teacher-content">
+        <div class="teacher-content-topbar">
+        <div class="teacher-topbar-left">
+        <button type="button"
+                id="toggleTeacherSidebar"
+                class="teacher-sidebar-toggle"
+                aria-expanded="true">
+            ☰ Ẩn menu
+        </button>
+        <div>
+            <span class="teacher-content-label">TEACHER WORKSPACE</span>
+            <h2>Khu vực làm việc</h2>
+        </div>
 
-            <div class="teacher-content-topbar">
+    </div>
 
-                <div>
-                    <span class="teacher-content-label">TEACHER WORKSPACE</span>
-                    <h2>Khu vực làm việc</h2>
-                </div>
 
                 <div class="teacher-status">
                     <span class="teacher-status-dot"></span>

@@ -1,0 +1,40 @@
+<section class="admin-openrouter-page" data-admin-openrouter>
+  <div class="or-header">
+    <div>
+      <div class="or-eyebrow">AI &amp; API MANAGEMENT</div>
+      <h2>Quản lý OpenRouter API Key</h2>
+      <p>Quản lý khóa truy cập AI dùng chung cho Englishcommercedn.</p>
+    </div>
+    <span class="or-status-pill" data-or-status>Đang tải...</span>
+  </div>
+
+  <div class="or-card">
+    <h3>Thông tin kết nối</h3>
+    <div class="or-info-grid">
+      <div><span>Nhà cung cấp</span><strong data-or-provider>OpenRouter</strong></div>
+      <div><span>API Key</span><strong data-or-keyhint>Chưa cấu hình</strong></div>
+      <div><span>Gói tài khoản</span><strong data-or-tier>—</strong></div>
+      <div><span>Giới hạn</span><strong data-or-limit>—</strong></div>
+      <div><span>Đã sử dụng</span><strong data-or-usage>—</strong></div>
+      <div><span>Còn lại</span><strong data-or-remaining>—</strong></div>
+      <div class="or-wide"><span>Kiểm tra gần nhất</span><strong data-or-validated>—</strong></div>
+    </div>
+    <div class="or-message" data-or-message role="status" aria-live="polite">Đang kiểm tra trạng thái kết nối...</div>
+  </div>
+
+  <div class="or-card">
+    <h3>Cập nhật API Key</h3>
+    <p class="or-help">Khóa mới sẽ được kiểm tra trực tiếp với OpenRouter trước khi lưu. Khóa cũ vẫn được giữ nếu khóa mới không hợp lệ.</p>
+    <label for="orApiKeyInput">OpenRouter API Key</label>
+    <div class="or-input-row">
+      <input id="orApiKeyInput" type="password" autocomplete="new-password" placeholder="Nhập OpenRouter API Key mới">
+      <button type="button" class="or-secondary-btn" data-or-toggle>Hiện</button>
+    </div>
+    <div class="or-actions">
+      <button type="button" class="or-primary-btn" data-or-save>Lưu và xác thực</button>
+      <button type="button" class="or-secondary-btn" data-or-check>Kiểm tra khóa đã lưu</button>
+      <button type="button" class="or-secondary-btn" data-or-refresh>Tải lại</button>
+    </div>
+    <p class="or-security-note">🔒 API Key không được gửi lại về giao diện sau khi lưu. Hệ thống chỉ hiển thị 4 ký tự cuối.</p>
+  </div>
+</section>

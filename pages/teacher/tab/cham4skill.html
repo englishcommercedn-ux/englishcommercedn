@@ -1,0 +1,108 @@
+<section class="c4s-root" data-teacher-cham4skill>
+  <header class="c4s-header">
+    <div>
+      <div class="c4s-eyebrow">TEACHER WORKSPACE · FOUR SKILLS</div>
+      <h2>🖊️ Chấm bài 4 kỹ năng</h2>
+      <p>Theo dõi bài nộp, xem nội dung và nhập điểm – nhận xét cho sinh viên.</p>
+    </div>
+    <button type="button" class="c4s-btn c4s-btn-light" data-c4s-refresh>↻ Làm mới</button>
+  </header>
+
+  <div class="c4s-stats">
+    <div class="c4s-stat"><strong data-c4s-total>0</strong><span>Tổng bài nộp</span></div>
+    <div class="c4s-stat"><strong data-c4s-pending>0</strong><span>Chưa chấm</span></div>
+    <div class="c4s-stat"><strong data-c4s-graded>0</strong><span>Đã chấm</span></div>
+    <div class="c4s-stat"><strong data-c4s-late>0</strong><span>Quá hạn</span></div>
+  </div>
+
+  <div class="c4s-panel">
+    <div class="c4s-filter-grid">
+      <label>Chọn lớp
+        <select data-c4s-class><option value="">Tất cả lớp</option></select>
+      </label>
+      <label>Chọn môn
+        <select data-c4s-subject><option value="">Tất cả môn</option></select>
+      </label>
+      <label>Chọn kỹ năng
+        <select data-c4s-skill>
+          <option value="">Tất cả kỹ năng</option>
+          <option value="reading">Reading</option>
+          <option value="writing">Writing</option>
+          <option value="listening">Listening</option>
+          <option value="speaking">Speaking</option>
+        </select>
+      </label>
+      <label>Trạng thái chấm
+        <select data-c4s-status>
+          <option value="">Tất cả</option>
+          <option value="pending">Chưa chấm</option>
+          <option value="graded">Đã chấm</option>
+        </select>
+      </label>
+      <label class="c4s-search">Tìm sinh viên / bài tập
+        <input type="search" data-c4s-search placeholder="Nhập tên sinh viên hoặc tên bài tập...">
+      </label>
+    </div>
+    <div class="c4s-message" data-c4s-message aria-live="polite"></div>
+    <div class="c4s-table-wrap">
+      <table class="c4s-table">
+        <thead><tr>
+          <th>STT</th><th>Lớp</th><th>Môn</th><th>Tên bài tập</th>
+          <th>Kỹ năng</th><th>Tên sinh viên</th><th>Hạn nộp</th>
+          <th>Trạng thái nộp</th><th>Trạng thái chấm</th><th>Chấm / xem</th><th>Số điểm</th>
+        </tr></thead>
+        <tbody data-c4s-rows>
+          <tr><td colspan="11" class="c4s-empty">Đang tải danh sách bài nộp...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="c4s-mobile-list" data-c4s-mobile-list></div>
+  </div>
+
+  <div class="c4s-modal" data-c4s-modal hidden>
+    <div class="c4s-modal-backdrop" data-c4s-close></div>
+    <section class="c4s-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="c4s-modal-title">
+      <header class="c4s-modal-head">
+        <div><div class="c4s-eyebrow">FOUR SKILLS · SUBMISSION REVIEW</div><h3 id="c4s-modal-title">Chấm bài sinh viên</h3></div>
+        <button type="button" class="c4s-close" data-c4s-close aria-label="Đóng">×</button>
+      </header>
+      <div class="c4s-modal-body">
+        <section class="c4s-section">
+          <h4>1. Thông tin bài làm</h4>
+          <div class="c4s-info-grid" data-c4s-info></div>
+        </section>
+        <section class="c4s-section">
+          <h4>2. Bài làm sinh viên</h4>
+          <div class="c4s-subsection"><h5>Nội dung yêu cầu của giáo viên</h5><div class="c4s-rich-content" data-c4s-prompt></div></div>
+          <div class="c4s-subsection"><h5>Tài liệu / ghi âm của bài tập</h5><div data-c4s-materials class="c4s-media-list"></div></div>
+          <div class="c4s-subsection"><h5>Bài làm của sinh viên</h5><div data-c4s-answer class="c4s-answer"></div></div>
+          <div class="c4s-subsection" data-c4s-recording-wrap hidden><h5>Ghi âm Speaking</h5><div data-c4s-recording></div></div>
+        </section>
+        <section class="c4s-section">
+          <h4>3. Đánh giá của giáo viên</h4>
+          <div class="c4s-rubric" data-c4s-rubric></div>
+          <label class="c4s-field">Nhận xét / góp ý của giáo viên
+            <textarea data-c4s-feedback rows="5" maxlength="20000" placeholder="Nhập nhận xét, điểm mạnh và nội dung sinh viên cần cải thiện..."></textarea>
+          </label>
+        </section>
+        <section class="c4s-section">
+          <h4>4. Số điểm</h4>
+          <div class="c4s-score-row">
+            <label class="c4s-field">Điểm đạt được
+              <input type="number" data-c4s-score min="0" step="0.25" placeholder="0">
+            </label>
+            <div class="c4s-score-max">Điểm tối đa <strong data-c4s-max-score>10</strong></div>
+          </div>
+          <div class="c4s-grade-meta" data-c4s-grade-meta></div>
+        </section>
+      </div>
+      <footer class="c4s-modal-foot">
+        <span class="c4s-save-message" data-c4s-save-message></span>
+        <div>
+          <button type="button" class="c4s-btn c4s-btn-light" data-c4s-close>Đóng</button>
+          <button type="button" class="c4s-btn c4s-btn-primary" data-c4s-save>💾 Lưu chấm bài</button>
+        </div>
+      </footer>
+    </section>
+  </div>
+</section>

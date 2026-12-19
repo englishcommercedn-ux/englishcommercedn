@@ -161,52 +161,58 @@ async function loadStudentTab(button) {
 
         // Nhận diện tab xem hồ sơ sinh viên.
         const hoSoView = tabContainer.querySelector("[data-hoso-sv]");
-	const hocBaiView = tabContainer.querySelector("[data-hoc-bai]");
-	const binhChonView = tabContainer.querySelector("[data-binh-chon-gv]");
-	const thoiKhoaBieuView = tabContainer.querySelector("[data-thoi-khoa-bieu]");
-	const baoCaoThucHanhView = tabContainer.querySelector("[data-bao-cao-thuc-hanh]");
-	const chungChiView = tabContainer.querySelector("[data-chung-chi]");
-	const chatRoot = tabContainer.querySelector("[data-chat-root]");
-	const thongBaoSVView = tabContainer.querySelector("[data-student-thongbao]");
-	const xemBangDiemView = tabContainer.querySelector("[data-xem-bang-diem]");
-	const diemMonView = tabContainer.querySelector("[data-diem-mon]");
-	const xemVanDapSVView = tabContainer.querySelector("[data-xem-van-dap-sv]");
-	
+    const hocBaiView = tabContainer.querySelector("[data-hoc-bai]");
+    const binhChonView = tabContainer.querySelector("[data-binh-chon-gv]");
+    const thoiKhoaBieuView = tabContainer.querySelector("[data-thoi-khoa-bieu]");
+    const baoCaoThucHanhView = tabContainer.querySelector("[data-bao-cao-thuc-hanh]");
+    const chungChiView = tabContainer.querySelector("[data-chung-chi]");
+    const chatRoot = tabContainer.querySelector("[data-chat-root]");
+    const thongBaoSVView = tabContainer.querySelector("[data-student-thongbao]");
+    const xemBangDiemView = tabContainer.querySelector("[data-xem-bang-diem]");
+    const diemMonView = tabContainer.querySelector("[data-diem-mon]");
+    const xemVanDapSVView = tabContainer.querySelector("[data-xem-van-dap-sv]");
+    const ieltsStudentRoot = tabContainer.querySelector("[data-ielts-student]");
+    const fourSkillView = tabContainer.querySelector("[data-student-fourskill]");
+
         // Khởi tạo chức năng tương ứng.
         if (hoSoView) {
-    	cleanupCurrentTab = await (await import("./hososvview.js")).initHoSoSVView(hoSoView);
-	} else if (hocBaiView) {
-    	cleanupCurrentTab = await (await import("./hocbai.js")).initHocBai(hocBaiView);
-	} else if (binhChonView) {
-    	cleanupCurrentTab = await (await import("./binhchongv.js")).initBinhChonGV(binhChonView);
-	}else if (thoiKhoaBieuView) {
-    	cleanupCurrentTab = await (await import("./thoikhoabieu.js")).initThoiKhoaBieu(thoiKhoaBieuView);
-	}else if (baoCaoThucHanhView) {
-    	cleanupCurrentTab = await (await import("./baocaothuhanh.js")).initBaoCaoThucHanh(baoCaoThucHanhView);
-	}else if (chungChiView) {
-    	cleanupCurrentTab = await (await import("./chungchi.js")).initChungChi(chungChiView);
-	}else if (chatRoot) {
-   	 cleanupCurrentTab = await (await import("../../chat/chat.js")).initChat(chatRoot, "student");
-	}else if (thongBaoSVView) {
-	cleanupCurrentTab = await (await import("./thongbao.js")).initThongBaoSV(thongBaoSVView);
-	}else if (xemBangDiemView) {
-	cleanupCurrentTab = await (await import("./xembangdiem.js")).initXemBangDiem(xemBangDiemView);
-	}else if (diemMonView) {
-	cleanupCurrentTab = await (await import("./diemmon.js")).initDiemMon(diemMonView);
-	}else if (xemVanDapSVView) {
-    	cleanupCurrentTab = await (await import("./xemvandapsv.js")).initXemVanDapSV(xemVanDapSVView);
-	}
+        cleanupCurrentTab = await (await import("./hososvview.js")).initHoSoSVView(hoSoView);
+    } else if (hocBaiView) {
+        cleanupCurrentTab = await (await import("./hocbai.js")).initHocBai(hocBaiView);
+    } else if (binhChonView) {
+        cleanupCurrentTab = await (await import("./binhchongv.js")).initBinhChonGV(binhChonView);
+    }else if (thoiKhoaBieuView) {
+        cleanupCurrentTab = await (await import("./thoikhoabieu.js")).initThoiKhoaBieu(thoiKhoaBieuView);
+    }else if (baoCaoThucHanhView) {
+        cleanupCurrentTab = await (await import("./baocaothuhanh.js")).initBaoCaoThucHanh(baoCaoThucHanhView);
+    }else if (chungChiView) {
+        cleanupCurrentTab = await (await import("./chungchi.js")).initChungChi(chungChiView);
+    }else if (chatRoot) {
+        cleanupCurrentTab = await (await import("../../chat/chat.js")).initChat(chatRoot, "student");
+    }else if (thongBaoSVView) {
+    cleanupCurrentTab = await (await import("./thongbao.js")).initThongBaoSV(thongBaoSVView);
+    }else if (xemBangDiemView) {
+    cleanupCurrentTab = await (await import("./xembangdiem.js")).initXemBangDiem(xemBangDiemView);
+    }else if (diemMonView) {
+    cleanupCurrentTab = await (await import("./diemmon.js")).initDiemMon(diemMonView);
+    }else if (xemVanDapSVView) {
+        cleanupCurrentTab = await (await import("./xemvandapsv.js")).initXemVanDapSV(xemVanDapSVView);
+    }else if (fourSkillView) {
+    cleanupCurrentTab = await (await import("./luyentap4kn.js")).initStudentFourSkill(fourSkillView);
+    }else if (ieltsStudentRoot) {
+        cleanupCurrentTab = (await import("../../ielts/student/ielts-student.js")).initIeltsStudent(ieltsStudentRoot);
+    }
 
         // Đánh dấu tab đang được chọn.
-	tabButtons.forEach((item) => {
-    	item.classList.remove("active");
-	});
+    tabButtons.forEach((item) => {
+        item.classList.remove("active");
+    });
 
-	button.classList.add("active");
+    button.classList.add("active");
 
-	// Tự cuộn đến khu vực nội dung sau khi tải và khởi tạo tab xong
-	requestAnimationFrame(() => {
-    	tabContainer.scrollIntoView({
+    // Tự cuộn đến khu vực nội dung sau khi tải và khởi tạo tab xong
+    requestAnimationFrame(() => {
+        tabContainer.scrollIntoView({
         behavior: "smooth",
         block: "start"
     });

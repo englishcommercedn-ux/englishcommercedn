@@ -8,6 +8,7 @@
 
     <!-- CSS riêng của trang Admin -->
     <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../../ielts/css/ielts-shell.css">
 </head>
 
 <body>
@@ -26,15 +27,15 @@
 
             <div class="admin-header-actions">
                 <a class="admin-btn change-pass-btn" href="changepass.html">
-    		🔑 Change Pass
-		</a>
+            🔑 Change Pass
+        </a>
 
                 <a class="admin-btn home-btn" href="../../../index.html">
                     🏠 Home
                 </a>
-		<button type="button" class="admin-logout-btn" data-logout>
-    		🚪 Đăng xuất
-		</button>
+        <button type="button" class="admin-logout-btn" data-logout>
+            🚪 Đăng xuất
+        </button>
             </div>
         </header>
 
@@ -56,7 +57,7 @@
                         <summary>
                             <span class="group-icon">📚</span>
                             <span>Danh mục</span>
-                            
+
                         </summary>
 
                         <div class="submenu">
@@ -95,7 +96,7 @@
                         <summary>
                             <span class="group-icon">🗣️</span>
                             <span>Tọa đàm - SHHT</span>
-                            
+
                         </summary>
 
                         <div class="submenu">
@@ -126,7 +127,7 @@
                                 <span>👨‍🎓</span> Danh sách sinh viên
                             </button>
 
-			    <button type="button" data-tab-src="/pages/admin/tab/danhsachdethi.html">
+                <button type="button" data-tab-src="/pages/admin/tab/danhsachdethi.html">
                                 <span>👨‍🎓</span> Danh sách đề thi
                             </button>
                         </div>
@@ -137,7 +138,7 @@
                         <summary>
                             <span class="group-icon">📚</span>
                             <span>Thư viện</span>
-                            
+
                         </summary>
 
                         <div class="submenu">
@@ -156,7 +157,7 @@
                         <summary>
                             <span class="group-icon">🌐</span>
                             <span>Thời sự - Sự kiện</span>
-                            
+
                         </summary>
 
                         <div class="submenu">
@@ -175,7 +176,7 @@
                         <summary>
                             <span class="group-icon">🎵</span>
                             <span>Âm nhạc - Phim</span>
-                            
+
                         </summary>
 
                         <div class="submenu">
@@ -194,13 +195,22 @@
                         <summary>
                             <span class="group-icon">🏅</span>
                             <span>Chứng chỉ</span>
-                            
+
                         </summary>
 
                         <div class="submenu">
                             <button type="button" data-tab-src="/pages/admin/tab/chungchi.html">
                                 <span>📜</span> Cấp chứng chỉ SV
                             </button>
+                        </div>
+                    </details>
+
+
+                    <!-- IELTS MODULE -->
+                    <details class="menu-group">
+                        <summary><span class="group-icon">🌐</span><span>IELTS</span></summary>
+                        <div class="submenu">
+                            <button type="button" data-tab-src="/pages/ielts/admin/ielts-admin.html"><span>📘</span> Quản lý IELTS</button>
                         </div>
                     </details>
 
@@ -217,6 +227,10 @@
                             <button type="button" data-tab-src="/pages/admin/tab/test-he-thong.html">
                                 <span>🧪</span> Test hệ thống
                             </button>
+                <button type="button"
+                    data-tab-src="/pages/admin/tab/openrouter.html">
+                <span>🔑</span> Quản lý KEY OpenRouter
+                </button>
                         </div>
                     </details>
 
@@ -233,17 +247,17 @@
                     </div>
 
                     <div class="admin-status">
-    			<button type="button" id="reconnectGoogleDriveBtn" class="admin-btn">
-        		🔄 Kết nối lại Google Drive
-   			 </button>
+                <button type="button" id="reconnectGoogleDriveBtn" class="admin-btn">
+                🔄 Kết nối lại Google Drive
+                </button>
 
-    			<button type="button" id="setupGoogleDriveBtn" class="admin-btn">
-        		☁️ Tạo folder Google Drive
-    			</button>
+                <button type="button" id="setupGoogleDriveBtn" class="admin-btn">
+                ☁️ Tạo folder Google Drive
+                </button>
 
-    			<span class="status-dot"></span>
-    			Admin
-			</div>
+                <span class="status-dot"></span>
+                Admin
+            </div>
                 </div>
 
                 <!-- KHU VỰC LOAD TAB SAU NÀY -->
@@ -266,37 +280,10 @@
                     </div>
 
                 </div>
-		<div id="googleDriveSetupResult"
-     		style="margin: 12px 0; white-space: pre-wrap;">
-		</div>
-		<!-- GOOGLE DRIVE CRUD TEST -->
-<div class="google-drive-test" style="margin: 16px 0; padding: 16px; border: 1px solid #ccc; border-radius: 8px;">
-    <h3>☁️ KIỂM TRA GOOGLE DRIVE</h3>
+        <div id="googleDriveSetupResult"
+             style="margin: 12px 0; white-space: pre-wrap;">
+        </div>
 
-    <p>Thử nghiệm upload, đọc/xem, đổi tên, thay nội dung và xóa tệp trong thư mục riêng của Admin.</p>
-
-    <label for="googleDriveTestCategory">Thư mục:</label>
-    <select id="googleDriveTestCategory">
-        <option value="Imagesadmin">Imagesadmin - Hình ảnh</option>
-        <option value="Avataradmin">Avataradmin - Ảnh đại diện</option>
-        <option value="fileadmin">fileadmin - Tệp</option>
-        <option value="Clipadmin">Clipadmin - Video</option>
-    </select>
-
-    <div style="margin: 10px 0;">
-        <input type="file" id="googleDriveTestFile">
-        <button type="button" id="googleDriveTestUploadBtn" class="admin-btn">
-            📤 Upload lên Google Drive
-        </button>
-        <button type="button" id="googleDriveRefreshBtn" class="admin-btn">
-            Làm mới danh sách
-        </button>
-    </div>
-
-    <div id="googleDriveUploadResult" style="margin: 12px 0; white-space: pre-wrap;"></div>
-    <div id="googleDriveFileList" style="overflow-x: auto;"></div>
-    <div id="googleDrivePreview" style="margin-top: 16px;"></div>
-</div>
             </section>
 
         </main>

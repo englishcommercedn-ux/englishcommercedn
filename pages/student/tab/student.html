@@ -7,6 +7,7 @@
     <title>Student - English Commerce DN</title>
 
     <link rel="stylesheet" href="../css/student.css">
+    <link rel="stylesheet" href="../../ielts/css/ielts-shell.css">
 </head>
 <body>
 <div class="student-page">
@@ -23,17 +24,17 @@
 
         <div class="student-header-actions">
             <a class="student-btn profile-btn" href="hososv.html">
-    		👤 Profile
-		</a>
-		<a class="student-btn change-pass-btn" href="changepass.html">
-    		🔑 Change Pass
-		</a>
+            👤 Profile
+        </a>
+        <a class="student-btn change-pass-btn" href="changepass.html">
+            🔑 Change Pass
+        </a>
             <a class="student-btn home-btn" href="../../../index.html">
                 🏠 Home
             </a>
-		<button type="button" class="student-logout-btn" data-logout>
-    		🚪 Đăng xuất
-		</button>
+        <button type="button" class="student-logout-btn" data-logout>
+            🚪 Đăng xuất
+        </button>
         </div>
     </header>
 
@@ -87,6 +88,12 @@
                             data-tab-src="/pages/student/tab/hocbai.html">
                             <span>📖</span> Bài giảng - Bài tập
                         </button>
+
+            <button type="button"
+                data-tab-src="/pages/student/tab/luyentap4kn.html">
+                <span>🎧</span> Bài luyện tập 4 kỹ năng
+            </button>
+
                     </div>
                 </details>
 
@@ -108,7 +115,7 @@
                             <span>📈</span> Bảng Điểm tổng hợp
                         </button>
 
-			<button type="button"
+            <button type="button"
                             data-tab-src="/pages/student/tab/xemvandapsv.html">
                             <span>📈</span> Xem bài thi vấn đáp
                         </button>
@@ -137,21 +144,29 @@
                     </div>
                 </details>
 
-		<details class="student-menu-group" name="student-menu">
-    			<summary>
-        		<span class="student-group-icon">💬</span>
-        		<span>Chat room</span>
-    			</summary>
+        <details class="student-menu-group" name="student-menu">
+                <summary>
+                <span class="student-group-icon">💬</span>
+                <span>Chat room</span>
+                </summary>
 
-    		<div class="student-submenu">
-        	<button type="button"
-            	data-tab-src="/pages/chat/chat.html">
-            	<span>💬</span> Group class & Private
-        	</button>
-    		</div>
-		</details>
-	            </nav>
-       		</aside>
+            <div class="student-submenu">
+            <button type="button"
+                data-tab-src="/pages/chat/chat.html">
+                <span>💬</span> Group class & Private
+            </button>
+            </div>
+        </details>
+
+                <!-- IELTS MODULE -->
+                <details class="student-menu-group" name="student-menu">
+                    <summary><span class="student-group-icon">🌐</span><span>IELTS</span></summary>
+                    <div class="student-submenu">
+                        <button type="button" data-tab-src="/pages/ielts/student/ielts-student.html"><span>📘</span> Khu vực IELTS</button>
+                    </div>
+                </details>
+            </nav>
+               </aside>
 
         <!-- RIGHT CONTENT: 75% -->
         <section class="student-content">

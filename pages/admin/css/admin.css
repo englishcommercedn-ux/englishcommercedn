@@ -2462,3 +2462,216 @@ a {
 .admin-tool-footnote { color: #687588; font-size: 12px; line-height: 1.5; }
 .admin-test-log { max-height: 300px; overflow: auto; padding: 14px; border-radius: 8px; background: #111d2c; color: #d8e7f7; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.6 Consolas, monospace; }
 @media (max-width: 760px) { .admin-tool-page { padding: 12px; } .admin-tool-grid { grid-template-columns: 1fr; } .admin-tool-heading h2 { font-size: 20px; } }
+
+
+/* =============================================
+   OPENROUTER ADMIN
+============================================= */
+.admin-openrouter-page {
+    display: grid;
+    gap: 18px;
+    color: #172033;
+}
+
+.admin-openrouter-page .or-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.admin-openrouter-page .or-eyebrow {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.admin-openrouter-page h2 {
+    margin: 5px 0 6px;
+    color: #12346b;
+    font-size: 24px;
+}
+
+.admin-openrouter-page h3 {
+    margin: 0 0 16px;
+    color: #183b70;
+    font-size: 17px;
+}
+
+.admin-openrouter-page p {
+    margin: 0;
+    color: #64748b;
+}
+
+.admin-openrouter-page .or-status-pill {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #e2e8f0;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.admin-openrouter-page .or-status-pill[data-state="active"] {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.admin-openrouter-page .or-status-pill[data-state="empty"] {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.admin-openrouter-page .or-card {
+    padding: 20px;
+    border: 1px solid #dbe4f0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .045);
+}
+
+.admin-openrouter-page .or-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.admin-openrouter-page .or-info-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #f5f8fc;
+    min-width: 0;
+}
+
+.admin-openrouter-page .or-info-grid .or-wide {
+    grid-column: 1 / -1;
+}
+
+.admin-openrouter-page .or-info-grid span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.admin-openrouter-page .or-info-grid strong {
+    overflow-wrap: anywhere;
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.admin-openrouter-page .or-message {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 13px;
+}
+
+.admin-openrouter-page .or-message[data-type="success"] {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.admin-openrouter-page .or-message[data-type="warning"] {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.admin-openrouter-page .or-message[data-type="error"] {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.admin-openrouter-page .or-help {
+    margin: -6px 0 16px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.admin-openrouter-page label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.admin-openrouter-page .or-input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.admin-openrouter-page input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 12px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font: inherit;
+}
+
+.admin-openrouter-page input:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+.admin-openrouter-page .or-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 14px;
+}
+
+.admin-openrouter-page .or-primary-btn,
+.admin-openrouter-page .or-secondary-btn {
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.admin-openrouter-page .or-primary-btn {
+    background: #17458b;
+    color: #fff;
+}
+
+.admin-openrouter-page .or-secondary-btn {
+    background: #e8eef7;
+    color: #1e3a5f;
+}
+
+.admin-openrouter-page button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.admin-openrouter-page .or-security-note {
+    margin-top: 14px;
+    font-size: 12px;
+}
+
+/* Responsive mobile */
+@media (max-width: 700px) {
+    .admin-openrouter-page .or-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-openrouter-page .or-card {
+        padding: 15px;
+    }
+
+    .admin-openrouter-page .or-input-row {
+        flex-direction: column;
+    }
+
+    .admin-openrouter-page .or-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+}

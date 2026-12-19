@@ -1,0 +1,192 @@
+/* IELTS module shell - isolated styles */
+.ielts-shell{color:#172b4d;font-family:inherit;width:100%;}
+.ielts-shell *{box-sizing:border-box;}
+.ielts-shell__hero{background:linear-gradient(135deg,#eaf5ff,#fff5e9);border:1px solid #d9e8f7;border-radius:16px;padding:22px;margin-bottom:18px;}
+.ielts-shell__eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;color:#3976a8;text-transform:uppercase;margin:0 0 7px;}
+.ielts-shell__hero h2{margin:0 0 8px;font-size:clamp(22px,3vw,30px);color:#12365a;}
+.ielts-shell__hero p{margin:0;color:#52677d;line-height:1.6;}
+.ielts-shell__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0;}
+.ielts-shell__card{background:#fff;border:1px solid #dce5ee;border-radius:13px;padding:16px;min-width:0;}
+.ielts-shell__card h3{margin:0 0 7px;font-size:16px;color:#183d61;}
+.ielts-shell__card p{margin:0;color:#637487;font-size:14px;line-height:1.55;}
+.ielts-shell__status{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:6px 10px;background:#fff3dc;color:#8a5a00;font-size:12px;font-weight:700;}
+.ielts-shell__note{border-left:4px solid #2f80bd;background:#f2f8fd;padding:12px 14px;border-radius:7px;color:#405b73;line-height:1.6;font-size:14px;}
+.ielts-shell__steps{margin:10px 0 0;padding-left:20px;color:#52677d;line-height:1.8;font-size:14px;}
+@media(max-width:640px){.ielts-shell__grid{grid-template-columns:1fr}.ielts-shell__hero{padding:17px}}
+
+/* IELTS Full Test Admin */
+.ielts-admin{color:#18334d;width:100%;font-family:inherit}
+.ielts-admin *{box-sizing:border-box}
+.ielts-admin__header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
+.ielts-admin__header h2{margin:0 0 6px;font-size:clamp(21px,3vw,28px);color:#153b60}
+.ielts-admin__header p:not(.ielts-admin__eyebrow){margin:0;color:#627487;font-size:14px}
+.ielts-admin__eyebrow{margin:0 0 5px;color:#3178aa;font-size:11px;font-weight:800;letter-spacing:.12em}
+.ielts-admin__notice{padding:12px 14px;border:1px solid #cfe2f2;background:#f1f8fd;border-radius:9px;color:#3e5c76;font-size:13px;line-height:1.5;margin-bottom:16px}
+.ielts-admin__notice.is-success{border-color:#b7e2c9;background:#effaf3;color:#17633b}
+.ielts-admin__toolbar{display:flex;gap:10px;margin:14px 0}
+.ielts-admin__toolbar input,.ielts-admin__toolbar select{min-height:42px;border:1px solid #cbd7e2;border-radius:8px;padding:8px 11px;background:#fff;color:#18334d;font:inherit}
+.ielts-admin__toolbar input{flex:1;min-width:140px}
+.ielts-admin__list{display:grid;gap:12px}
+.ielts-test-card{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border:1px solid #dbe4ed;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(20,50,80,.04)}
+.ielts-test-card__main{min-width:0;flex:1}
+.ielts-test-card__title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ielts-test-card h3{margin:0;color:#183d61;font-size:17px;overflow-wrap:anywhere}
+.ielts-test-card p{margin:7px 0;color:#637487;font-size:13px}
+.ielts-test-card small{display:block;margin-top:8px;color:#8492a1;font-size:11px;overflow-wrap:anywhere}
+.ielts-status{font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:#eef2f6;color:#536577}
+.ielts-status--active{background:#e8f7ed;color:#16713d}
+.ielts-status--archived{background:#f0edf5;color:#68527e}
+.ielts-status--draft{background:#fff4df;color:#8a5b08}
+.ielts-skill-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ielts-skill-chips span{font-size:11px;font-weight:700;color:#315c7e;background:#edf5fb;border-radius:5px;padding:5px 8px}
+.ielts-test-card__actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.ielts-btn{border:1px solid #cbd8e4;border-radius:8px;background:#fff;color:#294b68;padding:9px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.ielts-btn:disabled{opacity:.55;cursor:wait}
+.ielts-btn--primary{background:#15558b;border-color:#15558b;color:#fff}
+.ielts-loading,.ielts-empty,.ielts-error{padding:24px;border:1px dashed #cbd8e4;border-radius:10px;text-align:center;color:#64788b;background:#fbfdff}
+.ielts-empty strong,.ielts-empty span{display:block}.ielts-empty span{font-size:13px;margin-top:6px}
+.ielts-error{color:#b42318;border-color:#e8b4b0;background:#fff8f7}
+.ielts-modal-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(13,32,51,.48);display:flex;align-items:center;justify-content:center;padding:16px}
+.ielts-modal{width:min(620px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:14px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.2);display:grid;gap:14px}
+.ielts-modal__heading{display:flex;justify-content:space-between;align-items:flex-start}
+.ielts-modal__heading h3{margin:0;color:#173d60;font-size:21px}
+.ielts-icon-btn{border:0;background:#eef3f7;border-radius:50%;width:34px;height:34px;font-size:23px;cursor:pointer;color:#36546f}
+.ielts-modal label{display:grid;gap:6px;font-size:13px;font-weight:700;color:#334e68}
+.ielts-modal input,.ielts-modal select,.ielts-modal textarea{width:100%;border:1px solid #cbd7e2;border-radius:8px;padding:10px 11px;font:inherit;font-weight:400;color:#18334d;background:#fff}
+.ielts-modal input:focus,.ielts-modal select:focus,.ielts-modal textarea:focus{outline:2px solid #a8d4f4;border-color:#4d9bd0}
+.ielts-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ielts-modal__skills{border:1px solid #dce7ef;background:#f7fafc;border-radius:9px;padding:12px;font-size:13px}
+.ielts-modal__skills .ielts-skill-chips{margin-top:8px}
+.ielts-form-message{margin:0;color:#b42318;font-size:13px;min-height:16px}
+.ielts-modal__actions{display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:650px){.ielts-admin__header{align-items:flex-start;flex-direction:column}.ielts-test-card{align-items:flex-start;flex-direction:column}.ielts-test-card__actions{justify-content:flex-start;width:100%}.ielts-form-grid{grid-template-columns:1fr}.ielts-admin__toolbar{flex-direction:column}.ielts-modal{padding:17px}}
+
+/* IELTS Admin – Full Test controls and skill editor */
+.ielts-admin .ielts-table-wrap{overflow:auto;border:1px solid #dce5ee;border-radius:12px;background:#fff}
+.ielts-admin .ielts-table{width:100%;border-collapse:collapse;min-width:850px;font-size:13px}
+.ielts-admin .ielts-table th,.ielts-admin .ielts-table td{padding:13px 12px;border-bottom:1px solid #e8eef3;text-align:left;vertical-align:middle}
+.ielts-admin .ielts-table th{background:#f4f8fb;color:#36536d;font-size:12px;white-space:nowrap}
+.ielts-admin .ielts-table tbody tr:last-child td{border-bottom:0}
+.ielts-admin .ielts-table td strong{color:#183d61;font-size:14px}
+.ielts-admin .ielts-row-id{display:block;color:#8a98a6;font-size:10px;margin-top:3px;overflow-wrap:anywhere}
+.ielts-admin .ielts-row-skills{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.ielts-admin .ielts-skill-link{border:1px solid #c8dced;background:#eef6fc;color:#225b85;border-radius:6px;padding:5px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.ielts-admin .ielts-skill-link:hover{background:#dceefa}
+.ielts-admin .ielts-skill-link:disabled{opacity:.5;cursor:not-allowed}
+.ielts-admin .ielts-state{border:0;border-radius:99px;padding:7px 11px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.ielts-admin .ielts-state.is-open{background:#e5f6eb;color:#176b3b}
+.ielts-admin .ielts-state.is-closed{background:#fff0df;color:#91520b}
+.ielts-admin .ielts-state:disabled{opacity:.65;cursor:not-allowed}
+.ielts-admin .ielts-used{display:inline-block;background:#edf1f5;color:#586b7b;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+.ielts-admin .ielts-used.is-used{background:#e8e5f7;color:#51418a}
+.ielts-admin .ielts-row-actions{display:flex;gap:6px}
+.ielts-admin .ielts-btn--danger{border-color:#efc5c1;color:#b42318;background:#fff8f7}
+.ielts-admin .ielts-btn--danger:hover{background:#ffefed}
+.ielts-admin .ielts-modal--wide{width:min(980px,100%);max-height:94vh}
+.ielts-admin .ielts-modal--wide>.ielts-modal__heading p:not(.ielts-admin__eyebrow){margin:6px 0 0;color:#687d90;font-size:12px}
+.ielts-admin .ielts-unit{border:1px solid #dbe6ef;border-radius:11px;padding:14px;background:#fbfdff;display:grid;gap:11px}
+.ielts-admin .ielts-unit h4{margin:0;padding-bottom:8px;border-bottom:1px solid #e5edf4;color:#17466e;font-size:15px}
+.ielts-admin .ielts-unit label{display:grid;gap:6px;color:#334e68;font-size:12px;font-weight:700}
+.ielts-admin .ielts-unit input,.ielts-admin .ielts-unit textarea{width:100%;border:1px solid #cbd7e2;border-radius:8px;padding:9px 10px;font:inherit;font-size:13px;font-weight:400;color:#18334d;background:#fff;resize:vertical}
+.ielts-admin .ielts-unit input:focus,.ielts-admin .ielts-unit textarea:focus{outline:2px solid #a8d4f4;border-color:#4d9bd0}
+.ielts-admin .ielts-modal--wide .ielts-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:650px){.ielts-admin .ielts-modal--wide{padding:14px}.ielts-admin .ielts-modal--wide .ielts-form-grid{grid-template-columns:1fr}.ielts-admin .ielts-row-actions{flex-direction:column}}
+.ielts-admin .ielts-field-hint{margin:0;padding:8px 10px;border-radius:7px;background:#eef6fc;color:#45647d;font-size:12px;line-height:1.5}
+
+/* IELTS Full Test workspace: skill tabs and future Word/PDF AI import */
+.ielts-admin .ielts-skill-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ielts-admin .ielts-skill-tab{display:grid;gap:5px;text-align:left;border:1px solid #cbdce9;background:#f4f8fb;color:#244d6d;border-radius:9px;padding:10px;font:inherit;font-weight:800;cursor:pointer}
+.ielts-admin .ielts-skill-tab small{font-size:10px;line-height:1.35;font-weight:500;color:#657b8e}
+.ielts-admin .ielts-skill-tab.is-active{background:#e2f1fc;border-color:#2c79ad;box-shadow:inset 0 0 0 1px #2c79ad;color:#155783}
+.ielts-admin .ielts-import-panel{display:grid;gap:9px;border:1px dashed #9dbbd1;border-radius:10px;padding:13px;background:#f7fbfe}
+.ielts-admin .ielts-import-panel>div:first-child{display:grid;gap:3px;color:#254c6b}
+.ielts-admin .ielts-import-panel small,.ielts-admin .ielts-field-hint{font-size:11px;color:#6c8091;font-weight:400}
+.ielts-admin .ielts-import-panel input[type=file]{font-size:12px;max-width:100%}
+.ielts-admin .ielts-import-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ielts-admin .ielts-import-actions span{font-size:12px;color:#536b80;overflow-wrap:anywhere}
+.ielts-admin .ielts-import-panel .ielts-field-hint{margin:0}
+@media(max-width:650px){.ielts-admin .ielts-skill-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* One-page inline Cambridge Full Test editor */
+.ielts-admin .ielts-full-editor{margin:22px 0 30px;border:1px solid #cbdce9;border-radius:16px;background:#fff;box-shadow:0 8px 28px rgba(24,58,85,.08);overflow:hidden}
+.ielts-admin .ielts-full-editor__form{display:grid;gap:18px;padding:clamp(14px,2.5vw,26px)}
+.ielts-admin .ielts-full-editor__header,.ielts-admin .ielts-editor-skill__heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ielts-admin .ielts-full-editor__header h3,.ielts-admin .ielts-editor-section>h3,.ielts-admin .ielts-editor-skill__heading h3{margin:3px 0;color:#173c5b}
+.ielts-admin .ielts-full-editor__header p:not(.ielts-admin__eyebrow){margin:5px 0 0;color:#687d90;font-size:13px}
+.ielts-admin .ielts-editor-section{display:grid;gap:13px;padding:16px;border:1px solid #dce7ef;border-radius:12px;background:#fbfdff}
+.ielts-admin .ielts-editor-section>label{display:grid;gap:6px;color:#334e68;font-size:12px;font-weight:700}
+.ielts-admin .ielts-editor-section input,.ielts-admin .ielts-editor-section select,.ielts-admin .ielts-editor-section textarea{width:100%;min-width:0;border:1px solid #cbd7e2;border-radius:8px;padding:10px 11px;font:inherit;font-size:13px;font-weight:400;color:#18334d;background:#fff}
+.ielts-admin .ielts-editor-section input:focus,.ielts-admin .ielts-editor-section select:focus,.ielts-admin .ielts-editor-section textarea:focus{outline:2px solid #a8d4f4;border-color:#4d9bd0}
+.ielts-admin .ielts-editor-skill{scroll-margin-top:18px}
+.ielts-admin .ielts-editor-skill__heading{padding-bottom:10px;border-bottom:1px solid #e4edf4}
+.ielts-admin .ielts-editor-skill__heading h3{font-size:16px}
+.ielts-admin .ielts-full-editor .ielts-import-panel--global{gap:12px}
+.ielts-admin .ielts-file-picker{display:grid;gap:7px;font-size:12px;font-weight:700;color:#294c68}
+.ielts-admin .ielts-file-picker input{max-width:100%;font:inherit}
+.ielts-admin .ielts-full-editor__footer{display:flex;justify-content:flex-end;gap:9px;position:sticky;bottom:0;padding:12px;background:rgba(255,255,255,.96);border-top:1px solid #dce7ef;z-index:2}
+.ielts-admin .ielts-full-editor .ielts-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ielts-admin .ielts-full-editor .ielts-unit{background:#fff}
+@media(max-width:650px){.ielts-admin .ielts-full-editor .ielts-form-grid{grid-template-columns:1fr}.ielts-admin .ielts-full-editor__footer{flex-direction:column-reverse}.ielts-admin .ielts-full-editor__footer .ielts-btn{width:100%}}
+
+/* =========================================================
+   IELTS Full Test editor – visual refinement
+   CSS-only overrides; no form logic or Worker behavior changed.
+   ========================================================= */
+.ielts-admin .ielts-full-editor .ielts-editor-section > label,
+.ielts-admin .ielts-full-editor .ielts-unit label,
+.ielts-admin .ielts-full-editor .ielts-file-picker{color:#263f57;font-size:12.5px;font-weight:750}
+.ielts-admin .ielts-full-editor__header h3,
+.ielts-admin .ielts-editor-section > h3,
+.ielts-admin .ielts-editor-skill__heading h3,
+.ielts-admin .ielts-unit h4{color:#173b5b;font-weight:800}
+.ielts-admin .ielts-full-editor .ielts-admin__eyebrow{color:#365d7c;font-weight:850;opacity:.92}
+
+/* Distinct soft background for each skill area */
+.ielts-admin .ielts-full-editor .ielts-editor-skill{padding:18px;border-width:1px;border-radius:14px}
+.ielts-admin .ielts-full-editor [data-skill-section="listening"]{background:#edf6ff;border-color:#bfd8f0}
+.ielts-admin .ielts-full-editor [data-skill-section="reading"]{background:#eef8f1;border-color:#c6e2ce}
+.ielts-admin .ielts-full-editor [data-skill-section="writing"]{background:#fff5e9;border-color:#efd7b7}
+.ielts-admin .ielts-full-editor [data-skill-section="speaking"]{background:#f4f0fb;border-color:#d8cbed}
+.ielts-admin .ielts-full-editor [data-skill-section="listening"] .ielts-editor-skill__heading{border-color:#c9def1}
+.ielts-admin .ielts-full-editor [data-skill-section="reading"] .ielts-editor-skill__heading{border-color:#cfe5d5}
+.ielts-admin .ielts-full-editor [data-skill-section="writing"] .ielts-editor-skill__heading{border-color:#efddc5}
+.ielts-admin .ielts-full-editor [data-skill-section="speaking"] .ielts-editor-skill__heading{border-color:#ded4ee}
+.ielts-admin .ielts-full-editor .ielts-editor-skill .ielts-unit{padding:15px;border-color:rgba(65,91,115,.20);border-radius:11px;background:rgba(255,255,255,.82);box-shadow:0 2px 7px rgba(25,55,80,.035)}
+.ielts-admin .ielts-full-editor .ielts-unit h4{padding-bottom:9px;border-color:#dbe5ed;font-size:14px}
+
+/* Taller content fields */
+.ielts-admin .ielts-full-editor textarea{min-height:104px;line-height:1.55}
+.ielts-admin .ielts-full-editor textarea[name$="_questions"],
+.ielts-admin .ielts-full-editor textarea[name$="_stimulus"],
+.ielts-admin .ielts-full-editor textarea[name$="_examinerPrompts"]{min-height:190px}
+.ielts-admin .ielts-full-editor textarea[name$="_answerKey"],
+.ielts-admin .ielts-full-editor textarea[name$="_assessmentCriteria"]{min-height:115px}
+.ielts-admin .ielts-full-editor input,
+.ielts-admin .ielts-full-editor select,
+.ielts-admin .ielts-full-editor textarea{border-color:#b9cbd9;color:#18344d}
+.ielts-admin .ielts-full-editor input::placeholder,
+.ielts-admin .ielts-full-editor textarea::placeholder{color:#8293a2;opacity:1}
+
+/* Clear and prominent AI status message */
+.ielts-admin .ielts-full-editor [data-ai-message]{margin:0;padding:12px 14px;border:1px solid #b8d2e6;border-radius:9px;background:#eaf4fc;color:#244966;font-size:13px;font-weight:600;line-height:1.65;opacity:1;overflow-wrap:anywhere}
+.ielts-admin .ielts-full-editor [data-ai-message].is-success{border-color:#acd9bd;background:#edf8f0;color:#205c39}
+.ielts-admin .ielts-full-editor [data-ai-message].is-error{border-color:#e5b9b5;background:#fff1ef;color:#8e2c25}
+.ielts-admin .ielts-full-editor .ielts-import-panel--global{border-color:#a9c5da;background:#f3f8fc}
+.ielts-admin .ielts-full-editor .ielts-import-panel--global > div:first-child strong{color:#1d4565;font-size:14px;font-weight:800}
+.ielts-admin .ielts-full-editor .ielts-import-panel--global small{color:#526d83;font-size:12px;line-height:1.5}
+@media(max-width:650px){
+ .ielts-admin .ielts-full-editor .ielts-editor-skill{padding:12px}
+ .ielts-admin .ielts-full-editor .ielts-editor-skill .ielts-unit{padding:11px}
+ .ielts-admin .ielts-full-editor textarea[name$="_questions"],
+ .ielts-admin .ielts-full-editor textarea[name$="_stimulus"],
+ .ielts-admin .ielts-full-editor textarea[name$="_examinerPrompts"]{min-height:165px}
+}
+
+
+/* IELTS review workflow */
+.ielts-admin .ielts-review-select{max-width:150px;min-height:34px;padding:6px 8px;border:1px solid #cbd7e2;border-radius:8px;background:#fff;color:#24445f;font:inherit;font-size:11px;font-weight:700}
+.ielts-admin .ielts-current-review{margin:0;padding:10px 12px;border-radius:8px;background:#eef5fb;color:#34556f;font-size:12px;line-height:1.5}
+.ielts-admin .ielts-current-review strong{color:#173f61}
+.ielts-admin [data-ai-message].is-error{border-color:#e5b9b5;background:#fff1ef;color:#8e2c25}
+@media(max-width:760px){.ielts-admin .ielts-review-select{max-width:130px}}

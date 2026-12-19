@@ -4865,3 +4865,150 @@ font-size: 16px;
     padding: 7px 9px;
   }
 }
+
+/* =====================================
+   ẨN / HIỆN MENU GIÁO VIÊN
+===================================== */
+
+.teacher-layout.teacher-sidebar-hidden {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.teacher-layout.teacher-sidebar-hidden .teacher-sidebar {
+    display: none;
+}
+
+.teacher-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.teacher-sidebar-toggle {
+    flex-shrink: 0;
+    padding: 9px 13px;
+    border: 1px solid #cbd8e5;
+    border-radius: 8px;
+    background: Brown;
+    color: White;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.teacher-sidebar-toggle:hover {
+    background: #dcecf9;
+}
+
+@media (max-width: 700px) {
+    .teacher-topbar-left {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+/* AI IMPORT - FOUR SKILLS */
+.ks-ai-import { border-left: 4px solid #2563eb; }
+.ks-ai-controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:12px 0; }
+.ks-ai-controls input[type="file"] { flex:1 1 260px; min-width:0; }
+.ks-ai-import #ksAIResult { display:grid; gap:10px; margin-top:14px; padding:14px; border-radius:10px; background:#f4f8ff; }
+.ks-ai-import #ksAIResult label { font-weight:700; }
+.ks-ai-import #ksAISkill { width:100%; max-width:360px; padding:10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; }
+.ks-ai-import #ksAIWarnings, .ks-ai-import #ksAIStatus { white-space:pre-line; line-height:1.6; }
+.ks-ai-import #ksAIWarnings { padding:10px; border-radius:8px; background:#fff8e6; color:#854d0e; }
+.ks-ai-import button:disabled { opacity:.6; cursor:wait; }
+@media (max-width:600px) {
+  .ks-ai-controls { align-items:stretch; flex-direction:column; }
+  .ks-ai-controls button { width:100%; }
+  .ks-ai-import #ksAISkill { max-width:none; }
+}
+
+
+/* Four Skills AI import */
+.ks-ai-input-row {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.ks-ai-input-row label {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 260px;
+  font-weight: 700;
+}
+
+.ks-ai-input-row select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ks-ai-input-row button {
+  flex: 0 0 auto;
+}
+
+.ks-field-error {
+  border: 2px solid #dc2626 !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, .10);
+}
+
+.ks-ai-import #ksAIWarnings {
+  white-space: pre-line;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .ks-ai-input-row {
+    align-items: stretch;
+  }
+
+  .ks-ai-input-row label {
+    min-width: 0;
+  }
+
+  .ks-ai-input-row button {
+    white-space: nowrap;
+  }
+}
+
+/* Four Skills - cuộn ngang danh sách bài tập */
+.ks-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.ks-table-wrap .ks-table {
+  min-width: 1050px;
+  width: 100%;
+  white-space: nowrap;
+}
+
+.ks-table-wrap .ks-table th,
+.ks-table-wrap .ks-table td {
+  white-space: nowrap;
+}
+
+.ks-table-wrap .ks-table td:nth-child(3) {
+  white-space: normal;
+  min-width: 220px;
+  max-width: 320px;
+}
+
+@media (max-width: 768px) {
+  .ks-table-wrap {
+    scrollbar-width: thin;
+  }
+
+  .ks-table-wrap .ks-table {
+    min-width: 1050px;
+  }
+}
