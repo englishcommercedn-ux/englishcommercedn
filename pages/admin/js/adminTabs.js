@@ -39,14 +39,15 @@ async function loadAdminTab(button) {
         const thuVien = tabContainer.querySelector(".thuvien-page");
         const thoiSu = tabContainer.querySelector(".thoisu-page");
         const suKien = tabContainer.querySelector(".sukien-page");
-    const danhSachGV = tabContainer.querySelector(".danhsachgv-page");
-    const danhSachSV = tabContainer.querySelector(".danhsachsv-page");
-    const chungChi = tabContainer.querySelector(".chungchi-page");
-    const danhSachDeThi = tabContainer.querySelector(".danhsachdethi-page");
+    	const danhSachGV = tabContainer.querySelector(".danhsachgv-page");
+    	const danhSachSV = tabContainer.querySelector(".danhsachsv-page");
+    	const chungChi = tabContainer.querySelector(".chungchi-page");
+    	const danhSachDeThi = tabContainer.querySelector(".danhsachdethi-page");
         const backupRestore = tabContainer.querySelector("[data-admin-backup]");
         const systemTest = tabContainer.querySelector("[data-admin-system-test]");
         const ieltsAdminRoot = tabContainer.querySelector("[data-ielts-admin]");
-    const openRouterRoot = tabContainer.querySelector("[data-admin-openrouter]");
+    	const openRouterRoot = tabContainer.querySelector("[data-admin-openrouter]");
+	const firebaseMonitorRoot = tabContainer.querySelector("[data-admin-firebase-monitor]");
 
         // Khởi tạo chức năng tương ứng
         if (catalog) {
@@ -63,21 +64,23 @@ async function loadAdminTab(button) {
             cleanupCurrentTab = (await import("./tintuc.js")).initSuKien(suKien);
         }else if (danhSachGV) {
             cleanupCurrentTab = (await import("./danhsachgv.js")).initDanhSachGV(danhSachGV);
-    }else if (danhSachSV) {
+    	}else if (danhSachSV) {
             cleanupCurrentTab = (await import("./danhsachsv.js")).initDanhSachSV(danhSachSV);
-    }else if (chungChi) {
+    	}else if (chungChi) {
             cleanupCurrentTab = (await import("./chungchi.js")).initChungChi(chungChi);
-    }else if (danhSachDeThi) {
+    	}else if (danhSachDeThi) {
             cleanupCurrentTab = (await import("./danhsachdethi.js")).initDanhSachDeThi(danhSachDeThi);
-    }else if (ieltsAdminRoot) {
+    	}else if (ieltsAdminRoot) {
             cleanupCurrentTab = (await import("../../ielts/admin/ielts-admin.js")).initIeltsAdmin(ieltsAdminRoot);
-    }else if (backupRestore) {
+    	}else if (backupRestore) {
             cleanupCurrentTab = (await import("./backup-restore.js")).initBackupRestore(backupRestore);
-        }else if (systemTest) {
+    	}else if (systemTest) {
             cleanupCurrentTab = (await import("./test-he-thong.js")).initSystemTest(systemTest);
-    }else if (openRouterRoot) {
+    	}else if (openRouterRoot) {
             cleanupCurrentTab = (await import("./openrouter.js")).initOpenRouterAdmin(openRouterRoot);
-    }
+    	} else if (firebaseMonitorRoot) {
+    	    cleanupCurrentTab = (await import("./firebase-monitor.js")).initFirebaseMonitor(firebaseMonitorRoot);
+	}
 
 
         // Đánh dấu nút đang được chọn

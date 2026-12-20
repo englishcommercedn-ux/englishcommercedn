@@ -1,0 +1,74 @@
+<section class="admin-fm-page" data-admin-firebase-monitor>
+  <header class="admin-fm-header">
+    <div>
+      <span class="admin-fm-kicker">SYSTEM INFRASTRUCTURE</span>
+      <h2>🖥️ QUẢN TRỊ HẠ TẦNG HỆ THỐNG</h2>
+      <p>Theo dõi kết nối Firebase, Cloudflare Workers và Google Drive của Englishcommercedn — tương thích Firebase Spark, không yêu cầu Billing.</p>
+    </div>
+    <button type="button" class="admin-fm-refresh" data-fm-refresh>↻ Kiểm tra lại</button>
+  </header>
+
+  <div class="admin-fm-notice" data-fm-notice role="status">
+    Chế độ Firebase Spark: kiểm tra kết nối RTDB qua Worker; số liệu dung lượng, tải xuống, kết nối và mức tải xem trực tiếp trong Firebase Console. Không gọi Cloud Monitoring API, không bật Billing.
+  </div>
+
+  <div class="admin-fm-grid">
+    <article class="admin-fm-card">
+      <div class="admin-fm-card-head"><h3>🔥 Firebase</h3><span class="admin-fm-status" data-fm-firebase-status>Chưa kiểm tra</span></div>
+      <div class="admin-fm-metric"><span>Dự án</span><strong data-fm-project>—</strong></div>
+      <div class="admin-fm-metric"><span>Realtime Database</span><strong data-fm-rtdb>—</strong></div>
+      <div class="admin-fm-metric"><span>Service Account Worker</span><strong data-fm-firebase-worker>—</strong></div>
+      <div class="admin-fm-metric"><span>RTDB đang lưu</span><strong data-fm-rtdb-storage>—</strong></div>
+      <div class="admin-fm-metric"><span>Giới hạn lưu trữ</span><strong data-fm-rtdb-limit>—</strong></div>
+      <div class="admin-fm-metric"><span>Tải xuống trong tháng</span><strong data-fm-rtdb-monthly>—</strong></div>
+      <div class="admin-fm-metric"><span>Giới hạn tải xuống tháng</span><strong data-fm-rtdb-monthly-limit>—</strong></div>
+      <div class="admin-fm-metric"><span>Kết nối hiện tại</span><strong data-fm-rtdb-connections>—</strong></div>
+      <div class="admin-fm-metric"><span>Mức tải Database</span><strong data-fm-rtdb-load>—</strong></div>
+      <p class="admin-fm-detail" data-fm-firebase-detail>Chưa có dữ liệu kiểm tra.</p>
+      <div class="admin-fm-spark-note">
+        <strong>📊 Chỉ số sử dụng RTDB</strong>
+        <p>Gói Spark không dùng API Cloud Monitoring tại trang này. Các ô chỉ số bên trên sẽ hướng dẫn mở số liệu chính thức trong Firebase Console, không hiển thị số 0 giả hoặc số ước đoán.</p>
+        <a href="https://console.firebase.google.com/project/englishcommercedn-97018/database" target="_blank" rel="noopener noreferrer">Mở Firebase Console</a>
+        <span> · </span>
+        <a href="https://firebase.google.com/docs/database/usage/monitor-usage" target="_blank" rel="noopener noreferrer">Hướng dẫn xem RTDB Usage</a>
+      </div>
+      <p class="admin-fm-detail" data-fm-firebase-metrics-detail>Đang dùng chế độ tương thích Spark.</p>
+      <span class="admin-fm-status warning" data-fm-firebase-metrics-status>Chưa kiểm tra</span>
+    </article>
+
+    <article class="admin-fm-card">
+      <div class="admin-fm-card-head"><h3>☁️ Media Worker</h3><span class="admin-fm-status" data-fm-media-status>Chưa kiểm tra</span></div>
+      <div class="admin-fm-metric"><span>Dịch vụ</span><strong data-fm-media-name>—</strong></div>
+      <div class="admin-fm-metric"><span>Health endpoint</span><strong data-fm-media-health>—</strong></div>
+      <p class="admin-fm-detail" data-fm-media-detail>Worker phụ trách Google Drive và Media API.</p>
+      <p class="admin-fm-detail">Thống kê lượt gọi, lỗi và CPU theo thời gian được xem trong Cloudflare Dashboard → Worker → Metrics; trang này hiện chỉ kiểm tra Health endpoint.</p>
+      <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Mở Cloudflare Dashboard</a>
+    </article>
+
+    <article class="admin-fm-card">
+      <div class="admin-fm-card-head"><h3>🤖 AI Worker</h3><span class="admin-fm-status" data-fm-ai-status>Chưa kiểm tra</span></div>
+      <div class="admin-fm-metric"><span>Dịch vụ</span><strong data-fm-ai-name>—</strong></div>
+      <div class="admin-fm-metric"><span>OpenRouter</span><strong data-fm-ai-openrouter>—</strong></div>
+      <div class="admin-fm-metric"><span>Mô hình AI</span><strong data-fm-ai-model>—</strong></div>
+      <p class="admin-fm-detail" data-fm-ai-detail>Health endpoint chỉ xác nhận trạng thái Worker và cấu hình AI.</p>
+      <p class="admin-fm-detail">Số liệu requests, lỗi và CPU chi tiết xem trong Cloudflare Dashboard → Worker → Metrics.</p>
+    </article>
+
+    <article class="admin-fm-card admin-fm-card-wide">
+      <div class="admin-fm-card-head"><h3>📁 Google Drive</h3><span class="admin-fm-status" data-fm-drive-status>Chưa kiểm tra</span></div>
+      <div class="admin-fm-drive-grid">
+        <div class="admin-fm-metric"><span>Tài khoản kết nối</span><strong data-fm-drive-email>—</strong></div>
+        <div class="admin-fm-metric"><span>Đã sử dụng</span><strong data-fm-drive-used>—</strong></div>
+        <div class="admin-fm-metric"><span>Dung lượng</span><strong data-fm-drive-total>—</strong></div>
+        <div class="admin-fm-metric"><span>Còn trống</span><strong data-fm-drive-free>—</strong></div>
+      </div>
+      <div class="admin-fm-progress"><span data-fm-drive-progress></span></div>
+      <p class="admin-fm-detail" data-fm-drive-detail>Đang chờ kiểm tra quyền truy cập Google Drive.</p>
+    </article>
+  </div>
+
+  <footer class="admin-fm-footer">
+    <span>Thời điểm kiểm tra: <strong data-fm-checked-at>Chưa kiểm tra</strong></span>
+    <span>Chế độ: kiểm tra khi Admin yêu cầu, không chạy nền liên tục.</span>
+  </footer>
+</section>

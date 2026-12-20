@@ -856,12 +856,6 @@ function setMeetingControls() {
   const isMeetingOwner =
     role === "teacher" &&
     state.meeting?.startedBy === state.uid;
-console.log("DEBUG MEETING OWNER:", {
-  role,
-  uid: state.uid,
-  startedBy: state.meeting?.startedBy,
-  isMeetingOwner
-});
 
   const canJoin =
   active &&

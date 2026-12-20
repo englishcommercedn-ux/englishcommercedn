@@ -93,9 +93,7 @@ async function loadScores() {
 
   txRecords = txSnap.exists() ? txSnap.val() || {} : {};
   submissions = subSnap.exists() ? subSnap.val() || {} : {};
-
-  console.log("[XEM DIEM] TX records:", Object.keys(txRecords).length);
-  console.log("[XEM DIEM] Exam submissions:", Object.keys(submissions).length);
+ 
 
   // 2. Đọc điểm vấn đáp theo từng khóa cụ thể.
   // Không đọc toàn bộ studentExam/{studentUid}.
@@ -165,11 +163,7 @@ async function loadScores() {
       };
     }
   }
-
-  console.log(
-    "[XEM DIEM] Oral records:",
-    Object.keys(oralRecords).length
-  );
+  
 }
 
 
@@ -375,13 +369,7 @@ async function loadScores() {
     if (!user) throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
     await requireRole("teacher", new URL("logingv.html", window.location.href).href);
     uid = user.uid;
-console.log("[XEM DIEM] Auth UID:", auth.currentUser?.uid);
-console.log("[XEM DIEM] Data path:", `teacher/${uid}/diemtx`);
-console.log("[XEM DIEM] Teacher account:", 
-  (await get(ref(db, `users/teacher/${uid}`))).val()
-);
-console.log("[XEM DIEM] Firebase project:", db.app.options.projectId);
-console.log("[XEM DIEM] Database URL:", db.app.options.databaseURL);
+
     await loadCatalogs();
     await loadStudents();
     await loadScores();
