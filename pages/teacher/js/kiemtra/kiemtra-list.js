@@ -168,8 +168,13 @@ export function createExamList({
       if (!confirm("Xóa đề thi này và dữ liệu đáp án liên quan? Hành động không thể hoàn tác.")) return;
 
       try {
-        await deleteTeacherExam(uid, id);
-        toast("Đã xóa đề thi.");
+        const result = await deleteTeacherExam(uid, id);
+        const deletedCount = Number(result?.deletedMediaFiles || 0);
+        const sharedCount = Number(result?.preservedSharedMediaFiles || 0);
+        const note = sharedCount
+          ? ` Đã xóa ${deletedCount} tệp media; giữ lại ${sharedCount} tệp đang được đề khác dùng.`
+          : ` Đã dọn ${deletedCount} tệp media trên Google Drive.`;
+        toast(`Đã xóa đề thi.${note}`);
         await refresh();
       } catch (error) {
         console.error("Xóa đề thi lỗi:", error);

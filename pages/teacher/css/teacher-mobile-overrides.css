@@ -1,0 +1,344 @@
+/* Englishcommercedn – Teacher Mobile tab layout overrides
+   Loaded last from teacher.html; desktop layout is intentionally unchanged. */
+
+.teacher-content,
+.teacher-tab-container,
+.teacher-tab-container > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.teacher-tab-container {
+  scroll-margin-top: 76px;
+  overflow: visible;
+}
+
+@media (max-width: 700px) {
+  .teacher-page,
+  .teacher-layout,
+  .teacher-content {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .teacher-content {
+    width: 100%;
+    overflow: visible;
+  }
+
+  .teacher-content-topbar {
+    position: relative;
+    top: auto;
+    z-index: 2;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .teacher-tab-container {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    scroll-margin-top: 12px;
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+  }
+
+  /* Keep form controls inside the viewport; labels remain readable. */
+  .teacher-tab-container input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .teacher-tab-container select,
+  .teacher-tab-container textarea,
+  .teacher-tab-container button,
+  .teacher-tab-container .form-control {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .teacher-tab-container input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .teacher-tab-container select,
+  .teacher-tab-container textarea {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .teacher-tab-container label {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  /* Form grids become stable single-column layouts instead of squeezing
+     controls or breaking labels into narrow fragments. */
+  .teacher-tab-container [class*="form-grid"],
+  .teacher-tab-container [class*="fields-grid"],
+  .teacher-tab-container [class*="filter-grid"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .teacher-tab-container [class*="form-row"],
+  .teacher-tab-container [class*="filter-row"],
+  .teacher-tab-container [class*="toolbar"] {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .teacher-tab-container [class*="field"] {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Wide tables scroll inside their own region; they do not stretch the page. */
+  .teacher-tab-container table {
+    max-width: 100%;
+  }
+
+  .teacher-tab-container .table-wrap,
+  .teacher-tab-container .table-responsive,
+  .teacher-tab-container [class*="table-wrap"],
+  .teacher-tab-container [class*="table-scroll"] {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .teacher-tab-container table:has(thead),
+  .teacher-tab-container table:has(tbody) {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  /* Do not clip long tab content, editors, previews, or dynamic sections. */
+  .teacher-tab-container pre,
+  .teacher-tab-container code,
+  .teacher-tab-container .editor-content,
+  .teacher-tab-container [contenteditable="true"] {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .teacher-tab-container img,
+  .teacher-tab-container video,
+  .teacher-tab-container iframe,
+  .teacher-tab-container canvas {
+    max-width: 100%;
+  }
+
+  .teacher-tab-container iframe,
+  .teacher-tab-container video {
+    display: block;
+  }
+
+  .teacher-tab-container .modal,
+  .teacher-tab-container [role="dialog"] {
+    max-width: calc(100vw - 20px);
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 420px) {
+  .teacher-tab-container {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .teacher-tab-container button {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+/* =========================================
+   UI POLISH – TEACHER PORTAL
+========================================= */
+
+.teacher-header {
+  box-shadow: 0 3px 12px rgba(6, 61, 120, .12);
+}
+
+.teacher-btn {
+  min-height: 37px;
+  padding: 0 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  transition: background .18s ease,
+              box-shadow .18s ease,
+              border-color .18s ease;
+}
+
+.teacher-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .10);
+}
+
+.teacher-submenu button {
+  min-height: 37px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  transition: background .18s ease, color .18s ease;
+}
+
+.teacher-menu-group summary {
+  border-radius: 8px;
+  transition: background .18s ease;
+}
+
+.teacher-content-topbar {
+  border-radius: 11px;
+  box-shadow: 0 3px 12px rgba(20, 50, 80, .04);
+}
+
+.teacher-tab-container {
+  border-radius: 12px;
+}
+
+.teacher-tab-container input:not(
+  [type="checkbox"]
+):not(
+  [type="radio"]
+):not(
+  [type="file"]
+),
+.teacher-tab-container select,
+.teacher-tab-container textarea {
+  border-radius: 8px;
+}
+
+.teacher-tab-container input:focus-visible,
+.teacher-tab-container select:focus-visible,
+.teacher-tab-container textarea:focus-visible {
+  outline: none;
+  border-color: #38A9E8;
+  box-shadow: 0 0 0 3px rgba(56,169,232,.13);
+}
+
+.teacher-btn:focus-visible,
+.teacher-submenu button:focus-visible {
+  outline: 3px solid rgba(56,169,232,.35);
+  outline-offset: 2px;
+}
+
+/* ==========================================
+   TEACHER HEADER - MODERN COMPACT BUTTONS
+========================================== */
+
+.teacher-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.teacher-header-actions .teacher-btn,
+.teacher-header-actions .teacher-logout-btn {
+    min-height: 26px;
+    padding: 0 15px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: .1px;
+
+    white-space: nowrap;
+    text-decoration: none;
+
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .08);
+
+    transition:
+        background .18s ease,
+        box-shadow .18s ease,
+        transform .18s ease;
+}
+
+/* Profile */
+.teacher-header-actions .profile-btn {
+    background: #F28C28;
+    color: #FFFFFF;
+    border: 1px solid #F28C28;
+}
+
+/* Change Password */
+.teacher-header-actions .change-pass-btn {
+    background: #FFFFFF;
+    color: #0756A5;
+    border: 1px solid #DCE8F3;
+}
+
+/* Home */
+.teacher-header-actions .home-btn {
+    background: #084B88;
+    color: #FFFFFF;
+    border: 1px solid rgba(255,255,255,.35);
+}
+
+/* Logout */
+.teacher-header-actions .teacher-logout-btn {
+    background: #D92D35;
+    color: #FFFFFF;
+    border: 1px solid #D92D35;
+}
+
+/* Hover */
+.teacher-header-actions .teacher-btn:hover,
+.teacher-header-actions .teacher-logout-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0,0,0,.13);
+}
+
+.teacher-header-actions .profile-btn:hover {
+    background: #DD791D;
+}
+
+.teacher-header-actions .change-pass-btn:hover {
+    background: #EDF5FC;
+}
+
+.teacher-header-actions .home-btn:hover {
+    background: #063B70;
+}
+
+.teacher-header-actions .teacher-logout-btn:hover {
+    background: #B91C1C;
+}
+
+/* Focus */
+.teacher-header-actions .teacher-btn:focus-visible,
+.teacher-header-actions .teacher-logout-btn:focus-visible {
+    outline: 3px solid rgba(255,255,255,.55);
+    outline-offset: 2px;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+    .teacher-header-actions {
+        gap: 7px;
+    }
+
+    .teacher-header-actions .teacher-btn,
+    .teacher-header-actions .teacher-logout-btn {
+        min-height: 40px;
+        padding: 0 8px;
+        font-size: 11.5px;
+        border-radius: 8px;
+    }
+}

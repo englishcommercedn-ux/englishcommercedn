@@ -5,7 +5,6 @@ import { esc, cleanHTML, plainText, makeId, formatDateTime } from "./kiemtra/kie
 import { uploadGoogleDriveFile, getGoogleDriveFileBlob, deleteGoogleDriveFile} from "../../../scripts/googleDriveService.js";
 import { loadTeacherExams, loadTeacherExam, saveTeacherExam, isExamLocked, formatExamLockTime, formatExamUnlockTime, setExamOpen, deleteTeacherExam, setAllExamsOpen} from "./kiemtra/kiemtra-data.js";
 import { createExamStatus } from "./kiemtra/kiemtra-status.js";
-import { createExamAIImporter } from "./kiemtra/kiemtra-ai.js";
 import { createExamEditorHelpers } from "./kiemtra/exam-editor-shared.js";
 
 export async function initKiemTraTuLuan(container) {
@@ -39,12 +38,6 @@ export async function initKiemTraTuLuan(container) {
     toastTimer = setTimeout(() => node.classList.remove("show"), 3500);
   };
 
-  
-
-  
-
-  
-
   // Bộ soạn thảo riêng cho từng câu tự luận.
   const essayWrap = $("#ktEssayList");
   let essays = [];
@@ -62,6 +55,12 @@ function cleanEssayContent(html = "") {
   const box = document.createElement("div");
   box.innerHTML = String(html || "");
 
+  // Loại bỏ nút xóa chỉ dùng trong giao diện; giữ lại media bên trong.
+  box.querySelectorAll(".ktl-media-delete").forEach(button => button.remove());
+  box.querySelectorAll(".ktl-media-ui-wrap").forEach(wrapper => {
+    wrapper.replaceWith(...wrapper.childNodes);
+  });
+
   // Không lưu blob URL tạm thời vào Firebase.
   box.querySelectorAll('[src^="blob:"]').forEach(el => {
     el.removeAttribute("src");
@@ -76,19 +75,17 @@ function cleanEssayContent(html = "") {
 async function resolveEssayDriveImages(container) {
   if (!container) return;
 
-  // Lấy tất cả ảnh có metadata Google Drive,
-  // không phụ thuộc ảnh đã có thuộc tính src hay chưa.
-  const images = container.querySelectorAll(
-    "img[data-drive-file-id]"
+  const mediaElements = container.querySelectorAll(
+    "img[data-drive-file-id], audio[data-drive-file-id], video[data-drive-file-id]"
   );
 
-  for (const img of images) {
-    const fileId = img.dataset.driveFileId;
-    const role = img.dataset.driveRole;
-    const category = img.dataset.driveCategory;
+  for (const media of mediaElements) {
+    const fileId = media.dataset.driveFileId;
+    const role = media.dataset.driveRole;
+    const category = media.dataset.driveCategory;
 
     if (!fileId || !role || !category) {
-      console.warn("Ảnh thiếu metadata Google Drive:", img);
+      console.warn("Media thiếu metadata Google Drive:", media);
       continue;
     }
 
@@ -98,38 +95,163 @@ async function resolveEssayDriveImages(container) {
       let objectUrl = essayDriveObjectUrls.get(key);
 
       if (!objectUrl) {
-        const blob = await getGoogleDriveFileBlob({
-          role,
-          category,
-          fileId
-        });
-
+        const blob = await getGoogleDriveFileBlob({ role, category, fileId });
         objectUrl = URL.createObjectURL(blob);
         essayDriveObjectUrls.set(key, objectUrl);
       }
 
-      // Gắn lại URL ảnh, kể cả khi HTML trước đó có src cũ.
-      if (img.isConnected) {
-        img.setAttribute("src", objectUrl);
+      if (media.isConnected) {
+        media.setAttribute("src", objectUrl);
+        if (media.tagName === "AUDIO" || media.tagName === "VIDEO") {
+          media.load();
+        }
       }
-
     } catch (error) {
-      console.error(
-        "Không tải được ảnh câu tự luận từ Google Drive:",
-        fileId,
-        error
-      );
-
-      if (img.isConnected) {
-        img.removeAttribute("src");
-        img.alt = "Không tải được ảnh từ Google Drive";
+      console.error("Không tải được media câu tự luận từ Google Drive:", fileId, error);
+      if (media.isConnected) {
+        media.removeAttribute("src");
+        if (media.tagName === "IMG") media.alt = "Không tải được ảnh từ Google Drive";
       }
     }
   }
 }
 
-  
-  
+function decorateEssayMedia(editor) {
+  if (!editor) return;
+
+  editor.querySelectorAll("audio[data-drive-file-id], video[data-drive-file-id]").forEach(media => {
+    if (media.closest(".ktl-media-ui-wrap")) return;
+
+    const wrapper = document.createElement("span");
+    wrapper.className = "ktl-media-ui-wrap";
+    wrapper.setAttribute("contenteditable", "false");
+    media.parentNode.insertBefore(wrapper, media);
+    wrapper.appendChild(media);
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "ktl-media-delete";
+    removeButton.textContent = "×";
+    removeButton.title = "Xóa media này khỏi Google Drive";
+    removeButton.setAttribute("aria-label", "Xóa media");
+    wrapper.appendChild(removeButton);
+  });
+}
+
+function syncEssayEditor(editor) {
+  const item = essays.find(x => x.id === editor?.dataset?.id);
+  if (item && editor) item.content = cleanEssayContent(editor.innerHTML);
+}
+
+function revokeEssayDriveObjectUrl(role, category, fileId) {
+  const key = `${role}/${category}/${fileId}`;
+  const objectUrl = essayDriveObjectUrls.get(key);
+  if (objectUrl) {
+    URL.revokeObjectURL(objectUrl);
+    essayDriveObjectUrls.delete(key);
+  }
+}
+
+async function deleteEssayDriveMedia(media) {
+  const fileId = media?.dataset?.driveFileId;
+  const role = media?.dataset?.driveRole;
+  const category = media?.dataset?.driveCategory;
+
+  if (!fileId || !role || !category) {
+    throw new Error("Media thiếu thông tin định danh Google Drive.");
+  }
+
+  await deleteGoogleDriveFile({ role, category, fileId });
+  revokeEssayDriveObjectUrl(role, category, fileId);
+  return fileId;
+}
+
+async function uploadEssayMedia(file, target, kind) {
+  if (!file || !target) return;
+  const isAudio = kind === "audio";
+  const allowed = isAudio
+    ? file.type.startsWith("audio/") || /\.(mp3|m4a|wav|ogg)$/i.test(file.name)
+    : file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
+
+  if (!allowed) {
+    toast(isAudio ? "Vui lòng chọn tệp âm thanh." : "Vui lòng chọn tệp video.", true);
+    return;
+  }
+
+  const insertionRange = savedRange?.cloneRange() || null;
+  let uploaded = null;
+
+  try {
+    toast(`Đang tải ${isAudio ? "MP3" : "MP4"} lên Google Drive...`);
+    uploaded = await uploadGoogleDriveFile(file, {
+      role: "Teacher",
+      category: "Exam"
+    });
+
+    const media = document.createElement(isAudio ? "audio" : "video");
+    media.controls = true;
+    media.preload = "metadata";
+    media.dataset.driveFileId = uploaded.id;
+    media.dataset.driveRole = "Teacher";
+    media.dataset.driveCategory = "Exam";
+    media.dataset.driveKind = kind;
+    media.dataset.driveName = uploaded.name || file.name;
+    media.dataset.driveMime = uploaded.mimeType || file.type;
+
+    const wrapper = document.createElement("span");
+    wrapper.className = "ktl-media-ui-wrap";
+    wrapper.setAttribute("contenteditable", "false");
+    wrapper.appendChild(media);
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "ktl-media-delete";
+    removeButton.textContent = "×";
+    removeButton.title = "Xóa media này khỏi Google Drive";
+    removeButton.setAttribute("aria-label", "Xóa media");
+    wrapper.appendChild(removeButton);
+
+    let range = insertionRange;
+    if (!range || !target.contains(range.commonAncestorContainer)) {
+      range = document.createRange();
+      range.selectNodeContents(target);
+      range.collapse(false);
+    }
+
+    range.deleteContents();
+    range.insertNode(wrapper);
+
+    // Tạo điểm nhập liệu ngay sau media để Enter tiếp tục xuống dòng.
+    const lineBreak = document.createElement("br");
+    wrapper.parentNode.insertBefore(lineBreak, wrapper.nextSibling);
+    const selection = window.getSelection();
+    const caret = document.createRange();
+    caret.setStartAfter(lineBreak);
+    caret.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(caret);
+    savedRange = caret.cloneRange();
+
+    syncEssayEditor(target);
+    await resolveEssayDriveImages(target);
+    toast(`Đã tải ${isAudio ? "MP3" : "MP4"} lên Google Drive và chèn vào câu hỏi.`);
+  } catch (error) {
+    if (uploaded?.id) {
+      try {
+        await deleteGoogleDriveFile({
+          role: "Teacher",
+          category: "Exam",
+          fileId: uploaded.id
+        });
+      } catch (cleanupError) {
+        console.error("Không dọn được file upload lỗi:", cleanupError);
+      }
+    }
+    console.error("Upload media câu tự luận lỗi:", error);
+    toast(error.message || "Không thể tải media lên Google Drive.", true);
+  }
+}
+
   function insertHTML(target, html) {
     restoreSelection(target);
     document.execCommand("insertHTML", false, html);
@@ -144,6 +266,7 @@ async function resolveEssayDriveImages(container) {
     const item = essays.find(x => x.id === target.dataset.id);
     if (item) item.content = target.innerHTML;
   }
+
 
 async function uploadEssayImage(file, target) {
   if (!file || !target) return;
@@ -161,18 +284,19 @@ async function uploadEssayImage(file, target) {
 
     const uploaded = await uploadGoogleDriveFile(file, {
       role: "Teacher",
-      category: "Imageslession"
+      category: "Exam"
     });
 
     const html = `
       <img
         data-drive-file-id="${esc(uploaded.id)}"
         data-drive-role="Teacher"
-        data-drive-category="Imageslession"
+        data-drive-category="Exam"
+        data-drive-kind="image"
         data-drive-name="${esc(uploaded.name || file.name)}"
         data-drive-mime="${esc(uploaded.mimeType || file.type)}"
         alt="Ảnh câu hỏi"
-        style="max-width:100%;height:auto"
+        style="max-width:50%;height:auto"
       >
     `;
 
@@ -198,6 +322,7 @@ async function uploadEssayImage(file, target) {
   }
 }
 
+
   function renderEssays() {
     selectedDriveImage = null;
     essayWrap.innerHTML = essays.map((item, index) => `
@@ -213,6 +338,8 @@ async function uploadEssayImage(file, target) {
             <button type="button" class="bg-btn" data-command="italic" data-editor-id="${esc(item.id)}"><i>I</i></button>
             <button type="button" class="bg-btn" data-command="underline" data-editor-id="${esc(item.id)}"><u>U</u></button>
             <button type="button" class="bg-btn" data-image-id="${esc(item.id)}">Chèn ảnh</button>
+            <button type="button" class="bg-btn" data-audio-id="${esc(item.id)}">Chèn MP3</button>
+            <button type="button" class="bg-btn" data-video-id="${esc(item.id)}">Chèn MP4</button>
 	    <button type="button" class="bg-btn" data-delete-image-id="${esc(item.id)}">Xóa ảnh đã chọn</button>
             <button type="button" class="bg-btn" data-link-id="${esc(item.id)}">Chèn liên kết / YouTube</button>
           </div>
@@ -220,6 +347,7 @@ async function uploadEssayImage(file, target) {
         </div>
       </article>`).join("") || "<p>Chưa có câu tự luận. Nhấn “Thêm câu tự luận” để bắt đầu.</p>";
     	updateEssayTotal();
+    essayWrap.querySelectorAll(".ktl-content").forEach(decorateEssayMedia);
 	resolveEssayDriveImages(essayWrap);
   }
   function addEssay(item = {}) {
@@ -240,6 +368,8 @@ async function uploadEssayImage(file, target) {
   }
   
 function getEssays() {
+  // Đồng bộ DOM trực tiếp trước khi serialize, tránh mất media vừa chèn.
+  essayWrap.querySelectorAll(".ktl-content").forEach(syncEssayEditor);
   return essays.map(item => ({
     ...item,
     content: cleanEssayContent(item.content),
@@ -255,8 +385,7 @@ function getEssays() {
   listen(essayWrap, "input", event => {
     const editor = event.target.closest(".ktl-content");
     if (!editor) return;
-    const item = essays.find(x => x.id === editor.dataset.id);
-    if (item) item.content = editor.innerHTML;
+    syncEssayEditor(editor);
     rememberSelection(editor);
   });
 
@@ -320,10 +449,73 @@ function getEssays() {
   });
 
    listen(essayWrap, "click", async event => {
+    const mediaRemove = event.target.closest(".ktl-media-delete");
+    if (mediaRemove) {
+      const wrapper = mediaRemove.closest(".ktl-media-ui-wrap");
+      const media = wrapper?.querySelector("audio[data-drive-file-id], video[data-drive-file-id]");
+      const editor = wrapper?.closest(".ktl-content");
+      if (!media || !editor) return;
+
+      mediaRemove.disabled = true;
+      try {
+        await deleteEssayDriveMedia(media);
+        wrapper.remove();
+        syncEssayEditor(editor);
+        toast("Đã xóa media khỏi Google Drive và nội dung câu hỏi.");
+      } catch (error) {
+        console.error("Xóa media câu tự luận lỗi:", error);
+        toast(error.message || "Không thể xóa media khỏi Google Drive.", true);
+      } finally {
+        if (mediaRemove.isConnected) mediaRemove.disabled = false;
+      }
+      return;
+    }
+
     const remove = event.target.closest("[data-remove-id]");
     if (remove) {
-      essays = essays.filter(x => x.id !== remove.dataset.removeId);
-      renderEssays();
+      const essayId = remove.dataset.removeId;
+      const editor = essayWrap.querySelector(`[data-id="${CSS.escape(essayId)}"]`);
+      const item = essays.find(x => x.id === essayId);
+      if (!item || !editor) return;
+
+      syncEssayEditor(editor);
+      const mediaNodes = [
+        ...editor.querySelectorAll("[data-drive-file-id]")
+      ];
+      const unique = new Map();
+      mediaNodes.forEach(node => {
+        const key = `${node.dataset.driveRole || "Teacher"}/${node.dataset.driveCategory || ""}/${node.dataset.driveFileId}`;
+        if (!unique.has(key)) unique.set(key, node);
+      });
+
+      if (unique.size && !confirm(`Câu này có ${unique.size} tệp trên Google Drive. Xóa câu sẽ xóa các tệp này. Tiếp tục?`)) return;
+
+      remove.disabled = true;
+      try {
+        for (const media of unique.values()) {
+          try {
+            await deleteEssayDriveMedia(media);
+            // Xóa đúng các tham chiếu đến cùng một file trong câu hiện tại.
+            editor.querySelectorAll("[data-drive-file-id]").forEach(node => {
+              if (node.dataset.driveFileId === media.dataset.driveFileId) {
+                const ui = node.closest(".ktl-media-ui-wrap");
+                if (ui) ui.remove();
+                else node.remove();
+              }
+            });
+            syncEssayEditor(editor);
+          } catch (error) {
+            toast(`Chưa xóa câu: ${error.message || "Không thể xóa media trên Drive."}`, true);
+            return;
+          }
+        }
+
+        essays = essays.filter(x => x.id !== essayId);
+        renderEssays();
+        toast("Đã xóa câu tự luận và các media thuộc câu đó.");
+      } finally {
+        if (remove.isConnected) remove.disabled = false;
+      }
       return;
     }
 
@@ -373,13 +565,7 @@ function getEssays() {
           fileId
         });
 
-        const key = `${role}/${category}/${fileId}`;
-        const objectUrl = essayDriveObjectUrls.get(key);
-
-        if (objectUrl) {
-          URL.revokeObjectURL(objectUrl);
-          essayDriveObjectUrls.delete(key);
-        }
+        revokeEssayDriveObjectUrl(role, category, fileId);
 
         const matchingImages = [
           ...essayWrap.querySelectorAll("img[data-drive-file-id]")
@@ -422,6 +608,22 @@ function getEssays() {
       $("#ktlImageFile").click();
       return;
     }
+    const audioButton = event.target.closest("[data-audio-id]");
+    if (audioButton) {
+      activeEditor = essayWrap.querySelector(`[data-id="${CSS.escape(audioButton.dataset.audioId)}"]`);
+      if (activeEditor) rememberSelection(activeEditor);
+      $("#ktlAudioFile").click();
+      return;
+    }
+
+    const videoButton = event.target.closest("[data-video-id]");
+    if (videoButton) {
+      activeEditor = essayWrap.querySelector(`[data-id="${CSS.escape(videoButton.dataset.videoId)}"]`);
+      if (activeEditor) rememberSelection(activeEditor);
+      $("#ktlVideoFile").click();
+      return;
+    }
+
     const link = event.target.closest("[data-link-id]");
     if (link) {
       const target = essayWrap.querySelector(`[data-id="${CSS.escape(link.dataset.linkId)}"]`);
@@ -461,7 +663,18 @@ function getEssays() {
   }
 });
 
-  const editorApi = { setEssays, getEssays, updateEssayTotal };
+  ["audio", "video"].forEach(kind => {
+    const input = kind === "audio" ? $("#ktlAudioFile") : $("#ktlVideoFile");
+    listen(input, "change", async () => {
+      const file = input.files?.[0];
+      const target = activeEditor;
+      try {
+        if (file && target) await uploadEssayMedia(file, target, kind);
+      } finally {
+        input.value = "";
+      }
+    });
+  });
 
   function readForm() {
     const monhoc = $("#ktMonHoc").value;
@@ -477,7 +690,7 @@ function getEssays() {
     if (!ngayRaDe || !ngayThi) throw new Error("Vui lòng nhập ngày ra đề và ngày/giờ thi.");
     if (!Number.isFinite(thoiLuong) || thoiLuong <= 0) throw new Error("Thời lượng thi phải lớn hơn 0 phút.");
     if (!essayItems.length) throw new Error("Đề tự luận cần có ít nhất một câu hỏi.");
-    if (essayItems.some(x => !plainText(x.content).length && !/<(?:img|table|iframe|video)\b/i.test(x.content))) throw new Error("Có câu tự luận chưa nhập nội dung.");
+    if (essayItems.some(x => !plainText(x.content).length && !/<(?:img|table|iframe|audio|video)\b/i.test(x.content))) throw new Error("Có câu tự luận chưa nhập nội dung.");
     if (essayItems.some(x => !Number.isFinite(x.score) || x.score <= 0)) throw new Error("Mỗi câu tự luận phải có điểm tối đa lớn hơn 0.");
     const diemTL = essayItems.reduce((sum, x) => sum + x.score, 0);
     const endDate = new Date(ngayThi);
@@ -539,15 +752,6 @@ function getEssays() {
     await requireRole("teacher", new URL("logingv.html", window.location.href).href);
     uid = user.uid;
     await loadCatalogs();
-
-    const aiImporter = createExamAIImporter({
-      root, auth, catalogs, getCatalogs: () => catalogs,
-      getExams: () => essayExams,
-      editor: editorApi,
-      apiBaseUrl: root.dataset.aiApiUrl,
-      toast
-    });
-    cleanups.push(() => aiImporter.destroy());
 
     preview = {
       open: async id => {

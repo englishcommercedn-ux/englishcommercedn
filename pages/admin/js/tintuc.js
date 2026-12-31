@@ -1,5 +1,5 @@
 
-import {ref,push,set,update,remove,onValue,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import {ref,push,get,set,update,remove,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { db } from "../../../scripts/firebaseConfig.js";
 import {uploadMedia,deleteMedia,isDriveMediaReference} from "../../../scripts/mediaService.js";
 
@@ -90,13 +90,19 @@ export function initThoiSu(container) {
         }).join("");
     }
 
-    const unsubscribe = onValue(newsRef, snapshot => {
-        newsData = snapshot.val() || {};
-        renderList();
-    }, error => {
-        console.error("Lỗi tải thời sự:", error);
-        showMessage(message, "Không tải được dữ liệu thời sự.", true);
-    });
+        // Chỉ đọc dữ liệu thời sự một lần khi mở tab
+    async function loadNews() {
+        try {
+            const snapshot = await get(newsRef);
+            newsData = snapshot.val() || {};
+            renderList();
+        } catch (error) {
+            console.error("Lỗi tải thời sự:", error);
+            showMessage(message, "Không tải được dữ liệu thời sự.", true);
+        }
+    }
+
+    loadNews();
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
@@ -113,12 +119,19 @@ export function initThoiSu(container) {
         submitBtn.disabled = true;
 
         try {
-            if (id) {
+                        if (id) {
                 await update(ref(db, `tintuc/thoisu/${id}`), {
                     tieuDe,
                     link,
                     updatedAt: serverTimestamp()
                 });
+
+                newsData[id] = {
+                    ...newsData[id],
+                    tieuDe,
+                    link,
+                    updatedAt: Date.now()
+                };
 
                 showMessage(message, "Đã cập nhật thời sự.");
             } else {
@@ -131,8 +144,17 @@ export function initThoiSu(container) {
                     updatedAt: serverTimestamp()
                 });
 
+                newsData[newRef.key] = {
+                    tieuDe,
+                    link,
+                    createdAt: Date.now(),
+                    updatedAt: Date.now()
+                };
+
                 showMessage(message, "Đã thêm thời sự.");
             }
+
+            renderList();
 
             resetForm();
         } catch (error) {
@@ -171,17 +193,17 @@ export function initThoiSu(container) {
 
             try {
                 await remove(ref(db, `tintuc/thoisu/${id}`));
+                delete newsData[id];
+                renderList();
                 showMessage(message, "Đã xóa thời sự.");
-
-                if (idInput.value === id) resetForm();
-            } catch (error) {
+           } catch (error) {
                 console.error("Lỗi xóa thời sự:", error);
                 showMessage(message, "Không thể xóa dữ liệu.", true);
             }
         }
     });
 
-    return () => unsubscribe();
+    return () => {};
 }
 
 // ===============================
@@ -351,13 +373,19 @@ export function initSuKien(container) {
         }).join("");
     }
 
-    const unsubscribe = onValue(eventsRef, snapshot => {
-        eventsData = snapshot.val() || {};
-        renderList();
-    }, error => {
-        console.error("Lỗi tải sự kiện:", error);
-        showMessage(message, "Không tải được dữ liệu sự kiện.", true);
-    });
+        // Chỉ đọc danh sách sự kiện một lần khi mở tab
+    async function loadEvents() {
+        try {
+            const snapshot = await get(eventsRef);
+            eventsData = snapshot.val() || {};
+            renderList();
+        } catch (error) {
+            console.error("Lỗi tải sự kiện:", error);
+            showMessage(message, "Không tải được dữ liệu sự kiện.", true);
+        }
+    }
+
+    loadEvents();
 
     // Chọn ảnh: cộng dồn vào danh sách hiện tại
     imageInput.addEventListener("change", () => {
@@ -493,6 +521,8 @@ export function initSuKien(container) {
 
             showMessage(message, "Đang lưu dữ liệu...");
 
+                        let savedId = id;
+
             if (id) {
                 await update(ref(db, `tintuc/sukien/${id}`), {
                     tieuDe,
@@ -502,6 +532,7 @@ export function initSuKien(container) {
                 });
             } else {
                 const newRef = push(eventsRef);
+                savedId = newRef.key;
 
                 await set(newRef, {
                     tieuDe,
@@ -513,6 +544,20 @@ export function initSuKien(container) {
             }
 
             firebaseSaved = true;
+
+            // Cập nhật dữ liệu cục bộ ngay sau khi Firebase lưu thành công
+            const now = Date.now();
+
+            eventsData[savedId] = {
+                ...(eventsData[savedId] || {}),
+                tieuDe,
+                link,
+                ...imageData,
+                ...(id ? {} : { createdAt: now }),
+                updatedAt: now
+            };
+
+            renderList();
 
             // Chỉ xóa những ảnh cũ mà anh đã bấm ×
             for (const image of removedExistingImages) {
@@ -606,7 +651,15 @@ export function initSuKien(container) {
             if (!confirm("Anh có chắc muốn xóa hoạt động này?")) return;
 
             try {
-                await remove(ref(db, `tintuc/sukien/${id}`));
+                 await remove(ref(db, `tintuc/sukien/${id}`));
+
+                // Firebase đã xóa thành công: cập nhật danh sách ngay
+                delete eventsData[id];
+                renderList();
+
+                if (idInput.value === id) {
+                    resetForm();
+                }
 
                 // Xóa tất cả ảnh của sự kiện khỏi Google Drive
                 const images = getImages(item);
@@ -637,8 +690,7 @@ export function initSuKien(container) {
         }
     });
 
-    return () => {
-        unsubscribe();
+        return () => {
         clearSelectedFiles();
     };
 }

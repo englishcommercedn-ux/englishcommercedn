@@ -1423,8 +1423,11 @@ connection.textContent = "Chưa khởi tạo phiên thi";
   });
 
   $("[data-oral-teacher-home]")?.addEventListener("click", () => {
-    if (window.history.length > 1) window.history.back();
-  });
+    window.location.href = new URL(
+        "../../../index.html",
+        window.location.href
+    ).href;
+});
 
   
   try {

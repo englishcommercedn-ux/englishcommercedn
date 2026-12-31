@@ -1,5 +1,5 @@
 
-import { ref, onValue} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { ref, get } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { db } from "../scripts/firebaseConfig.js";
 import { getGoogleDriveFileBlob } from "../scripts/googleDriveService.js";
 
@@ -54,7 +54,11 @@ export function initFooterInfor() {
 
     const panels = new Map();
     const imageUrls = new Map();
-    const listeners = [];
+
+   // Theo dõi các mục đã tải và các yêu cầu đang thực hiện.
+    const loadedPanels = new Set();
+    const pendingLoads = new Map();
+    let disposed = false;
 
     const state = {
     news: {},
@@ -263,6 +267,10 @@ const connectLinks = [
                     String(otherPanel === panel && shouldOpen)
                 );
             });
+		// Chỉ đọc RTDB khi người dùng thực sự mở mục tương ứng.
+		if (shouldOpen && type !== "connect") {
+    		void loadPanelData(type);
+		}
         });
     });
 
@@ -670,116 +678,122 @@ renderConnect();
         );
     }
 
-    // =================================================
-    // ĐỌC FIREBASE REALTIME
-    // =================================================
+    	// =================================================
+	// ĐỌC FIREBASE THEO NHU CẦU (ONE-TIME GET + CACHE)
+	// =================================================
 
-    function subscribe(path, onData, label) {
+async function loadPanelData(type) {
 
-        const unsubscribe = onValue(
-            ref(db, path),
+    const panel = panels.get(type);
 
-            snapshot => {
-
-                onData(snapshot.val() || {});
-            },
-
-            error => {
-
-                console.error(
-                    `Footer không đọc được ${path}:`,
-                    error
-                );
-
-                const type =
-                    path === "tintuc/thoisu"
-                        ? "news"
-                        : path === "tintuc/sukien"
-                            ? "event"
-                            : "library";
-
-                const panel = panels.get(type);
-
-                if (panel) {
-
-                    panel.replaceChildren();
-
-                    addStatus(
-                        panel,
-                        `Không tải được ${label}. Vui lòng kiểm tra quyền đọc công khai.`
-                    );
-                }
-            }
-        );
-
-        listeners.push(unsubscribe);
+    if (!panel || disposed || loadedPanels.has(type)) {
+        return;
     }
 
-    // =================================================
-    // ĐĂNG KÝ CÁC NHÁNH DỮ LIỆU
-    // =================================================
+    // Tránh tạo hai lượt đọc nếu người dùng bấm liên tục.
+    if (pendingLoads.has(type)) {
+        return pendingLoads.get(type);
+    }
 
-    subscribe(
-        "tintuc/thoisu",
-        value => {
-            state.news = value;
-            renderNews();
-        },
-        "tin tức"
-    );
+    const task = (async () => {
+        panel.replaceChildren();
+        addStatus(panel, "Đang tải dữ liệu...");
 
-    subscribe(
-        "tintuc/sukien",
-        value => {
-            state.events = value;
-            renderEvents();
-        },
-        "sự kiện"
-    );
+        try {
 
-    subscribe(
-        "thuvien/sach",
-        value => {
-            state.books = value;
-            renderLibrary();
-        },
-        "sách"
-    );
+            // 1. NEWS
+            if (type === "news") {
+                const snapshot = await get(
+                    ref(db, "tintuc/thoisu")
+                );
 
-    subscribe(
-        "thuvien/tailieu",
-        value => {
-            state.documents = value;
-            renderLibrary();
-        },
-        "tài liệu"
-    );
+                if (disposed) return;
+                state.news = snapshot.val() || {};
+                loadedPanels.add(type);
+                renderNews();
+                return;
+            }
 
-    subscribe(
-        "catalog/sachtailieu",
-        value => {
-            state.categories = value;
-            renderLibrary();
-        },
-        "danh mục thư viện"
-    );
+            // 2. EVENT
+            if (type === "event") {
+                const snapshot = await get(
+                    ref(db, "tintuc/sukien")
+                );
+
+                if (disposed) return;
+                state.events = snapshot.val() || {};
+                loadedPanels.add(type);
+                renderEvents();
+                return;
+            }
+
+            // 3. LIBRARY
+            if (type === "library") {
+
+                const [
+                    booksSnapshot,
+                    documentsSnapshot,
+                    categoriesSnapshot
+                ] = await Promise.all([
+                    get(ref(db, "thuvien/sach")),
+                    get(ref(db, "thuvien/tailieu")),
+                    get(ref(db, "catalog/sachtailieu"))
+
+                ]);
+
+                if (disposed) return;
+                state.books = booksSnapshot.val() || {};
+                state.documents = documentsSnapshot.val() || {};
+                state.categories = categoriesSnapshot.val() || {};
+                loadedPanels.add(type);
+                renderLibrary();
+            }
+
+        } catch (error) {
+
+            console.error(
+                `Footer không đọc được dữ liệu mục ${type}:`,
+                error
+            );
+
+            if (!disposed && panel.isConnected) {
+
+                const labels = {
+                    news: "tin tức",
+                    event: "sự kiện",
+                    library: "thư viện"
+                };
+
+                panel.replaceChildren();
+                addStatus(
+                    panel,
+                    `Không tải được ${labels[type] || "dữ liệu"}. Vui lòng thử mở lại.`
+                );
+            }
+
+        } finally {
+            pendingLoads.delete(type);
+        }
+
+    })();
+
+    pendingLoads.set(type, task);
+    return task;
+}
+
+   
 
     // =================================================
     // HÀM DỌN DẸP
     // =================================================
 
     return () => {
-
+    disposed = true;
     document.removeEventListener("click", handleOutsideClick);
-
-    listeners.forEach(unsubscribe => unsubscribe());
-
-        imageUrls.forEach(url => {
+    imageUrls.forEach(url => {
             URL.revokeObjectURL(url);
         });
-
         imageUrls.clear();
-
         style.remove();
     };
 }

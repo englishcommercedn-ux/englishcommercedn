@@ -312,6 +312,22 @@ export async function deleteGoogleDriveFile({
   return await readJsonResponse(response);
 }
 
+// Xóa media thuộc đề thi: Worker kiểm tra quyền sở hữu và tham chiếu ở đề khác.
+export async function deleteTeacherExamMedia({ examId = "", fileId } = {}) {
+  if (!fileId) throw new Error("Thiếu mã media cần xóa.");
+
+  const headers = await getAuthHeaders({
+    "Content-Type": "application/json"
+  });
+
+  const response = await fetch(`${GOOGLE_DRIVE_API}/teacher-exam-media-delete`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ examId, fileId })
+  });
+
+  return await readJsonResponse(response);
+}
 
 // =====================================================
 // CHAT ATTACHMENTS

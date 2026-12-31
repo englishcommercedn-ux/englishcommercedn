@@ -1967,11 +1967,12 @@ a {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 18px;
+  
 }
 
 .teacher-baigiang-page .bg-panel-heading h3 {
   margin: 0 0 5px;
-  color: #1e3a5f;
+  color: Brown;
   font-size: 17px;
   font-weight: 700;
 }
@@ -2004,7 +2005,7 @@ a {
 
 .teacher-baigiang-page .bg-field label,
 .teacher-baigiang-page .bg-modal-body label {
-  color: #334155;
+  color: Blue;
   font-size: 13px;
   font-weight: 650;
 }
@@ -5010,5 +5011,324 @@ font-size: 16px;
 
   .ks-table-wrap .ks-table {
     min-width: 1050px;
+  }
+}
+
+/* ==========================================
+   BAI GIANG - MEDIA UI COMPACT
+========================================== */
+
+.teacher-baigiang-page .bg-media-grid {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 280px), 1fr)
+  );
+  gap: 12px;
+}
+
+.teacher-baigiang-page .bg-media-group {
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+  min-width: 0;
+}
+
+.teacher-baigiang-page .bg-media-heading {
+  margin-bottom: 9px;
+}
+
+.teacher-baigiang-page .bg-media-heading label {
+  color: #1e3a8a;
+  font-size: 13px;
+}
+
+.teacher-baigiang-page .bg-media-list {
+  gap: 9px;
+}
+
+.teacher-baigiang-page .bg-media-row {
+  padding: 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+}
+
+.teacher-baigiang-page .bg-media-input-line {
+  gap: 6px;
+}
+
+.teacher-baigiang-page .bg-media-url {
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  background: #f8fafc;
+  text-overflow: ellipsis;
+}
+
+.teacher-baigiang-page .bg-media-url[readonly] {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.teacher-baigiang-page .bg-remove-media,
+.teacher-baigiang-page .bg-download-media {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.teacher-baigiang-page .bg-remove-media {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+.teacher-baigiang-page .bg-remove-media:hover {
+  background: #fee2e2;
+}
+
+.teacher-baigiang-page .bg-download-media {
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.teacher-baigiang-page .bg-download-media:hover {
+  background: #dbeafe;
+}
+
+.teacher-baigiang-page .bg-file-name {
+  display: block;
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.teacher-baigiang-page .bg-media-preview {
+  margin-top: 9px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  gap: 6px;
+}
+
+.teacher-baigiang-page .bg-media-preview audio {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 38px;
+}
+
+.teacher-baigiang-page .bg-media-preview video,
+.teacher-baigiang-page .bg-media-preview iframe {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 8px;
+  background: #0f172a;
+}
+
+.teacher-baigiang-page .bg-media-preview a {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* FlipHTML5 trong nội dung bài giảng */
+
+.teacher-baigiang-page .bg-flip-resource {
+  margin: 18px 0;
+  padding: 12px;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  background: #f8fbff;
+}
+
+.teacher-baigiang-page .bg-flip-resource .bg-lesson-resource-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #1e3a8a;
+}
+
+.teacher-baigiang-page .bg-flip-resource .bg-lesson-resource-heading a {
+  font-size: 12px;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.teacher-baigiang-page .bg-flip-frame {
+  width: 100%;
+  height: 620px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #e2e8f0;
+}
+
+.teacher-baigiang-page .bg-flip-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 700px) {
+  .teacher-baigiang-page .bg-media-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .teacher-baigiang-page .bg-flip-frame {
+    height: 440px;
+  }
+
+  .teacher-baigiang-page .bg-flip-resource {
+    padding: 8px;
+  }
+}
+
+/* =====================================
+   M2 MOBILE SHELL – TEACHER MENU DRAWER
+   Desktop layout and existing tab styles remain unchanged.
+===================================== */
+@media (max-width: 700px) {
+  .teacher-layout {
+    display: block;
+    padding: 10px;
+  }
+
+  .teacher-content {
+    width: 100%;
+    min-width: 0;
+    gap: 10px;
+  }
+
+  .teacher-content-topbar {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .teacher-topbar-left {
+    flex: 1 1 auto;
+  }
+
+  .teacher-status {
+    flex: 0 0 auto;
+  }
+
+  .teacher-sidebar-toggle {
+    min-height: 42px;
+    padding: 9px 12px;
+    background: #0756A5;
+    color: #fff;
+    border-color: #0756A5;
+  }
+
+  .teacher-sidebar-toggle:hover {
+    background: #06447F;
+    color: #fff;
+  }
+
+  .teacher-sidebar {
+    position: fixed;
+    z-index: 10020;
+    top: max(10px, env(safe-area-inset-top));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 10px;
+    width: min( min(360px, calc(100vw - 20px)), 88vw );
+    max-width: calc(100vw - 20px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    box-shadow: 0 18px 48px rgba(8, 25, 48, .28);
+    overflow: hidden;
+    transform: translateX(calc(-100% - 18px));
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform .22s ease, visibility .22s ease;
+  }
+
+  .teacher-sidebar-heading {
+    flex: 0 0 auto;
+    min-height: 54px;
+  }
+
+  .teacher-menu {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .teacher-layout.teacher-mobile-menu-open .teacher-sidebar {
+    display: flex;
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .teacher-mobile-menu-backdrop {
+    position: fixed;
+    z-index: 10019;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: rgba(8, 20, 38, .52);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .22s ease, visibility .22s ease;
+  }
+
+  .teacher-layout.teacher-mobile-menu-open .teacher-mobile-menu-backdrop {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .teacher-tab-container {
+    min-height: 300px;
+    padding: 12px;
+    overflow: visible;
+  }
+
+  .teacher-welcome {
+    min-height: 300px;
+    padding: 16px 4px;
+  }
+
+  body.teacher-mobile-menu-lock {
+    overflow: hidden;
+    touch-action: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .teacher-content-topbar {
+    padding: 10px;
+  }
+
+  .teacher-content-topbar h2 {
+    font-size: 16px;
+  }
+
+  .teacher-sidebar {
+    left: 7px;
+    width: calc(100vw - 14px);
+    max-width: calc(100vw - 14px);
   }
 }

@@ -1,14 +1,5 @@
 
-import {
-    ref,
-    get,
-    push,
-    set,
-    update,
-    remove,
-    onValue
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
-
+import { ref, get, push, set, update, remove} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { db } from "../../../scripts/firebaseConfig.js";
 
 export function initChungChi(container) {
@@ -35,7 +26,6 @@ export function initChungChi(container) {
     let editingId = null;
     let busy = false;
     let disposed = false;
-    let unsubscribeRecords = null;
 
     const today = () => {
         const now = new Date();
@@ -242,7 +232,10 @@ export function initChungChi(container) {
         const subjectName = subjects[subjectId]?.name || "";
 
         if (!studentName || !className || !subjectName) {
-            showMessage("Không tìm thấy thông tin lớp, sinh viên hoặc môn học.", "error");
+            showMessage(
+                "Không tìm thấy thông tin lớp, sinh viên hoặc môn học.",
+                "error"
+            );
             return;
         }
 
@@ -262,18 +255,39 @@ export function initChungChi(container) {
 
         busy = true;
         submitBtn.disabled = true;
-        showMessage(editingId ? "Đang lưu thay đổi..." : "Đang thêm chứng nhận...");
+        showMessage(
+            editingId ? "Đang lưu thay đổi..." : "Đang thêm chứng nhận..."
+        );
 
         try {
             if (editingId) {
-                await update(ref(db, `chungchi/${editingId}`), data);
+                const id = editingId;
+
+                await update(ref(db, `chungchi/${id}`), data);
+
+                // Cập nhật danh sách tại chỗ sau khi Firebase ghi thành công
+                records[id] = {
+                    ...records[id],
+                    ...data
+                };
+
+                renderRecords();
                 showMessage("Đã cập nhật chứng nhận.", "success");
+
             } else {
                 const newRef = push(ref(db, "chungchi"));
-                await set(newRef, {
+
+                const newRecord = {
                     ...data,
                     createdAt: now
-                });
+                };
+
+                await set(newRef, newRecord);
+
+                // Bổ sung bản ghi mới vào danh sách tại chỗ
+                records[newRef.key] = newRecord;
+
+                renderRecords();
                 showMessage("Đã thêm chứng nhận.", "success");
             }
 
@@ -282,7 +296,10 @@ export function initChungChi(container) {
 
         } catch (error) {
             console.error("Lỗi lưu chứng nhận:", error);
-            showMessage(error.message || "Không thể lưu chứng nhận.", "error");
+            showMessage(
+                error.message || "Không thể lưu chứng nhận.",
+                "error"
+            );
         } finally {
             busy = false;
             submitBtn.disabled = false;
@@ -304,12 +321,20 @@ export function initChungChi(container) {
         try {
             await remove(ref(db, `chungchi/${item.id}`));
 
+            // Chỉ xóa khỏi giao diện sau khi Firebase xóa thành công
+            delete records[item.id];
+
             if (editingId === item.id) resetForm();
 
+            renderRecords();
             showMessage("Đã xóa chứng nhận.", "success");
+
         } catch (error) {
             console.error("Lỗi xóa chứng nhận:", error);
-            showMessage(error.message || "Không thể xóa chứng nhận.", "error");
+            showMessage(
+                error.message || "Không thể xóa chứng nhận.",
+                "error"
+            );
         } finally {
             busy = false;
         }
@@ -336,10 +361,16 @@ export function initChungChi(container) {
         try {
             showMessage("Đang tải danh mục và sinh viên...");
 
-            const [classSnap, subjectSnap, studentSnap] = await Promise.all([
+            const [
+                classSnap,
+                subjectSnap,
+                studentSnap,
+                recordsSnap
+            ] = await Promise.all([
                 get(ref(db, "catalog/lop")),
                 get(ref(db, "catalog/monhoc")),
-                get(ref(db, "student"))
+                get(ref(db, "student")),
+                get(ref(db, "chungchi"))
             ]);
 
             if (disposed) return;
@@ -347,33 +378,19 @@ export function initChungChi(container) {
             classes = classSnap.val() || {};
             subjects = subjectSnap.val() || {};
             students = studentSnap.val() || {};
+            records = recordsSnap.val() || {};
 
             addOptions(classSelect, classes, "-- Chọn lớp --");
             addOptions(subjectSelect, subjects, "-- Chọn môn học --");
 
             dateInput.value = today();
 
-            unsubscribeRecords = onValue(
-                ref(db, "chungchi"),
-                snapshot => {
-                    if (disposed) return;
-                    records = snapshot.val() || {};
-                    renderRecords();
-                },
-                error => {
-                    if (!disposed) {
-                        showMessage(
-                            error.message || "Không tải được danh sách chứng nhận.",
-                            "error"
-                        );
-                    }
-                }
-            );
-
+            renderRecords();
             showMessage("Đã tải danh mục và sinh viên.", "success");
 
         } catch (error) {
             console.error("Lỗi khởi tạo chứng chỉ:", error);
+
             if (!disposed) {
                 showMessage(
                     error.message || "Không thể tải dữ liệu.",
@@ -387,10 +404,6 @@ export function initChungChi(container) {
 
     return () => {
         disposed = true;
-
-        if (typeof unsubscribeRecords === "function") {
-            unsubscribeRecords();
-        }
 
         form.removeEventListener("submit", saveRecord);
         classSelect.removeEventListener("change", onClassChange);

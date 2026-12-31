@@ -130,26 +130,55 @@ const tabContainer = document.getElementById("studentTabContent");
 const tabButtons = document.querySelectorAll("[data-tab-src]");
 
 let cleanupCurrentTab = null;
+let tabLoadVersion = 0;
+let currentTabController = null;
+
+async function cleanupStudentTab() {
+    const cleanup = cleanupCurrentTab;
+    cleanupCurrentTab = null;
+
+    if (typeof cleanup === "function") {
+        try {
+            await cleanup();
+        } catch (error) {
+            console.warn("[STUDENT] Cleanup tab lỗi:", error);
+        }
+    }
+}
+
 
 async function loadStudentTab(button) {
     const filePath = button.dataset.tabSrc;
 
     if (!filePath || !tabContainer) return;
 
+    const requestVersion = ++tabLoadVersion;
+
+    // Hủy fetch của tab trước.
+    currentTabController?.abort();
+
+    const controller = new AbortController();
+    currentTabController = controller;
+
+    // Dừng module cũ trước khi chuyển sang module mới.
+    await cleanupStudentTab();
+
+    if (requestVersion !== tabLoadVersion) return;
+
+    tabContainer.innerHTML = `
+        <div class="student-tab-loading">
+            Đang tải dữ liệu...
+        </div>
+    `;
+
+    let cleanup = null;
+
     try {
-        // Dừng xử lý của tab trước khi chuyển tab.
-        if (typeof cleanupCurrentTab === "function") {
-            cleanupCurrentTab();
-            cleanupCurrentTab = null;
-        }
+        const response = await fetch(filePath, {
+            signal: controller.signal
+        });
 
-        tabContainer.innerHTML = `
-            <div class="student-tab-loading">
-                Đang tải dữ liệu...
-            </div>
-        `;
-
-        const response = await fetch(filePath);
+        if (requestVersion !== tabLoadVersion) return;
 
         if (!response.ok) {
             throw new Error(`Không tải được trang: ${response.status}`);
@@ -157,68 +186,132 @@ async function loadStudentTab(button) {
 
         const html = await response.text();
 
+        if (requestVersion !== tabLoadVersion) return;
+
         tabContainer.innerHTML = html;
 
-        // Nhận diện tab xem hồ sơ sinh viên.
+        // Nhận diện loại tab.
         const hoSoView = tabContainer.querySelector("[data-hoso-sv]");
-    const hocBaiView = tabContainer.querySelector("[data-hoc-bai]");
-    const binhChonView = tabContainer.querySelector("[data-binh-chon-gv]");
-    const thoiKhoaBieuView = tabContainer.querySelector("[data-thoi-khoa-bieu]");
-    const baoCaoThucHanhView = tabContainer.querySelector("[data-bao-cao-thuc-hanh]");
-    const chungChiView = tabContainer.querySelector("[data-chung-chi]");
-    const chatRoot = tabContainer.querySelector("[data-chat-root]");
-    const thongBaoSVView = tabContainer.querySelector("[data-student-thongbao]");
-    const xemBangDiemView = tabContainer.querySelector("[data-xem-bang-diem]");
-    const diemMonView = tabContainer.querySelector("[data-diem-mon]");
-    const xemVanDapSVView = tabContainer.querySelector("[data-xem-van-dap-sv]");
-    const ieltsStudentRoot = tabContainer.querySelector("[data-ielts-student]");
-    const fourSkillView = tabContainer.querySelector("[data-student-fourskill]");
+        const hocBaiView = tabContainer.querySelector("[data-hoc-bai]");
+        const binhChonView = tabContainer.querySelector("[data-binh-chon-gv]");
+        const thoiKhoaBieuView = tabContainer.querySelector("[data-thoi-khoa-bieu]");
+        const baoCaoThucHanhView = tabContainer.querySelector("[data-bao-cao-thuc-hanh]");
+        const chungChiView = tabContainer.querySelector("[data-chung-chi]");
+        const chatRoot = tabContainer.querySelector("[data-chat-root]");
+        const thongBaoSVView = tabContainer.querySelector("[data-student-thongbao]");
+        const xemBangDiemView = tabContainer.querySelector("[data-xem-bang-diem]");
+        const diemMonView = tabContainer.querySelector("[data-diem-mon]");
+        const xemVanDapSVView = tabContainer.querySelector("[data-xem-van-dap-sv]");
+        const ieltsStudentRoot = tabContainer.querySelector("[data-ielts-student]");
+        const fourSkillView = tabContainer.querySelector("[data-student-fourskill]");
 
-        // Khởi tạo chức năng tương ứng.
+        // Khởi tạo module tương ứng.
         if (hoSoView) {
-        cleanupCurrentTab = await (await import("./hososvview.js")).initHoSoSVView(hoSoView);
-    } else if (hocBaiView) {
-        cleanupCurrentTab = await (await import("./hocbai.js")).initHocBai(hocBaiView);
-    } else if (binhChonView) {
-        cleanupCurrentTab = await (await import("./binhchongv.js")).initBinhChonGV(binhChonView);
-    }else if (thoiKhoaBieuView) {
-        cleanupCurrentTab = await (await import("./thoikhoabieu.js")).initThoiKhoaBieu(thoiKhoaBieuView);
-    }else if (baoCaoThucHanhView) {
-        cleanupCurrentTab = await (await import("./baocaothuhanh.js")).initBaoCaoThucHanh(baoCaoThucHanhView);
-    }else if (chungChiView) {
-        cleanupCurrentTab = await (await import("./chungchi.js")).initChungChi(chungChiView);
-    }else if (chatRoot) {
-        cleanupCurrentTab = await (await import("../../chat/chat.js")).initChat(chatRoot, "student");
-    }else if (thongBaoSVView) {
-    cleanupCurrentTab = await (await import("./thongbao.js")).initThongBaoSV(thongBaoSVView);
-    }else if (xemBangDiemView) {
-    cleanupCurrentTab = await (await import("./xembangdiem.js")).initXemBangDiem(xemBangDiemView);
-    }else if (diemMonView) {
-    cleanupCurrentTab = await (await import("./diemmon.js")).initDiemMon(diemMonView);
-    }else if (xemVanDapSVView) {
-        cleanupCurrentTab = await (await import("./xemvandapsv.js")).initXemVanDapSV(xemVanDapSVView);
-    }else if (fourSkillView) {
-    cleanupCurrentTab = await (await import("./luyentap4kn.js")).initStudentFourSkill(fourSkillView);
-    }else if (ieltsStudentRoot) {
-        cleanupCurrentTab = (await import("../../ielts/student/ielts-student.js")).initIeltsStudent(ieltsStudentRoot);
-    }
+            cleanup = await (
+                await import("./hososvview.js")
+            ).initHoSoSVView(hoSoView);
+
+        } else if (hocBaiView) {
+            cleanup = await (
+                await import("./hocbai.js")
+            ).initHocBai(hocBaiView);
+
+        } else if (binhChonView) {
+            cleanup = await (
+                await import("./binhchongv.js")
+            ).initBinhChonGV(binhChonView);
+
+        } else if (thoiKhoaBieuView) {
+            cleanup = await (
+                await import("./thoikhoabieu.js")
+            ).initThoiKhoaBieu(thoiKhoaBieuView);
+
+        } else if (baoCaoThucHanhView) {
+            cleanup = await (
+                await import("./baocaothuhanh.js")
+            ).initBaoCaoThucHanh(baoCaoThucHanhView);
+
+        } else if (chungChiView) {
+            cleanup = await (
+                await import("./chungchi.js")
+            ).initChungChi(chungChiView);
+
+        } else if (chatRoot) {
+            cleanup = await (
+                await import("../../chat/chat.js")
+            ).initChat(chatRoot, "student");
+
+        } else if (thongBaoSVView) {
+            cleanup = await (
+                await import("./thongbao.js")
+            ).initThongBaoSV(thongBaoSVView);
+
+        } else if (xemBangDiemView) {
+            cleanup = await (
+                await import("./xembangdiem.js")
+            ).initXemBangDiem(xemBangDiemView);
+
+        } else if (diemMonView) {
+            cleanup = await (
+                await import("./diemmon.js")
+            ).initDiemMon(diemMonView);
+
+        } else if (xemVanDapSVView) {
+            cleanup = await (
+                await import("./xemvandapsv.js")
+            ).initXemVanDapSV(xemVanDapSVView);
+
+        } else if (fourSkillView) {
+            cleanup = await (
+                await import("./luyentap4kn.js")
+            ).initStudentFourSkill(fourSkillView);
+
+        } else if (ieltsStudentRoot) {
+            cleanup = (
+                await import("../../ielts/student/ielts-student.js")
+            ).initIeltsStudent(ieltsStudentRoot);
+        }
+
+        // Nếu người dùng đã chọn tab khác trong lúc module khởi tạo,
+        // dừng module vừa khởi tạo ngay.
+        if (requestVersion !== tabLoadVersion) {
+            if (typeof cleanup === "function") {
+                try {
+                    await cleanup();
+                } catch (error) {
+                    console.warn("[STUDENT] Cleanup tab cũ lỗi:", error);
+                }
+            }
+            return;
+        }
+
+        cleanupCurrentTab = typeof cleanup === "function"
+            ? cleanup
+            : null;
 
         // Đánh dấu tab đang được chọn.
-    tabButtons.forEach((item) => {
-        item.classList.remove("active");
-    });
+        tabButtons.forEach(item => {
+            item.classList.remove("active");
+        });
 
-    button.classList.add("active");
+        button.classList.add("active");
 
-    // Tự cuộn đến khu vực nội dung sau khi tải và khởi tạo tab xong
-    requestAnimationFrame(() => {
-        tabContainer.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-});
+        // Cuộn đến khu vực nội dung.
+        requestAnimationFrame(() => {
+            if (requestVersion !== tabLoadVersion) return;
+
+            tabContainer.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
 
     } catch (error) {
+        if (error.name === "AbortError" ||
+            requestVersion !== tabLoadVersion) {
+            return;
+        }
+
         console.error("Lỗi tải Student tab:", error);
 
         tabContainer.innerHTML = `
@@ -230,6 +323,7 @@ async function loadStudentTab(button) {
         `;
     }
 }
+
 
 
 // Gắn sự kiện chuyển tab.

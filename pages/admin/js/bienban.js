@@ -1,4 +1,5 @@
-import {ref, push, set, update, remove, onValue, serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+import {ref,push,get,set,update,remove,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { db } from "../../../scripts/firebaseConfig.js";
 import { isValidLink } from "./admin-utils.js";
 import { setAdminMessage } from "./admin-utils.js";
@@ -42,6 +43,7 @@ export function initBienBan(container) {
     let records = {};
     let editingId = null;
     let isSaving = false;
+    let disposed = false;
 
     function sanitizeHTML(html) {
         const doc = new DOMParser().parseFromString(
@@ -170,7 +172,8 @@ export function initBienBan(container) {
         cleanNode(doc.body);
         return doc.body.innerHTML;
     }
-function showMessage(text, type = "error") {
+
+    function showMessage(text, type = "error") {
         setAdminMessage(message, text, type);
     }
 
@@ -341,21 +344,30 @@ function showMessage(text, type = "error") {
 
     async function deleteRecord(id) {
         const item = records[id];
-        if (!item) return;
+        if (!item || isSaving) return;
 
         if (!confirm(`Anh có chắc muốn xóa biên bản "${item.chuDe || ""}" không?`)) {
             return;
         }
 
+        isSaving = true;
+
         try {
             await remove(ref(db, `toadam/bienban/${id}`));
 
+            // Cập nhật danh sách cục bộ sau khi Firebase xóa thành công
+            delete records[id];
+
             if (editingId === id) clearForm();
 
+            renderTable();
             showMessage("Đã xóa biên bản.", "success");
+
         } catch (error) {
             console.error("Lỗi xóa biên bản:", error);
             showMessage("Không thể xóa biên bản. Anh kiểm tra quyền Firebase nhé.");
+        } finally {
+            isSaving = false;
         }
     }
 
@@ -401,20 +413,44 @@ function showMessage(text, type = "error") {
 
         try {
             if (editingId) {
-                await update(ref(db, `toadam/bienban/${editingId}`), data);
+                const id = editingId;
+
+                await update(
+                    ref(db, `toadam/bienban/${id}`),
+                    data
+                );
+
+                // Cập nhật danh sách cục bộ sau khi Firebase ghi thành công
+                records[id] = {
+                    ...records[id],
+                    ...data
+                };
+
+                renderTable();
                 showMessage("Đã cập nhật biên bản.", "success");
+
             } else {
                 const newRef = push(bienBanRef);
+
+                const newRecord = {
+                    ...data,
+                    createdAt: Date.now(),
+                    updatedAt: Date.now()
+                };
 
                 await set(newRef, {
                     ...data,
                     createdAt: serverTimestamp()
                 });
 
+                records[newRef.key] = newRecord;
+
+                renderTable();
                 showMessage("Đã thêm biên bản mới.", "success");
             }
 
             clearForm();
+
         } catch (error) {
             console.error("Lỗi lưu biên bản:", error);
             showMessage("Không thể lưu biên bản. Anh kiểm tra quyền Firebase nhé.");
@@ -532,20 +568,26 @@ function showMessage(text, type = "error") {
     cancelButton.addEventListener("click", handleCancel);
     tableBody.addEventListener("click", handleTableClick);
 
-    const unsubscribe = onValue(
-        bienBanRef,
-        snapshot => {
+    // Chỉ đọc danh sách biên bản một lần khi mở tab
+    async function loadRecords() {
+        try {
+            const snapshot = await get(bienBanRef);
+
+            if (disposed) return;
+
             records = snapshot.val() || {};
             renderTable();
-        },
-        error => {
+
+        } catch (error) {
             console.error("Lỗi đọc danh sách biên bản:", error);
             showMessage("Không thể tải danh sách biên bản. Anh kiểm tra quyền Firebase nhé.");
         }
-    );
+    }
+
+    loadRecords();
 
     return () => {
-        unsubscribe();
+        disposed = true;
 
         form.removeEventListener("submit", handleSubmit);
         transferButton.removeEventListener("click", handleTransfer);

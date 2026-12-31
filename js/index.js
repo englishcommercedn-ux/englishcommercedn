@@ -1,91 +1,120 @@
 import "../scripts/mediaService.js";
 
-// Chỉ tải module khi trang thực sự có chức năng tương ứng.
-// Giữ nguyên thứ tự khởi tạo của phiên bản trước để hạn chế thay đổi hành vi.
 document.addEventListener("DOMContentLoaded", async () => {
     const has = (selector) => Boolean(document.querySelector(selector));
 
+    // Chỉ import các module thực sự cần dùng trên trang hiện tại.
+    // Các import độc lập được tải song song.
+    const loaders = [];
+
     // Header và giao diện trang chính.
     if (has(".site-header")) {
-        const { initHead } = await import("./head.js");
-        initHead();
+        loaders.push(
+            import("./head.js").then(m => () => m.initHead())
+        );
     }
 
-    if (has(".center-stage .hero-slider")) {
-        const { initMain } = await import("./main.js");
-        initMain();
-    }
+    // Khởi tạo quảng cáo độc lập, không chờ các module khác.
+	if (has(".center-stage .hero-slider")) {
+    	import("./main.js")
+        .then(m => m.initMain())
+        .catch(error => {
+            console.error("Không thể khởi tạo quảng cáo trang chủ:", error);
+        });
+	}
 
     // Khu vực Giáo viên.
     if (has(".teacher-panel")) {
-        const { initTeacher } = await import("./teacher.js");
-        initTeacher();
+        loaders.push(
+            import("./teacher.js").then(m => () => m.initTeacher())
+        );
     }
 
     if (has('[data-teacher-content="baigiang"]')) {
-        const { initTeacherBaigiang } = await import("./teacher-baigiang.js");
-        initTeacherBaigiang();
+        loaders.push(
+            import("./teacher-baigiang.js").then(m => () => m.initTeacherBaigiang())
+        );
     }
 
     if (has('[data-teacher-content="baitap"]')) {
-        const { initTeacherBaitap } = await import("./teacher-baitap.js");
-        initTeacherBaitap();
+        loaders.push(
+            import("./teacher-baitap.js").then(m => () => m.initTeacherBaitap())
+        );
     }
 
     if (has("[data-dobai-open]")) {
-        const { initTeacherDobai } = await import("./teacher-dobai.js");
-        initTeacherDobai();
+        loaders.push(
+            import("./teacher-dobai.js").then(m => () => m.initTeacherDobai())
+        );
     }
 
     if (has("[data-teacher-chuyende]")) {
-        const { initTeacherChuyenDe } = await import("./teacher-chuyende.js");
-        initTeacherChuyenDe();
+        loaders.push(
+            import("./teacher-chuyende.js").then(m => () => m.initTeacherChuyenDe())
+        );
     }
 
     if (has('[data-teacher-content="phongthigv"]')) {
-        const { initTeacherOralExam } = await import("./teacher-oral-exam.js");
-        initTeacherOralExam();
+        loaders.push(
+            import("./teacher-oral-exam.js").then(m => () => m.initTeacherOralExam())
+        );
     }
 
     // Khu vực Sinh viên.
     if (has(".student-panel")) {
-        const { initStudent } = await import("./student.js");
-        initStudent();
+        loaders.push(
+            import("./student.js").then(m => () => m.initStudent())
+        );
     }
 
     if (has("#btnThiTuLuan")) {
-        const { initStudentEssayExam } = await import("./student-exam.js");
-        initStudentEssayExam();
+        loaders.push(
+            import("./student-exam.js").then(m => () => m.initStudentEssayExam())
+        );
     }
 
     if (has("#btnThiVanDap")) {
-        const { initStudentOralExam } = await import("./student-oral-exam.js");
-        initStudentOralExam();
+        loaders.push(
+            import("./student-oral-exam.js").then(m => () => m.initStudentOralExam())
+        );
     }
 
-    // Báo cáo thực hành chỉ được nạp khi menu chức năng có trên trang.
+    // Báo cáo thực hành: chỉ cần tải module.
     if (has("[data-student-report-open]")) {
-        await import("./student-report.js");
+        loaders.push(
+            import("./student-report.js").then(() => () => {})
+        );
     }
 
     // Footer và điều hướng mobile.
     if (has(".site-footer [data-footer-ratings]")) {
-        const { initFooter } = await import("./footer.js");
-        initFooter();
+        loaders.push(
+            import("./footer.js").then(m => () => m.initFooter())
+        );
     }
 
     if (has(".footer-nav [data-footer-info-item]")) {
-        const { initFooterInfor } = await import("./footer-infor.js");
-        initFooterInfor();
+        loaders.push(
+            import("./footer-infor.js").then(m => () => m.initFooterInfor())
+        );
     }
 
     if (has("[data-footer-translate]")) {
-        const { initFooterTranslate } = await import("./footer-translate.js");
-        initFooterTranslate();
+        loaders.push(
+            import("./footer-translate.js").then(m => () => m.initFooterTranslate())
+        );
     }
 
     if (has("[data-mobile-view]")) {
-        const { initNavigation } = await import("./common/navigation.js");
-        initNavigation();
+        loaders.push(
+            import("./common/navigation.js").then(m => () => m.initNavigation())
+        );
+    }
+
+    // Chờ tất cả module tải xong rồi mới khởi tạo theo thứ tự cũ.
+    const initializers = await Promise.all(loaders);
+
+    for (const initialize of initializers) {
+        initialize();
     }
 });

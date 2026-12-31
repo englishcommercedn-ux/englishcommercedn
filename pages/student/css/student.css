@@ -1786,7 +1786,8 @@ a {
     gap: 14px;
     width: 100%;
     min-width: 0;
-    min-height: 580px;
+    height: 725px;
+    min-height: 725px;
     align-items: stretch;
 }
 
@@ -1913,8 +1914,10 @@ a {
 .sv-hocbai-main {
     display: flex;
     flex-direction: column;
+    width: 100%;
+    height: 100%;
     min-width: 0;
-    min-height: 580px;
+    min-height: 0;
     overflow: hidden;
     background: #fff;
     border: 1px solid #e2e8f0;
@@ -2166,9 +2169,10 @@ a {
     }
 
     .sv-hocbai-main {
-        order: 2;
-        min-height: 420px;
-    }
+    order: 2;
+    height: 525px;
+    min-height: 525px;
+}
 
     .sv-hocbai-results {
         max-height: 230px;
@@ -2223,7 +2227,7 @@ a {
     align-items: center;
     justify-content: center;
     flex: 0 0 38px;
-    width: 38px;
+    width: 40px;
     height: 38px;
     border: 1px solid #cbd5e1;
     border-radius: 9px;
@@ -5030,4 +5034,540 @@ body.sv-report-modal-open {
   #studentTabContent :where(.dm-review, .dm-exam-content) {
     padding: 10px;
   }
+}
+
+.sv-hocbai-lesson-files {
+  margin: 22px 0;
+  padding: 14px;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  background: #f8fbff;
+}
+
+.sv-hocbai-lesson-files h3 {
+  margin: 0 0 12px;
+  color: #1e3a8a;
+  font-size: 16px;
+}
+
+.sv-hocbai-lesson-file {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.sv-hocbai-lesson-file img,
+.sv-hocbai-lesson-file iframe {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  max-height: 520px;
+  border: 0;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.sv-hocbai-lesson-file a {
+  color: #1d4ed8;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* =====================================================
+   FIX LAYOUT BAI HOC SINH VIEN - PC + MOBILE
+   Tang chieu cao khung noi dung va full-width FlipHTML5
+===================================================== */
+
+/* PC: khung học tập cao tối thiểu 725px */
+@media (min-width: 651px) {
+    .sv-hocbai-workspace {
+        height: max(725px, 90vh) !important;
+        min-height: 725px !important;
+        align-items: stretch;
+    }
+
+    .sv-hocbai-main {
+        height: 100% !important;
+        min-height: 0 !important;
+        align-self: stretch;
+    }
+
+    .sv-hocbai-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+    }
+}
+
+/* FlipHTML5: luôn chiếm toàn bộ chiều rộng vùng nội dung */
+.sv-hocbai-content .bg-flip-resource,
+.sv-hocbai-content .bg-lesson-resource {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 14px 0 !important;
+}
+
+.sv-hocbai-content .bg-lesson-resource-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.sv-hocbai-content .bg-flip-frame,
+.sv-hocbai-content .bg-lesson-resource-frame {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: min(80vh, 850px) !important;
+    min-height: 650px !important;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #e2e8f0;
+}
+
+.sv-hocbai-content .bg-flip-frame iframe,
+.sv-hocbai-content .bg-lesson-resource-frame iframe {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    border: 0 !important;
+}
+
+/* MOBILE */
+@media (max-width: 650px) {
+    .sv-hocbai-workspace {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        height: auto !important;
+        min-height: 0 !important;
+        gap: 10px;
+    }
+
+    .sv-hocbai-main {
+        order: 2;
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        height: 75vh !important;
+        min-height: 525px !important;
+        max-width: 100% !important;
+    }
+
+    .sv-hocbai-content {
+        display: block !important;
+        flex: 1 1 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        padding: 8px !important;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .sv-hocbai-content .bg-flip-resource,
+    .sv-hocbai-content .bg-lesson-resource {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 8px 0 !important;
+    }
+
+    .sv-hocbai-content .bg-flip-frame,
+    .sv-hocbai-content .bg-lesson-resource-frame {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 70vh !important;
+        min-height: 480px !important;
+    }
+
+    .sv-hocbai-content .bg-flip-frame iframe,
+    .sv-hocbai-content .bg-lesson-resource-frame iframe {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+    }
+}
+
+/* FlipHTML5 responsive - Student */
+
+.sv-hocbai-content .bg-flip-responsive {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-top: max(60%, 324px);
+    overflow: hidden;
+    box-sizing: border-box;
+    background: #e2e8f0;
+    border-radius: 8px;
+}
+
+.sv-hocbai-content .bg-flip-responsive iframe {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    border: none !important;
+    display: block !important;
+}
+
+@media (max-width: 650px) {
+    .sv-hocbai-content .bg-flip-responsive {
+        width: 100% !important;
+        padding-top: max(85%, 400px);
+        min-height: 400px;
+        margin: 0;
+    }
+
+    .sv-hocbai-content .bg-flip-responsive iframe {
+        width: 100% !important;
+        height: 100% !important;
+    }
+}
+
+
+/* =========================================
+   UI POLISH – STUDENT PORTAL
+========================================= */
+
+.student-header {
+  box-shadow: 0 3px 12px rgba(6, 61, 120, .12);
+}
+
+.student-btn {
+  min-height: 37px;
+  padding: 0 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  transition: background .18s ease,
+              box-shadow .18s ease,
+              border-color .18s ease;
+}
+
+.student-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .10);
+}
+
+.student-submenu button {
+  min-height: 37px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  transition: background .18s ease, color .18s ease;
+}
+
+.student-menu-group summary {
+  border-radius: 8px;
+  transition: background .18s ease;
+}
+
+.student-content-topbar {
+  border-radius: 11px;
+  box-shadow: 0 3px 12px rgba(20, 50, 80, .04);
+}
+
+.student-tab-container {
+  border-radius: 12px;
+}
+
+.student-tab-container input:not(
+  [type="checkbox"]
+):not(
+  [type="radio"]
+):not(
+  [type="file"]
+),
+.student-tab-container select,
+.student-tab-container textarea {
+  border-radius: 8px;
+}
+
+.student-tab-container input:focus-visible,
+.student-tab-container select:focus-visible,
+.student-tab-container textarea:focus-visible {
+  outline: none;
+  border-color: #38A9E8;
+  box-shadow: 0 0 0 3px rgba(56,169,232,.13);
+}
+
+.student-btn:focus-visible,
+.student-submenu button:focus-visible {
+  outline: 3px solid rgba(56,169,232,.35);
+  outline-offset: 2px;
+}
+
+/* =========================================
+   STUDENT MENU – COLLAPSE / EXPAND
+========================================= */
+
+.student-sidebar-heading {
+    width: 100%;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .2s ease;
+}
+
+.student-sidebar-heading:hover {
+    background: #06447F;
+}
+
+.student-menu-toggle-arrow {
+    margin-left: auto;
+    font-size: 11px;
+    transition: transform .2s ease;
+}
+
+/* Menu thu gọn */
+.student-sidebar.is-menu-collapsed .student-menu {
+    display: none;
+}
+
+.student-sidebar.is-menu-collapsed
+.student-menu-toggle-arrow {
+    transform: rotate(180deg);
+}
+
+/* Giữ tiêu đề gọn khi thu gọn */
+.student-sidebar.is-menu-collapsed
+.student-sidebar-heading {
+    min-height: 46px;
+}
+
+/* ==========================================
+   STUDENT MOBILE MENU - SLIDE DRAWER
+   Đồng bộ cơ chế Teacher Portal
+========================================== */
+
+@media (max-width: 700px) {
+
+    .student-layout {
+        display: block;
+        position: relative;
+    }
+
+    .student-sidebar {
+        position: fixed;
+        z-index: 10020;
+
+        top: max(10px, env(safe-area-inset-top));
+        bottom: max(10px, env(safe-area-inset-bottom));
+        left: 10px;
+
+        width: min(360px, 88vw);
+        max-width: calc(100vw - 20px);
+
+        display: flex;
+        flex-direction: column;
+
+        border-radius: 14px;
+        overflow: hidden;
+
+        box-shadow: 0 18px 48px rgba(8, 25, 48, .28);
+
+        transform: translateX(calc(-100% - 18px));
+        visibility: hidden;
+        pointer-events: none;
+
+        transition:
+            transform .22s ease,
+            visibility .22s ease;
+    }
+
+    .student-menu {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    /* Mở menu từ trái */
+    .student-layout.student-mobile-menu-open
+    .student-sidebar {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    /* Lớp nền tối */
+    .student-mobile-menu-backdrop {
+        position: fixed;
+        z-index: 10019;
+        inset: 0;
+
+        border: 0;
+        padding: 0;
+
+        background: rgba(8, 20, 38, .52);
+
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+
+        transition:
+            opacity .22s ease,
+            visibility .22s ease;
+    }
+
+    .student-layout.student-mobile-menu-open
+    .student-mobile-menu-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    /* Khóa cuộn trang khi menu đang mở */
+    body.student-mobile-menu-lock {
+        overflow: hidden;
+        touch-action: none;
+    }
+
+    /* Nút ☰ trên workspace */
+    .student-sidebar-toggle {
+        background: #0756A5;
+        color: #FFFFFF;
+        border-color: #0756A5;
+    }
+
+    .student-sidebar-toggle:hover {
+        background: #06447F;
+        color: #FFFFFF;
+    }
+}
+
+@media (max-width: 380px) {
+    .student-sidebar {
+        left: 7px;
+        width: calc(100vw - 14px);
+        max-width: calc(100vw - 14px);
+    }
+}
+
+
+/* ==========================================
+   STUDENT HEADER - MODERN COMPACT BUTTONS
+========================================== */
+
+.student-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.student-header-actions .student-btn,
+.student-header-actions .student-logout-btn {
+    min-height: 26px;
+    padding: 0 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: .1px;
+
+    white-space: nowrap;
+    text-decoration: none;
+
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .08);
+
+    transition:
+        background .18s ease,
+        box-shadow .18s ease,
+        transform .18s ease;
+}
+
+/* Profile */
+.student-header-actions .profile-btn {
+    background: #F28C28;
+    color: #FFFFFF;
+    border: 1px solid #F28C28;
+}
+
+/* Change Password */
+.student-header-actions .change-pass-btn {
+    background: #FFFFFF;
+    color: #0756A5;
+    border: 1px solid #DCE8F3;
+}
+
+/* Home */
+.student-header-actions .home-btn {
+    background: #084B88;
+    color: #FFFFFF;
+    border: 1px solid rgba(255,255,255,.35);
+}
+
+/* Logout */
+.student-header-actions .student-logout-btn {
+    background: #D92D35;
+    color: #FFFFFF;
+    border: 1px solid #D92D35;
+}
+
+/* Hover */
+.student-header-actions .student-btn:hover,
+.student-header-actions .student-logout-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0,0,0,.13);
+}
+
+.student-header-actions .profile-btn:hover {
+    background: #DD791D;
+}
+
+.student-header-actions .change-pass-btn:hover {
+    background: #EDF5FC;
+}
+
+.student-header-actions .home-btn:hover {
+    background: #063B70;
+}
+
+.student-header-actions .student-logout-btn:hover {
+    background: #B91C1C;
+}
+
+/* Focus */
+.student-header-actions .student-btn:focus-visible,
+.student-header-actions .student-logout-btn:focus-visible {
+    outline: 3px solid rgba(255,255,255,.55);
+    outline-offset: 2px;
+}
+
+/* Mobile: vẫn đảm bảo vùng bấm thuận tiện */
+@media (max-width: 700px) {
+    .student-header-actions {
+        gap: 7px;
+    }
+
+    .student-header-actions .student-btn,
+    .student-header-actions .student-logout-btn {
+        min-height: 40px;
+        padding: 0 8px;
+        font-size: 11.5px;
+        border-radius: 8px;
+    }
 }

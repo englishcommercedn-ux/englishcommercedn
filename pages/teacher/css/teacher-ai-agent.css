@@ -1,0 +1,553 @@
+/* ENGLISHCOMMERCE - TEACHER AI AGENT UI */
+:root {
+    --ta-agent-blue: #123f70;
+    --ta-agent-blue-dark: #0b2f55;
+    --ta-agent-sky: #1597d4;
+    --ta-agent-orange: #f39a32;
+}
+
+.ta-agent-launcher {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 12000;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 0 19px;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--ta-agent-blue), #087eb8);
+    box-shadow: 0 8px 28px rgba(8, 48, 83, .3);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.ta-agent-launcher:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(8, 48, 83, .36);
+}
+
+.ta-agent-launcher:focus-visible,
+.ta-agent-panel button:focus-visible,
+.ta-agent-panel textarea:focus-visible {
+    outline: 3px solid rgba(21, 151, 212, .35);
+    outline-offset: 2px;
+}
+
+.ta-agent-launcher-icon {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .16);
+    font-size: 18px;
+}
+
+.ta-agent-panel {
+    position: fixed;
+    right: 2.5vw;
+    bottom: 3vh;
+    z-index: 12001;
+
+    display: flex;
+    flex-direction: column;
+
+    width: min(900px, 95vw);
+    height: min(92dvh, 1200px);
+
+    min-width: 0;
+    min-height: 390px;
+
+    overflow: hidden;
+
+    border: 1px solid #d7e3ed;
+    border-radius: 18px;
+
+    background: #fff;
+    box-shadow: 0 18px 60px rgba(10, 38, 65, .25);
+
+    color: #26394c;
+    font-family: inherit;
+}
+
+.ta-agent-panel[hidden],
+.ta-agent-launcher[hidden] {
+    display: none !important;
+}
+
+.ta-agent-header {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 15px 16px;
+    color: #fff;
+    background: linear-gradient(120deg, var(--ta-agent-blue-dark), #087eb8);
+}
+
+.ta-agent-avatar {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 13px;
+    background: rgba(255,255,255,.13);
+    font-size: 23px;
+}
+
+.ta-agent-heading {
+    min-width: 0;
+    flex: 1;
+}
+
+.ta-agent-heading h2 {
+    margin: 0;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.ta-agent-heading p {
+    margin: 3px 0 0;
+    color: #d9efff;
+    font-size: 11px;
+}
+
+.ta-agent-header-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.ta-agent-icon-btn {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 0;
+    border-radius: 9px;
+    color: #fff;
+    background: rgba(255,255,255,.12);
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.ta-agent-icon-btn:hover {
+    background: rgba(255,255,255,.22);
+}
+
+.ta-agent-context {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-bottom: 1px solid #e8eef4;
+    background: #f7fafc;
+    color: #61758a;
+    font-size: 11px;
+}
+
+.ta-agent-context-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: #e49a36;
+}
+
+.ta-agent-body {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    padding: 20px 16px;
+    background: #fbfdff;
+}
+
+.ta-agent-welcome {
+    padding: 17px;
+    border: 1px solid #e0ebf4;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.ta-agent-welcome-mark {
+    display: grid;
+    width: 43px;
+    height: 43px;
+    margin-bottom: 12px;
+    place-items: center;
+    border-radius: 13px;
+    background: #eaf5fc;
+    font-size: 23px;
+}
+
+.ta-agent-welcome h3 {
+    margin: 0 0 7px;
+    color: #164c7a;
+    font-size: 15px;
+}
+
+.ta-agent-welcome p {
+    margin: 0;
+    color: #64788c;
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+.ta-agent-suggestions-label {
+    margin: 0 0 9px;
+    color: #6a7e91;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.ta-agent-suggestions {
+    display: grid;
+    gap: 8px;
+}
+
+.ta-agent-suggestion {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #dce7f0;
+    border-radius: 10px;
+    color: #31536f;
+    background: #fff;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.45;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.ta-agent-suggestion:hover {
+    border-color: #8bc9e9;
+    background: #f2faff;
+}
+
+.ta-agent-notice {
+    padding: 10px 12px;
+    border-left: 3px solid var(--ta-agent-orange);
+    border-radius: 7px;
+    color: #78613f;
+    background: #fff8ed;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.ta-agent-composer {
+    padding: 12px 14px 13px;
+    border-top: 1px solid #e5edf3;
+    background: #fff;
+}
+
+.ta-agent-input-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 9px;
+    padding: 9px 10px 9px 12px;
+    border: 1px solid #d5e1eb;
+    border-radius: 13px;
+    background: #fff;
+}
+
+.ta-agent-input-wrap:focus-within {
+    border-color: #66b8df;
+    box-shadow: 0 0 0 3px rgba(21,151,212,.1);
+}
+
+.ta-agent-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    max-height: 112px;
+    resize: vertical;
+    border: 0;
+    outline: 0;
+    color: #26394c;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.ta-agent-input::placeholder {
+    color: #96a5b3;
+}
+
+.ta-agent-send {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    place-items: center;
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    background: #9aabb9;
+    font-size: 17px;
+    cursor: not-allowed;
+}
+
+.ta-agent-composer-note {
+    margin: 8px 2px 0;
+    color: #91a0ad;
+    font-size: 10px;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .ta-agent-launcher {
+        right: 15px;
+        bottom: 15px;
+        min-height: 50px;
+        padding: 0 15px;
+    }
+
+    .ta-agent-panel {
+        right: 6px;
+        bottom: 70px;
+
+        width: calc(100vw - 12px);
+        height: calc(100dvh - 82px);
+
+        min-height: 300px;
+        max-height: none;
+
+        border-radius: 15px;
+    }
+
+    .ta-agent-body {
+        padding: 14px 12px;
+    }
+}
+
+@media (max-width: 380px) {
+    .ta-agent-header { padding: 12px; }
+    .ta-agent-body { padding: 14px 12px; }
+    .ta-agent-welcome { padding: 14px; }
+}
+
+/* TEACHER AI - FILE NAME DISPLAY */
+.ta-agent-panel .ta-agent-file-name {
+    display: block;
+    width: 100%;
+    min-width: 0;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    cursor: default;
+}
+
+.ta-agent-panel .ta-agent-file-item {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.ta-agent-panel .ta-agent-file-item * {
+    min-width: 0;
+}
+
+.ta-agent-panel .ta-agent-file-list {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+/* Teacher AI Agent - menu chức năng dùng chung */
+.ta-agent-quick-menu {
+    width: 100%;
+    min-width: 0;
+    margin: 4px 0 10px;
+}
+.ta-agent-quick-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+.ta-agent-quick-buttons button,
+.ta-agent-quick-connect {
+    min-width: 0;
+    padding: 10px 8px;
+    border: 1px solid #d5e1eb;
+    border-radius: 10px;
+    color: #214b70;
+    background: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+}
+.ta-agent-quick-buttons button:hover,
+.ta-agent-quick-buttons button.is-active {
+    border-color: #78bce0;
+    background: #edf7fd;
+}
+.ta-agent-quick-content {
+    min-width: 0;
+    max-width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid #dce7f0;
+    border-radius: 11px;
+    background: #fff;
+    overflow-x: hidden;
+}
+.ta-agent-quick-content[hidden] { display: none !important; }
+.ta-agent-quick-title {
+    margin: 0 0 9px;
+    color: #164c7a;
+    font-size: 14px;
+}
+.ta-agent-quick-message {
+    margin: 0;
+    color: #53677a;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.ta-agent-pc-tree {
+    max-height: 330px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+.ta-agent-pc-folder {
+    min-width: 0;
+    padding: 5px 2px;
+    border-bottom: 1px solid #edf1f5;
+}
+.ta-agent-pc-folder summary {
+    overflow: hidden;
+    color: #245b91;
+    font-size: 12px;
+    font-weight: 750;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.ta-agent-pc-file {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 7px 8px 7px 16px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 6px;
+    color: #28465f;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.ta-agent-pc-file:hover { background: #edf6fc; }
+.ta-guided-item span {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@media (max-width: 600px) {
+    .ta-agent-quick-buttons { grid-template-columns: 1fr; }
+}
+
+
+/* Ẩn thông báo phát triển cũ để dành diện tích cho hội thoại AI. */
+.ta-agent-panel .ta-agent-notice {
+    display: none !important;
+}
+
+/* Danh sách bản ghi thực tế của module đang mở. */
+.ta-agent-edit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+.ta-agent-edit-search {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d5e1eb;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 13px;
+}
+.ta-agent-edit-results {
+    display: grid;
+    gap: 6px;
+    max-height: 48vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+.ta-agent-edit-count {
+    color: #64788c;
+    font-size: 11px;
+    padding: 2px 1px;
+}
+.ta-agent-edit-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #dce7f0;
+    border-radius: 9px;
+    color: #31536f;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+}
+.ta-agent-edit-item:hover {
+    border-color: #8bc9e9;
+    background: #f2faff;
+}
+.ta-agent-edit-item strong {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 13px;
+}
+.ta-agent-edit-item span {
+    color: #718397;
+    font-size: 11px;
+}
+
+/* AI AGENT - DRAGGABLE FLOATING BUTTON */
+
+.ta-agent-launcher:active {
+    cursor: grabbing;
+}
+
+.ta-agent-launcher.ta-agent-dragging {
+    cursor: grabbing;
+    transition: none !important;
+    transform: none !important;
+    user-select: none;
+    -webkit-user-select: none;
+}

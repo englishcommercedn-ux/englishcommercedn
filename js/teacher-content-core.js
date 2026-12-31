@@ -3,7 +3,7 @@ import { auth, db } from "../scripts/firebaseConfig.js";
 import { onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { ref, get} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { setMainDefaultView } from "./main.js";
-import { normalizeMedia, getDrivePreviewUrl, isDirectMedia } from "./teacher-content-utils.js";
+import { getDrivePreviewUrl, isDirectMedia } from "./teacher-content-utils.js";
 import { getYouTubeEmbedUrl } from "./teacher-content-utils.js";
 
 let authPromise = null;
@@ -31,14 +31,6 @@ function escapeHTML(value = "") {
         "'": "&#39;"
     })[char]);
 }
-
-
-
-
-
-
-
-
 
 function ensureContentView() {
     const main = document.querySelector(".center-stage");
@@ -178,6 +170,45 @@ function openPreview(type, url, title) {
     preview.classList.remove("is-minimized", "is-expanded");
 }
 
+// Hỗ trợ cả dữ liệu media cũ (URL string)
+// và dữ liệu mới (object có fileId, name, url).
+function getMediaEntries(value) {
+    if (!value) return [];
+
+    const entries = Array.isArray(value) ? value : [value];
+
+    return entries.filter(item => {
+        if (typeof item === "string") return item.trim() !== "";
+
+        return item &&
+            typeof item === "object" &&
+            (item.url || item.webViewLink || item.fileId);
+    });
+}
+
+
+// Lấy URL để phát hoặc xem media.
+function getMediaUrl(entry) {
+    if (typeof entry === "string") {
+        return entry.trim();
+    }
+
+    if (!entry || typeof entry !== "object") {
+        return "";
+    }
+
+    if (entry.url || entry.webViewLink) {
+        return String(entry.url || entry.webViewLink).trim();
+    }
+
+    if (entry.fileId) {
+        return `https://drive.google.com/file/d/${encodeURIComponent(entry.fileId)}/view`;
+    }
+
+    return "";
+}
+
+
 function renderMedia(record) {
     const panel = ensureMediaPanel();
     if (!panel) return;
@@ -186,23 +217,29 @@ function renderMedia(record) {
     list.replaceChildren();
 
     const media = record?.media || {};
+
     const items = [
-        ...normalizeMedia(media.mp3).map(url => ({
+        ...[
+            ...getMediaEntries(media.mp3),
+            ...getMediaEntries(media.mp32)
+        ].map(entry => ({
             type: "mp3",
             label: "MP3",
-            url
+            url: getMediaUrl(entry)
         })),
-        ...normalizeMedia(media.mp4).map(url => ({
+
+        ...getMediaEntries(media.mp4).map(entry => ({
             type: "mp4",
             label: "MP4",
-            url
+            url: getMediaUrl(entry)
         })),
-        ...normalizeMedia(media.youtube).map(url => ({
+
+        ...getMediaEntries(media.youtube).map(entry => ({
             type: "youtube",
             label: "YouTube",
-            url
+            url: getMediaUrl(entry)
         }))
-    ];
+    ].filter(item => item.url);
 
     if (!items.length) {
         panel.hidden = true;
@@ -212,6 +249,7 @@ function renderMedia(record) {
 
     items.forEach((item, index) => {
         const button = document.createElement("button");
+
         button.type = "button";
         button.className = "teacher-media-link";
         button.textContent = `${item.label} ${index + 1}`;

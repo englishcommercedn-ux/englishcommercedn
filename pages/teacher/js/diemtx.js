@@ -1,7 +1,7 @@
 
 import { auth, db } from "../../../scripts/firebaseConfig.js";
 import { requireRole } from "../../../scripts/authService.js";
-import { ref, get, set, remove, push} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { ref, get, set, remove, push, query, orderByChild, equalTo} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 export async function initDiemTX(container) {
   const root = container.matches?.("[data-teacher-diemtx]")
@@ -172,34 +172,52 @@ export async function initDiemTX(container) {
   }
 
   async function loadStudentRoster() {
-    const accountsSnapshot = await get(ref(db, "users/student"));
-    const accounts = accountsSnapshot.exists() ? accountsSnapshot.val() || {} : {};
+  const accountsSnapshot = await get(
+    query(
+      ref(db, "users/student"),
+      orderByChild("status"),
+      equalTo("active")
+    )
+  );
 
-    const students = await Promise.all(
-      Object.entries(accounts).map(async ([studentUid, account]) => {
-        if (account?.role !== "student" || account?.status !== "active") return null;
+  const accounts = accountsSnapshot.exists()
+    ? accountsSnapshot.val() || {}
+    : {};
 
-        const [nameSnapshot, classIdSnapshot, classNameSnapshot] = await Promise.all([
-          get(ref(db, `student/${studentUid}/profile/fullName`)),
-          get(ref(db, `student/${studentUid}/profile/classId`)),
-          get(ref(db, `student/${studentUid}/profile/className`))
-        ]);
+  const students = await Promise.all(
+    Object.entries(accounts).map(async ([studentUid, account]) => {
+      if (
+        account?.role !== "student" ||
+        account?.status !== "active"
+      ) {
+        return null;
+      }
 
-        const fullName = String(nameSnapshot.val() || "").trim();
-        const classId = String(classIdSnapshot.val() || "").trim();
-        if (!fullName || !classId) return null;
+      // Chỉ đọc hồ sơ một lần cho mỗi sinh viên.
+      const profileSnapshot = await get(
+        ref(db, `student/${studentUid}/profile`)
+      );
 
-        return {
-          uid: studentUid,
-          fullName,
-          classId,
-          className: String(classNameSnapshot.val() || classId)
-        };
-      })
-    );
+      const profile = profileSnapshot.exists()
+        ? profileSnapshot.val() || {}
+        : {};
 
-    return students.filter(Boolean);
-  }
+      const fullName = String(profile.fullName || "").trim();
+      const classId = String(profile.classId || "").trim();
+
+      if (!fullName || !classId) return null;
+
+      return {
+        uid: studentUid,
+        fullName,
+        classId,
+        className: String(profile.className || classId)
+      };
+    })
+  );
+
+  return students.filter(Boolean);
+}
 
     async function loadStudents() {
     const students = await loadStudentRoster();

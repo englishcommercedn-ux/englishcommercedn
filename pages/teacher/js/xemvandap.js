@@ -1,6 +1,6 @@
 import { auth, db } from "../../../scripts/firebaseConfig.js";
 import { requireRole } from "../../../scripts/authService.js";
-import { ref, get } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { ref, get, query, orderByChild, equalTo} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 const ORAL_WORKER = "https://englishcommercedn-media-api.englishcommercedn.workers.dev";
 
@@ -140,7 +140,7 @@ export async function initXemVanDap(container) {
     }
 
     async function loadStudentAccounts(classId) {
-        const snap = await get(ref(db, "users/student"));
+        const snap = await get(query(ref(db, "users/student"),orderByChild("status"),equalTo("active")));
         const accounts = snap.exists() ? snap.val() || {} : {};
         const entries = Object.entries(accounts).filter(([, account]) =>
             account?.role === "student" && account?.status === "active"

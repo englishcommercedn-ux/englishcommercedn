@@ -1,18 +1,6 @@
 
-import {
-    ref,
-    query,
-    orderByChild,
-    equalTo,
-    onValue,
-    get
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
-
-import {
-    getAuth,
-    onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
+import {ref, query, orderByChild, equalTo, get} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import {getAuth, onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { db } from "../../../scripts/firebaseConfig.js";
 
 export async function initChungChi(container) {
@@ -34,7 +22,6 @@ export async function initChungChi(container) {
 
     let records = {};
     let currentUid = null;
-    let unsubscribeRecords = null;
     let disposed = false;
 
     function showMessage(text, type = "") {
@@ -183,26 +170,11 @@ export async function initChungChi(container) {
             equalTo(currentUid)
         );
 
-        unsubscribeRecords = onValue(
-            certificateQuery,
-            snapshot => {
-                if (disposed) return;
-
-                records = snapshot.val() || {};
-                renderSelect();
-            },
-            error => {
-                if (disposed) return;
-
-                console.error("Lỗi tải chứng chỉ:", error);
-                paper.hidden = true;
-                showMessage(
-                    "Không thể tải chứng chỉ. Vui lòng kiểm tra quyền truy cập Firebase.",
-                    "error"
-                );
-            }
-        );
-
+        const certificateSnapshot = await get(certificateQuery);
+	if (disposed) return cleanup;
+	records = certificateSnapshot.val() || {};
+	renderSelect();
+           
     } catch (error) {
         console.error("Lỗi khởi tạo tab chứng chỉ:", error);
 
@@ -216,16 +188,11 @@ export async function initChungChi(container) {
     }
 
     function cleanup() {
-        disposed = true;
+    disposed = true;
 
-        if (typeof unsubscribeRecords === "function") {
-            unsubscribeRecords();
-            unsubscribeRecords = null;
-        }
-
-        select.removeEventListener("change", onSelectChange);
-        printBtn.removeEventListener("click", onPrint);
-    }
+    select.removeEventListener("change", onSelectChange);
+    printBtn.removeEventListener("click", onPrint);
+}
 
     return cleanup;
 }

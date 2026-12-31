@@ -1,8 +1,8 @@
 <div class="teacher-baigiang-page" data-teacher-kiemtra>
-  <div class="bg-page-header"><div><h2>Quản lý đề thi</h2><p>Tạo đề thi, bảo toàn định dạng Word, quản lý đáp án và trạng thái mở/khóa.</p></div></div>
+  <div class="bg-page-header"><div><h2>Quản lý đề thi (Trắc nghiệm - Tổng hợp)</h2><p>Tạo đề thi, bảo toàn định dạng Word, quản lý đáp án và trạng thái mở/khóa.</p></div></div>
 
   <section class="bg-panel">
-    <div class="bg-panel-heading"><div><h3>Thông tin đề thi</h3><p>Nhập thông tin chung trước khi soạn nội dung.</p></div></div>
+    <div class="bg-panel-heading"><div><h3>I. Thông tin đề thi</h3><p>Nhập thông tin chung trước khi soạn nội dung.</p></div></div>
     <input type="hidden" id="ktId">
     <div class="bg-form-grid">
       <label class="bg-field"><span>Môn học</span><select id="ktMonHoc" required><option value="">-- Chọn môn học --</option></select></label>
@@ -19,17 +19,10 @@
     </div>
   </section>
 
-  <section class="bg-panel">
-    <div class="bg-panel-heading"><div><h3>Tài liệu và phương tiện</h3><p>Mỗi dòng nhập một URL HTTPS cho MP3, MP4 hoặc YouTube. Ảnh chèn trực tiếp tối đa 3 MB mỗi ảnh.</p></div></div>
-    <div class="bg-form-grid">
-      <label class="bg-field"><span>MP3 (mỗi dòng một liên kết)</span><textarea id="ktMp3List" rows="2" placeholder="https://..."></textarea></label>
-      <label class="bg-field"><span>MP4 (mỗi dòng một liên kết)</span><textarea id="ktMp4List" rows="2" placeholder="https://..."></textarea></label>
-      <label class="bg-field"><span>YouTube (mỗi dòng một liên kết)</span><textarea id="ktYoutubeList" rows="2" placeholder="https://..."></textarea></label>
-    </div>
-  </section>
+  
 
   <section class="bg-panel" id="ktTracNghiemPanel">
-    <div class="bg-panel-heading"><div><h3>Nội dung đề thi</h3><p>Dán trực tiếp từ Word. Hệ thống giữ định dạng chữ, màu, cỡ chữ, gạch chân, bảng, hình ảnh và bố cục hỗ trợ. Đánh dấu đáp án đúng bằng dấu <strong>*</strong> ở cuối lựa chọn; dấu này sẽ không hiển thị cho học sinh.</p></div></div>
+    <div class="bg-panel-heading"><div><h3>II. Nội dung đề thi</h3><p>Dán trực tiếp từ Word. Hệ thống giữ định dạng chữ, màu, cỡ chữ, gạch chân, bảng, hình ảnh và bố cục hỗ trợ. Đánh dấu đáp án đúng bằng dấu <strong>*</strong> ở cuối lựa chọn; dấu này sẽ không hiển thị cho học sinh.</p></div></div>
     <div class="bg-editor-panel">
       <div class="bg-editor-toolbar">
         <button type="button" class="bg-btn" data-cmd="bold"><b>B</b></button>
@@ -37,8 +30,12 @@
         <button type="button" class="bg-btn" data-cmd="underline"><u>U</u></button>
         <button type="button" class="bg-btn" data-cmd="insertUnorderedList">• Danh sách</button>
         <button type="button" class="bg-btn" id="ktInsertImage">Chèn ảnh</button>
-        <button type="button" class="bg-btn" id="ktInsertLink">Chèn liên kết / YouTube</button>
+        <button type="button" class="bg-btn" data-insert-media="audio">Chèn MP3</button>
+        <button type="button" class="bg-btn" data-insert-media="video">Chèn MP4</button>
+        <button type="button" class="bg-btn" data-insert-media="youtube">Chèn YouTube</button>
         <input type="file" id="ktImageFile" accept="image/*" hidden>
+        <input type="file" id="ktAudioFile" accept="audio/mpeg,.mp3" hidden>
+        <input type="file" id="ktVideoFile" accept="video/mp4,.mp4" hidden>
       </div>
       <div id="ktNoiDung" class="bg-editor-content kt-main-editor" contenteditable="true" data-placeholder="Dán nội dung đề thi từ Word hoặc nhập câu hỏi tại đây..."></div>
     </div>
@@ -98,6 +95,12 @@
 [data-teacher-kiemtra] .bg-editor-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 [data-teacher-kiemtra] .kt-essay-item{margin:14px 0;padding:14px;border:1px solid #d5e1ed;border-radius:10px;background:#f2f7fc;scroll-margin-top:24px}
 [data-teacher-kiemtra] .kt-essay-content{min-height:130px;background:#fff;border:1px solid #aebfd1;border-radius:8px;padding:12px}
+[data-teacher-kiemtra] .kt-exam-media-wrap{display:block;position:relative;max-width:100%;margin:10px 0}
+[data-teacher-kiemtra] .kt-exam-media-wrap audio{max-width:100%}
+[data-teacher-kiemtra] .kt-exam-media-wrap video,[data-teacher-kiemtra] .kt-exam-media-wrap iframe{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/9}
+[data-teacher-kiemtra] .kt-exam-media-delete{display:inline-flex;align-items:center;justify-content:center;margin-top:4px;padding:3px 9px;border:1px solid #b91c1c;border-radius:6px;background:#c62828;color:#fff;font-size:12px;line-height:1.4;cursor:pointer}
+[data-teacher-kiemtra] .kt-exam-media-delete:hover{background:#a71919}
+[data-teacher-kiemtra] .kt-exam-media-wrap[contenteditable="false"]{user-select:none}
 [data-teacher-kiemtra] .kt-essay-score{min-width:130px}
 [data-teacher-kiemtra] .kt-essay-score input{width:110px}
 [data-teacher-kiemtra] .kt-actions{min-width:340px;display:flex;flex-wrap:nowrap;gap:6px;white-space:nowrap}

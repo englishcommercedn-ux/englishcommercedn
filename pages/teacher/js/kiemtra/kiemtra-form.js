@@ -1,4 +1,4 @@
-import { cleanHTML, plainText, validHttpsList } from "./kiemtra-utils.js";
+import { cleanHTML } from "./kiemtra-utils.js";
 import { parseExamHTML, validateParsedExam, restoreAnswerMarks } from "./kiemtra-parser.js";
 
 export function createExamForm({ $, editor, catalogs, toast }) {
@@ -15,9 +15,7 @@ export function createExamForm({ $, editor, catalogs, toast }) {
     const ngayKetThuc = ngayThi && !Number.isNaN(endDate.getTime())
       ? `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, "0")}-${String(endDate.getDate()).padStart(2, "0")}T${String(endDate.getHours()).padStart(2, "0")}:${String(endDate.getMinutes()).padStart(2, "0")}`
       : "";
-    const rawHTML = cleanHTML($("#ktNoiDung").innerHTML, {
-      preserveDriveMedia: true
-    });
+    const rawHTML = editor.cleanExamHTML($("#ktNoiDung").innerHTML);
     const parsed = validateParsedExam(parseExamHTML(rawHTML), diemTN);
 
     if (!$("#ktMonHoc").value || !$("#ktLop").value) throw new Error("Vui lòng chọn môn học và lớp.");
@@ -47,11 +45,6 @@ if (
     if (diemTN + diemTL <= 0) throw new Error("Tổng điểm đề thi phải lớn hơn 0.");
     if (diemTN > 0 && Object.keys(parsed.answerKey).length !== parsed.questionCount) throw new Error("Số câu có đáp án đúng chưa khớp. Kiểm tra lại dấu *.");
 
-    const media = {
-      mp3: validHttpsList($("#ktMp3List").value, "MP3"),
-      mp4: validHttpsList($("#ktMp4List").value, "MP4"),
-      youtube: validHttpsList($("#ktYoutubeList").value, "YouTube")
-    };
     return {
       exam: {
         monhoc: $("#ktMonHoc").value,
@@ -71,7 +64,8 @@ if (
         soCauTN: parsed.questionCount,
         diemMoiCauTN: parsed.questionCount ? diemTN / parsed.questionCount : 0,
         thoiLuong,
-        media,
+        // Giữ cấu trúc media rỗng để tương thích bản ghi đề thi cũ.
+        media: { mp3: [], mp4: [], youtube: [] },
         noidungNguon: parsed.sourceHTML,
         noidung: parsed.studentHTML,
         essays,
@@ -92,9 +86,6 @@ if (
     $("#ktExamType").value = item.examType || "multiple_choice";
     $("#ktDiemTN").value = item.diemTN ?? 10;
     $("#ktThoiLuong").value = item.thoiLuong || "";
-    $("#ktMp3List").value = (item.media?.mp3 || []).join("\n");
-    $("#ktMp4List").value = (item.media?.mp4 || []).join("\n");
-    $("#ktYoutubeList").value = (item.media?.youtube || []).join("\n");
     $("#ktNoiDung").innerHTML = cleanHTML(
       item.noidungNguon || restoreAnswerMarks(item.noidung || "", item.answerKey || {}),
       { preserveDriveMedia: true }
@@ -115,7 +106,6 @@ if (
     $("#ktExamType").value = "multiple_choice";
     $("#ktDiemTN").value = 10;
     $("#ktThoiLuong").value = "";
-    ["#ktMp3List", "#ktMp4List", "#ktYoutubeList"].forEach(s => $(s).value = "");
     $("#ktNoiDung").innerHTML = "";
     editor.setEssays([]);
     updateTypeUI();

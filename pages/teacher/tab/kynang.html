@@ -3,29 +3,13 @@
     <div><h2>📚 BÀI LUYỆN TẬP 4 KỸ NĂNG</h2><p>Tạo, giao và quản lý bài luyện Reading, Writing, Listening, Speaking.</p></div>
   </header>
 
+  <section class="ks-panel">
+    <div class="ks-panel-title"><h3>I. Thông tin bài tập</h3><span>ID: <b id="ksId">Tự động</b></span></div>
+    <div class="ks-grid">
+      <label>Môn học *<select id="ksSubject"><option value="">Đang tải...</option></select></label>
+      <label>Lớp *<select id="ksClass"><option value="">Đang tải...</option></select></label>
 
-<section class="ks-panel ks-ai-import">
-  <div class="ks-panel-title">
-    <h3>✨ AI phân tích tài liệu nguồn</h3>
-    <small>1 tài liệu có thể tách thành 4 bài độc lập</small>
-  </div>
-
-  <p class="ks-help">
-    Chọn một file Word tổng hợp. AI phân tích cả 4 kỹ năng một lần;
-    sau đó giáo viên lần lượt chọn kỹ năng và đưa nội dung vào biểu mẫu
-    để kiểm tra, bổ sung trước khi lưu.
-  </p>
-
-  <div class="ks-ai-controls">
-    <input type="file" id="ksAIFile"
-      accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-
-    <button type="button" id="ksAIAnalyze" class="ks-btn ks-primary">
-      ✨ AI phân tích
-    </button>
-  </div>
-
-  <div class="ks-ai-input-row">
+ <div class="ks-ai-input-row">
     <label for="ksSkill">
       Chọn Skill
       <select id="ksSkill">
@@ -35,23 +19,8 @@
         <option value="speaking">Speaking</option>
       </select>
     </label>
+   </div>
 
-    <button type="button" id="ksAIApply"
-      class="ks-btn ks-light" disabled>
-      ↓ Input nội dung
-    </button>
-  </div>
-
-  <div id="ksAIWarnings" class="ks-help" aria-live="polite"></div>
-  <div id="ksAIStatus" class="ks-help" role="status"></div>
-</section>
-
-
-  <section class="ks-panel">
-    <div class="ks-panel-title"><h3>Thông tin bài tập</h3><span>ID: <b id="ksId">Tự động</b></span></div>
-    <div class="ks-grid">
-      <label>Môn học *<select id="ksSubject"><option value="">Đang tải...</option></select></label>
-      <label>Lớp *<select id="ksClass"><option value="">Đang tải...</option></select></label>
       <label class="ks-wide">Tên bài tập *<input id="ksTitle" type="text" maxlength="180" placeholder="Nhập tên bài tập"></label>
 
       <label>Ngày giao bài *<input id="ksStart" type="datetime-local"></label>
@@ -62,26 +31,71 @@
   </section>
 
   <section class="ks-panel">
-    <div class="ks-panel-title"><h3>📎 Tài liệu và đa phương tiện</h3><small>Mỗi loại có thể thêm nhiều đường dẫn.</small></div>
-    <div class="ks-media-grid">
-      <div><div class="ks-media-head">🎧 MP3 <button type="button" data-add-link="mp3">＋ Thêm link</button></div><div id="ksMp3" class="ks-links"></div></div>
-      <div><div class="ks-media-head">🎬 MP4 <button type="button" data-add-link="mp4">＋ Thêm link</button></div><div id="ksMp4" class="ks-links"></div></div>
-      <div><div class="ks-media-head">▶️ YouTube <button type="button" data-add-link="youtube">＋ Thêm link</button></div><div id="ksYoutube" class="ks-links"></div></div>
+  <div class="ks-panel-title">
+    <h3>II. 📎 Tài liệu và đa phương tiện</h3>
+    <small>MP3/MP4 lưu Google Drive; YouTube giữ nguyên link.</small>
+  </div>
+
+  <div class="ks-media-grid">
+    <div>
+      <div class="ks-media-head">
+        🎧 MP3
+        <button type="button" data-add-link="mp3">＋ Thêm file</button>
+      </div>
+      <div id="ksMp3" class="ks-links"></div>
     </div>
-  </section>
+
+    <div>
+      <div class="ks-media-head">
+        🎬 MP4
+        <button type="button" data-add-link="mp4">＋ Thêm file</button>
+      </div>
+      <div id="ksMp4" class="ks-links"></div>
+    </div>
+
+    <div>
+      <div class="ks-media-head">
+        ▶️ YouTube
+        <button type="button" data-add-link="youtube">＋ Thêm link</button>
+      </div>
+      <div id="ksYoutube" class="ks-links"></div>
+    </div>
+  </div>
+</section>
 
   <section class="ks-panel">
-    <div class="ks-panel-title"><h3>Nội dung bài tập và yêu cầu *</h3><button type="button" id="ksPreview" class="ks-btn ks-light">👁 Preview</button></div>
-    <p class="ks-help">Có thể dán nội dung từ Word. Nội dung được lưu dưới dạng HTML đã lọc.</p>
+<div class="ks-panel-title">
+  <h3>III. Nội dung bài tập và yêu cầu *</h3>
+
+  <div class="ks-editor-actions">
+    <button type="button" id="ksInsertContentFile"
+      class="ks-btn ks-light">
+      📎 Chèn file/ảnh
+    </button>
+
+    <input
+      type="file"
+      id="ksContentFileInput"
+      accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.docx,image/jpeg,image/png,image/webp,image/gif,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      hidden
+    >
+
+    <button type="button" id="ksPreview"
+      class="ks-btn ks-light">
+      👁 Preview
+    </button>
+  </div>
+</div>
+    <p class="ks-help">Copy và dán nội dung từ Word.</p>
     <div id="ksContent" class="ks-editor" contenteditable="true" data-placeholder="Nhập hoặc dán nội dung bài tập tại đây..."></div>
   </section>
 
   <section class="ks-panel" id="ksKeyPanel">
     <div class="ks-panel-title"><h3>🔐 Đáp án và hướng dẫn chấm (chỉ giáo viên)</h3></div>
-    <label>Đáp án Reading/Listening (mỗi dòng một câu, ví dụ: 1=A)<textarea id="ksAnswerKey" rows="5" placeholder="1=A&#10;2=C&#10;3=B"></textarea></label>
-    <p class="ks-help">Hệ thống chỉ tự động chấm câu trắc nghiệm có đáp án. Câu tự luận hoặc câu không có đáp án sẽ chờ giáo viên chấm tay. Sinh viên không được đọc node đáp án.</p>
-    <label>Tiêu chí chấm Writing/Speaking và hướng dẫn chấm tay<textarea id="ksCriteria" rows="4" placeholder="Nhập tiêu chí, thang điểm, yêu cầu nhận xét..."></textarea></label>
-    <label>Tổng điểm tối đa<input id="ksMaxScore" type="number" min="0" max="100" step="0.25" value="10"></label>
+    <label>1. Đáp án Reading/Listening <textarea id="ksAnswerKey" rows="5" ></textarea></label>
+    <p class="ks-help"></p>
+    <label>2. Tiêu chí chấm Writing/Speaking và hướng dẫn chấm tay<textarea id="ksCriteria" rows="4" placeholder="Nhập tiêu chí, thang điểm, yêu cầu nhận xét..."></textarea></label>
+    <label>3. Tổng điểm tối đa<input id="ksMaxScore" type="number" min="0" max="100" step="0.25" value="10"></label>
   </section>
 
 <div class="ks-actions">

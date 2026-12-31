@@ -1,5 +1,5 @@
 
-import {ref, push, set, update, remove, onValue, serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { ref, push, get, set, update, remove, serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { db } from "../../../scripts/firebaseConfig.js";
 import { setAdminMessage } from "./admin-utils.js";
 
@@ -25,7 +25,8 @@ export function initDanhMuc(container) {
 
     let editingId = null;
     let records = {};
-function showMessage(text, type = "error") {
+
+    function showMessage(text, type = "error") {
         setAdminMessage(message, text, type);
     }
 
@@ -114,10 +115,14 @@ function showMessage(text, type = "error") {
                 try {
                     await remove(ref(db, `catalog/${category}/${id}`));
 
+                    // Cập nhật giao diện ngay sau khi Firebase xóa thành công
+                    delete records[id];
+
                     if (editingId === id) {
                         clearForm();
                     }
 
+                    renderTable();
                     showMessage("Đã xóa dữ liệu thành công.", "success");
                 } catch (error) {
                     console.error(error);
@@ -132,18 +137,22 @@ function showMessage(text, type = "error") {
         });
     }
 
-    // Theo dõi dữ liệu Firebase theo thời gian thực
-    const unsubscribe = onValue(
-        catalogRef,
-        (snapshot) => {
+    // Chỉ đọc Firebase một lần khi mở module
+    async function loadCatalog() {
+        try {
+            const snapshot = await get(catalogRef);
             records = snapshot.val() || {};
             renderTable();
-        },
-        (error) => {
+        } catch (error) {
             console.error("Lỗi đọc danh mục:", error);
-            showMessage("Không thể tải danh sách. Anh kiểm tra quyền Firebase nhé.");
+            showMessage(
+                "Không thể tải danh sách. Anh kiểm tra quyền Firebase nhé."
+            );
         }
-    );
+    }
+
+    // Bắt đầu tải dữ liệu
+    loadCatalog();
 
     // Thêm mới hoặc lưu chỉnh sửa
     form.addEventListener("submit", async (event) => {
@@ -166,7 +175,9 @@ function showMessage(text, type = "error") {
                 !Number.isInteger(duration) ||
                 duration <= 0
             ) {
-                showMessage("Thời gian làm bài phải là số nguyên dương tính bằng phút.");
+                showMessage(
+                    "Thời gian làm bài phải là số nguyên dương tính bằng phút."
+                );
                 durationInput.focus();
                 return;
             }
@@ -190,7 +201,20 @@ function showMessage(text, type = "error") {
                     data
                 );
 
-                showMessage(`Đã cập nhật ${title.toLowerCase()} thành công.`, "success");
+                // Cập nhật dữ liệu cục bộ sau khi Firebase ghi thành công
+                records[editingId] = {
+                    ...records[editingId],
+                    ...data,
+                    name,
+                    ...(hasDuration ? { duration } : {})
+                };
+
+                renderTable();
+
+                showMessage(
+                    `Đã cập nhật ${title.toLowerCase()} thành công.`,
+                    "success"
+                );
 
             } else {
                 const newRef = push(catalogRef);
@@ -207,7 +231,19 @@ function showMessage(text, type = "error") {
 
                 await set(newRef, data);
 
-                showMessage(`Đã thêm ${title.toLowerCase()} thành công.`, "success");
+                // Bổ sung bản ghi mới vào danh sách cục bộ
+                records[newRef.key] = {
+                    ...data,
+                    name,
+                    ...(hasDuration ? { duration } : {})
+                };
+
+                renderTable();
+
+                showMessage(
+                    `Đã thêm ${title.toLowerCase()} thành công.`,
+                    "success"
+                );
             }
 
             clearForm();
@@ -225,9 +261,8 @@ function showMessage(text, type = "error") {
         message.textContent = "";
     });
 
-    // Hàm này được gọi khi Admin chuyển sang tab khác
+    // Không còn listener Firebase cần unsubscribe
     return () => {
-        unsubscribe();
-        form.removeEventListener("submit", () => {});
+        // Giữ nguyên điểm gọi cleanup của hệ thống tab hiện tại
     };
 }

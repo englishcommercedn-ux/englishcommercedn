@@ -1,6 +1,6 @@
 
 import { auth, db } from "../../../scripts/firebaseConfig.js";
-import { ref, get } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { ref, get, query, orderByChild, equalTo} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 // =====================================================
 // HÀM HỖ TRỢ
 // =====================================================
@@ -481,6 +481,71 @@ let destroyed = false;
         }
     }
 
+
+function renderLessonFiles(record) {
+  const files = Array.isArray(record?.content_files)
+    ? record.content_files.filter(file =>
+        file && file.fileId && file.url
+      )
+    : [];
+
+  if (!files.length) return;
+
+  const section = document.createElement("section");
+  section.className = "sv-hocbai-lesson-files";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Tài liệu đính kèm";
+  section.appendChild(heading);
+
+  files.forEach(file => {
+    const item = document.createElement("div");
+    item.className = "sv-hocbai-lesson-file";
+
+    const title = document.createElement("strong");
+    title.textContent = file.name || "Tài liệu bài giảng";
+    item.appendChild(title);
+
+    if (
+      String(file.mimeType || "").startsWith("image/") &&
+      file.fileId
+    ) {
+      const image = document.createElement("img");
+      image.src =
+        `https://drive.google.com/thumbnail?id=${encodeURIComponent(file.fileId)}&sz=w1200`;
+      image.alt = file.name || "Hình ảnh bài giảng";
+      image.loading = "lazy";
+      item.appendChild(image);
+
+    } else if (
+      (
+        file.mimeType === "application/pdf" ||
+        /\.pdf$/i.test(file.name || "")
+      ) &&
+      file.url
+    ) {
+      const preview = document.createElement("iframe");
+      preview.src = getDrivePreviewUrl(file.url);
+      preview.title = file.name || "PDF bài giảng";
+      preview.loading = "lazy";
+      preview.allowFullscreen = true;
+      item.appendChild(preview);
+    }
+
+    const link = document.createElement("a");
+    link.href = file.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Mở / tải tài liệu";
+
+    item.appendChild(link);
+    section.appendChild(item);
+  });
+
+  contentArea.appendChild(section);
+}
+
+
     function renderMedia(record) {
         const media = record?.media || {};
 
@@ -561,11 +626,17 @@ let destroyed = false;
 
             // Giữ nguyên HTML nội dung gốc của giáo viên.
             contentArea.innerHTML = record.content_html || `
-                <div class="sv-hocbai-empty">
-                    <p>Bài học chưa có nội dung.</p>
-                </div>
-            `;
+    <div class="sv-hocbai-empty">
+        <p>Bài học chưa có nội dung.</p>
+    </div>
+`;
 
+// Không hiển thị các nút thao tác dành riêng cho giáo viên.
+contentArea.querySelectorAll("[data-editor-only]").forEach(element => {
+    element.remove();
+});
+		
+	    renderLessonFiles(record);
             renderMedia(record);
         }, { signal });
 

@@ -43,7 +43,7 @@
         <main class="admin-layout">
 
             <!-- LEFT MENU: 25% -->
-            <aside class="admin-sidebar">
+            <aside class="admin-sidebar" id="adminSidebar">
 
                 <div class="sidebar-heading">
                     <span>☰</span>
@@ -214,6 +214,20 @@
                         </div>
                     </details>
 
+		    <!-- PAYMENT -->
+		<details class="menu-group">
+    		<summary>
+        		<span class="group-icon">💳</span>
+        		<span>Thanh toán giáo viên</span>
+    		</summary>
+    		<div class="submenu">
+        		<button type="button"
+            		data-tab-src="/pages/admin/tab/payment.html">
+            		<span>💳</span> Payment &amp; kích hoạt
+        		</button>
+    		</div>
+		</details>
+
                     <!-- NHÓM 8: HỆ THỐNG -->
                     <details class="menu-group">
                         <summary>
@@ -221,21 +235,29 @@
                             <span>Hệ thống</span>
                         </summary>
                         <div class="submenu">
+
+			    <button type="button"
+   				data-tab-src="/pages/admin/tab/background-advertising.html">
+    				<span>🖼️</span> Background &amp; quảng cáo
+			    </button>
+
                             <button type="button" data-tab-src="/pages/admin/tab/backup-restore.html">
                                 <span>💾</span> Backup &amp; Restore
                             </button>
+
                             <button type="button" data-tab-src="/pages/admin/tab/test-he-thong.html">
                                 <span>🧪</span> Test hệ thống
                             </button>
-                <button type="button"
-                    data-tab-src="/pages/admin/tab/openrouter.html">
-                <span>🔑</span> Quản lý KEY OpenRouter
-                </button>
 
-		<button type="button"
-		data-tab-src="/pages/admin/tab/firebase-monitor.html">
-		<span>📡</span> Quản trị Firebase - Worker - Drive
-		</button>
+                	    <button type="button"
+                    		data-tab-src="/pages/admin/tab/openrouter.html">
+                		<span>🔑</span> Quản lý KEY OpenRouter
+                	    </button>
+
+			    <button type="button"
+				data-tab-src="/pages/admin/tab/firebase-monitor.html">
+				<span>📡</span> Quản trị Firebase - Worker - Drive
+			    </button>
                         </div>
                     </details>
 
@@ -246,6 +268,7 @@
             <section class="admin-content">
 
                 <div class="content-topbar">
+                    <button type="button" class="admin-menu-toggle" id="adminMenuToggle" aria-controls="adminSidebar" aria-expanded="true">☰ Danh mục</button>
                     <div>
                         <span class="content-label">WORKSPACE</span>
                         <h2>Khu vực quản lý</h2>

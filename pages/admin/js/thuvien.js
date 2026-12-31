@@ -1,7 +1,7 @@
 
-import {ref, push, set, update, remove, onValue, serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { ref, push, get, set, update, remove, serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { db } from "../../../scripts/firebaseConfig.js";
-import { uploadMedia, deleteMedia} from "../../../scripts/mediaService.js";
+import { uploadMedia, deleteMedia } from "../../../scripts/mediaService.js";
 
 export function initThuVien(container) {
     const type = container.dataset.thuvienType;
@@ -61,6 +61,8 @@ export function initThuVien(container) {
     let previewUrl = null;
     let selectedImage = null;
     let removeImageRequested = false;
+    let isSaving = false;
+    let disposed = false;
 
     const IMAGE_FOLDER = "Englishcommercedn/images";
 
@@ -245,6 +247,8 @@ export function initThuVien(container) {
             deleteButton.className = "catalog-delete-btn";
 
             deleteButton.addEventListener("click", async () => {
+                if (isSaving) return;
+
                 const confirmed = confirm(
                     `Anh có chắc muốn xóa "${item.ten || settings.title}" không?`
                 );
@@ -256,6 +260,10 @@ export function initThuVien(container) {
                 try {
                     // Xóa dữ liệu Firebase trước
                     await remove(ref(db, `${settings.path}/${id}`));
+
+                    // Firebase đã xóa thành công, cập nhật bảng ngay
+                    delete records[id];
+                    renderTable();
 
                     if (editingId === id) {
                         clearForm();
@@ -336,12 +344,16 @@ export function initThuVien(container) {
     }
 
     function handleCancel() {
+        if (isSaving) return;
+
         clearForm();
         message.textContent = "";
     }
 
     async function handleSubmit(event) {
         event.preventDefault();
+
+        if (isSaving) return;
 
         const theLoai = categorySelect.value;
         const ten = nameInput.value.trim();
@@ -374,6 +386,7 @@ export function initThuVien(container) {
             }
         }
 
+        isSaving = true;
         submitButton.disabled = true;
 
         let uploadedImage = null;
@@ -431,26 +444,49 @@ export function initThuVien(container) {
                 updatedAt: serverTimestamp()
             };
 
+            let savedId;
+            let localRecord;
+
             // 4. Lưu Firebase
             if (editingId) {
+                savedId = editingId;
+
                 await update(
-                    ref(db, `${settings.path}/${editingId}`),
+                    ref(db, `${settings.path}/${savedId}`),
                     data
                 );
+
+                localRecord = {
+                    ...oldRecord,
+                    ...data,
+                    updatedAt: Date.now()
+                };
+
             } else {
                 const newRef = push(libraryRef);
+                savedId = newRef.key;
 
-                data.createdAt = serverTimestamp();
+                await set(newRef, {
+                    ...data,
+                    createdAt: serverTimestamp()
+                });
 
-                await set(newRef, data);
+                localRecord = {
+                    ...data,
+                    createdAt: Date.now(),
+                    updatedAt: Date.now()
+                };
             }
 
-            // 5. Firebase đã lưu thành công
-            // Bây giờ mới xóa ảnh cũ nếu có thay ảnh hoặc bỏ ảnh
+            // 5. Firebase đã lưu thành công: cập nhật bảng ngay
+            records[savedId] = localRecord;
+            renderTable();
+
+            // 6. Bây giờ mới xóa ảnh cũ nếu có thay ảnh hoặc bỏ ảnh
             let oldImageDeleted = true;
 
             const hasChangedImage =
-                selectedImage || removeImageRequested;
+                Boolean(selectedImage) || removeImageRequested;
 
             if (
                 editingId &&
@@ -464,7 +500,7 @@ export function initThuVien(container) {
                 );
             }
 
-            // 6. Thông báo
+            // 7. Thông báo
             if (oldImageDeleted) {
                 showMessage(
                     selectedImage
@@ -502,19 +538,25 @@ export function initThuVien(container) {
             );
 
         } finally {
+            isSaving = false;
             submitButton.disabled = false;
         }
     }
 
-    // Đọc danh mục sách và tài liệu
-    const unsubscribeCategories = onValue(
-        categoryRef,
-        (snapshot) => {
+    // Đọc danh mục sách và tài liệu một lần khi mở tab
+    async function loadCategories() {
+        try {
+            const snapshot = await get(categoryRef);
+
+            if (disposed) return;
+
             categories = snapshot.val() || {};
             renderCategories();
-        },
-        (error) => {
+
+        } catch (error) {
             console.error("Lỗi đọc danh mục sách/tài liệu:", error);
+
+            if (disposed) return;
 
             categorySelect.replaceChildren();
 
@@ -528,23 +570,28 @@ export function initThuVien(container) {
                 "Không thể tải danh mục. Anh kiểm tra quyền Firebase nhé."
             );
         }
-    );
+    }
 
-    // Theo dõi danh sách thư viện
-    const unsubscribeLibrary = onValue(
-        libraryRef,
-        (snapshot) => {
+    // Đọc danh sách thư viện một lần khi mở tab
+    async function loadLibrary() {
+        try {
+            const snapshot = await get(libraryRef);
+
+            if (disposed) return;
+
             records = snapshot.val() || {};
             renderTable();
-        },
-        (error) => {
+
+        } catch (error) {
             console.error("Lỗi đọc thư viện:", error);
 
-            showMessage(
-                "Không thể tải danh sách. Anh kiểm tra quyền Firebase nhé."
-            );
+            if (!disposed) {
+                showMessage(
+                    "Không thể tải danh sách. Anh kiểm tra quyền Firebase nhé."
+                );
+            }
         }
-    );
+    }
 
     chooseImageButton.addEventListener("click", handleChooseImage);
     imageInput.addEventListener("change", handleImageChange);
@@ -552,10 +599,12 @@ export function initThuVien(container) {
     cancelButton.addEventListener("click", handleCancel);
     form.addEventListener("submit", handleSubmit);
 
-    // Dọn listener khi chuyển sang tab khác
+    // Hai lần đọc một lần, không duy trì listener
+    loadCategories();
+    loadLibrary();
+
     return () => {
-        unsubscribeCategories();
-        unsubscribeLibrary();
+        disposed = true;
 
         chooseImageButton.removeEventListener("click", handleChooseImage);
         imageInput.removeEventListener("change", handleImageChange);

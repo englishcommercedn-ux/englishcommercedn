@@ -1,0 +1,73 @@
+<section class="admin-payment-page">
+  <style>
+    .admin-payment-page { color:#172033; width:100%; }
+    .pay-admin { display:grid; gap:18px; max-width:1500px; margin:0 auto; }
+    .pay-admin-card { background:#fff; border:1px solid #dbe4ef; border-radius:16px; padding:clamp(15px,2vw,24px); box-shadow:0 5px 18px rgba(18,45,78,.06); }
+    .pay-admin-head { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+    .pay-admin h2 { margin:0; color:#123b70; font-size:clamp(20px,2vw,26px); }
+    .pay-admin h3 { margin:0 0 15px; color:#173b66; font-size:17px; }
+    .pay-admin p { margin:7px 0; color:#64748b; line-height:1.55; }
+    .pay-admin-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px 18px; align-items:start; }
+    .pay-admin label { display:grid; gap:7px; color:#34445a; font-weight:700; font-size:13px; min-width:0; }
+    .pay-admin input:not([type=file]) { width:100%; min-height:43px; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:9px; padding:10px 12px; background:#fbfdff; color:#172033; font:inherit; }
+    .pay-admin input:focus { outline:3px solid rgba(41,125,196,.15); border-color:#397fba; background:#fff; }
+    .pay-qr-upload { grid-column:1 / -1; grid-row:auto; padding:15px; border:1px dashed #a9bfd7; border-radius:13px; background:#f7fbff; }
+    .pay-qr-upload input[type=file] { display:block; width:100%; margin-top:4px; font-size:12px; }
+    .pay-admin [data-role=qr-preview] { display:block; width:min(100%,620px); max-width:620px; max-height:760px; object-fit:contain; margin:14px auto 8px; padding:10px; background:#fff; border:1px solid #dbe4ef; border-radius:12px; }
+    .pay-admin [data-role=qr-preview][hidden] { display:none; }
+    .pay-admin-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:16px; }
+    .pay-admin button { min-height:40px; border:0; border-radius:9px; padding:10px 16px; font-weight:750; cursor:pointer; background:#123b70; color:#fff; transition:filter .15s, transform .15s; }
+    .pay-admin button:hover { filter:brightness(1.1); }
+    .pay-admin button:active { transform:translateY(1px); }
+    .pay-admin button.secondary { background:#64748b; }
+    .pay-admin button.danger { background:#b42318; }
+    .pay-admin button:disabled { opacity:.55; cursor:not-allowed; }
+    .pay-admin-toggle { min-width:104px; font-weight:800; border-radius:999px; }
+    .pay-admin-toggle.on { background:#15803d; }
+    .pay-admin-status { display:inline-block; margin-right:8px; font-weight:800; }
+    .pay-admin-status.on { color:#15803d; } .pay-admin-status.off { color:#b45309; }
+    .pay-admin-table-wrap { overflow:auto; border:1px solid #e2e8f0; border-radius:11px; }
+    .pay-admin table { width:100%; border-collapse:collapse; min-width:760px; }
+    .pay-admin th,.pay-admin td { padding:12px; border-bottom:1px solid #e8edf3; text-align:left; font-size:13px; vertical-align:middle; }
+    .pay-admin th { background:#f1f6fb; color:#29435f; white-space:nowrap; }
+    .pay-admin tbody tr:hover { background:#f8fbff; }
+    .pay-admin small { color:#64748b; line-height:1.5; }
+    .pay-admin-message { min-height:22px; padding:0 3px; color:#334155; font-size:13px; font-weight:650; }
+    @media(max-width:760px) { .pay-admin-grid { grid-template-columns:1fr; } .pay-qr-upload { grid-row:auto; } .pay-admin-card { padding:14px; } .pay-admin-head { align-items:flex-start; } }
+  </style>
+  <div class="pay-admin">
+    <div class="pay-admin-head">
+      <div><h2>💳 QUẢN LÝ PAYMENT</h2><p>Dùng thử 30 ngày · Gói thanh toán 1 năm (365 ngày)</p></div>
+      <div>
+        <span class="pay-admin-status" data-role="payment-state">Đang tải...</span>
+        <button type="button" class="pay-admin-toggle" data-role="toggle">...</button>
+      </div>
+    </div>
+    <div class="pay-admin-card">
+      <h3>1. Cấu hình thanh toán</h3>
+      <div class="pay-admin-grid">
+        <div class="pay-qr-upload">
+          <label>Ảnh QR thanh toán (PNG, JPG, WEBP – tối đa 5 MB)<input data-role="qr-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <div class="pay-admin-actions"><button type="button" data-role="qr-upload">Tải ảnh QR lên</button></div>
+          <img data-role="qr-preview" alt="QR thanh toán" hidden style="width:min(100%,620px);max-width:620px;max-height:760px;object-fit:contain;image-rendering:auto;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin:14px auto 8px;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.08)">
+          <small>Ảnh được lưu trên Google Drive của hệ thống và tự hiển thị cho giáo viên.</small>
+        </div>
+        <label>Tên ngân hàng<input data-field="bankName" type="text" placeholder="Tên ngân hàng"></label>
+        <label>Số tài khoản<input data-field="accountNumber" type="text" placeholder="Số tài khoản"></label>
+        <label>Chủ tài khoản<input data-field="accountHolder" type="text" placeholder="NGUYEN VAN A"></label>
+        <label>Số tiền gói 1 năm (VND)<input data-field="amount" type="number" min="0" step="1000" placeholder="0"></label>
+        <label>Nội dung chuyển khoản<input data-field="transferContent" type="text" placeholder="ENGLISHCOMMERCE + USERNAME"></label>
+      </div>
+      <p><small>Chọn ảnh QR từ máy tính rồi tải lên. Sau đó nhấn Lưu cấu hình để lưu thông tin ngân hàng và số tiền.</small></p>
+      <div class="pay-admin-actions"><button type="button" data-role="save">Lưu cấu hình</button></div>
+    </div>
+    <div class="pay-admin-card">
+      <div class="pay-admin-head"><div><h3>2. Danh sách giáo viên</h3><p data-role="summary">Đang tải danh sách...</p></div><button type="button" class="secondary" data-role="refresh">Làm mới</button></div>
+      <div class="pay-admin-table-wrap">
+        <table><thead><tr><th>Giáo viên</th><th>Username</th><th>Trạng thái</th><th>Bắt đầu / Duyệt</th><th>Hết hạn</th><th>Thao tác</th></tr></thead>
+        <tbody data-role="teachers"><tr><td colspan="6">Đang tải...</td></tr></tbody></table>
+      </div>
+    </div>
+    <div class="pay-admin-message" data-role="message" aria-live="polite"></div>
+  </div>
+</section>

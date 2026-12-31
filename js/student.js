@@ -4,6 +4,7 @@ import { onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/1
 import { ref, get} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { setMainDefaultView } from "./main.js";
 import { resolveMediaUrl } from "../scripts/mediaService.js";
+import { startStudentIntegritySession } from "./student-integrity.js";
 
 const API_BASE = "https://englishcommercedn-media-api.englishcommercedn.workers.dev";
 
@@ -30,6 +31,8 @@ let receiveRetryTimer = null;
 let receiveInFlight = false;
 let isSaving = false;
 let examLocked = false;
+let integrityController = null;
+let integrityStartPromise = null;
 let examViewInitialized = false;
 
 let panel;
@@ -211,64 +214,99 @@ async function apiRequest(endpoint, method = "GET", body = null) {
 // =====================================================
 // TẢI ẢNH ĐỀ THI TỪ GOOGLE DRIVE
 // =====================================================
-async function loadExamDriveImages(container) {
+const examMediaObjectUrls = new Map();
+
+function releaseExamMediaUrls() {
+    examMediaObjectUrls.forEach(url => URL.revokeObjectURL(url));
+    examMediaObjectUrls.clear();
+}
+
+async function loadExamDriveMedia(container) {
     if (!container || !auth.currentUser) return;
 
-    const images = [
-        ...container.querySelectorAll("img[data-drive-file-id]")
+    const elements = [
+        ...container.querySelectorAll(
+            "img[data-drive-file-id],audio[data-drive-file-id],video[data-drive-file-id]"
+        )
     ];
 
-    if (!images.length) return;
+    if (!elements.length) return;
 
     const token = await auth.currentUser.getIdToken();
 
-    await Promise.all(images.map(async img => {
-        const fileId = img.dataset.driveFileId;
-        const role = img.dataset.driveRole;
-        const category = img.dataset.driveCategory;
+    await Promise.all(elements.map(async element => {
+        const fileId = element.dataset.driveFileId;
+        const role = element.dataset.driveRole;
+        const category = element.dataset.driveCategory;
+        const kind = element.dataset.driveKind ||
+            (element.tagName === "IMG" ? "image" :
+                element.tagName === "AUDIO" ? "audio" : "video");
 
-        if (
-            !fileId ||
-            role !== "Teacher" ||
-            category !== "Imageslession"
-        ) return;
+        if (!fileId || role !== "Teacher") return;
 
+        const cacheKey = `${category}/${fileId}`;
         try {
-            const params = new URLSearchParams({
-                role,
-                category,
-                fileId,
-                disposition: "inline"
-            });
+            let objectUrl = examMediaObjectUrls.get(cacheKey);
 
-            const response = await fetch(
-                `${API_BASE}/google-drive/download?${params}`,
-                {
-                    method: "GET",
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
+            if (!objectUrl) {
+                let requestUrl;
+
+                if (category === "Exam") {
+                    const params = new URLSearchParams({
+                        teacherUid: currentExam?.teacherUid || "",
+                        examId: currentExam?.examId || "",
+                        monhoc: currentExam?.monhoc || "",
+                        kythi: currentExam?.kythi || "",
+                        examForm: currentExam?.examForm || "regular",
+                        fileId
+                    });
+                    requestUrl = `${API_BASE}/student-exam-media-download?${params}`;
+                } else if (category === "Imageslession" && kind === "image") {
+                    const params = new URLSearchParams({
+                        role,
+                        category,
+                        fileId,
+                        disposition: "inline"
+                    });
+                    requestUrl = `${API_BASE}/google-drive/download?${params}`;
+                } else {
+                    return;
                 }
-            );
 
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
+                const response = await fetch(requestUrl, {
+                    method: "GET",
+                    headers: { Authorization: `Bearer ${token}` },
+                    cache: "no-store"
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const blob = await response.blob();
+                if (
+                    (kind === "image" && !blob.type.startsWith("image/")) ||
+                    (kind === "audio" && !blob.type.startsWith("audio/")) ||
+                    (kind === "video" && !blob.type.startsWith("video/"))
+                ) {
+                    throw new Error("Loại tệp tải về không khớp với nội dung media.");
+                }
+
+                objectUrl = URL.createObjectURL(blob);
+                examMediaObjectUrls.set(cacheKey, objectUrl);
             }
 
-            const blob = await response.blob();
+            if (!element.isConnected) return;
+            element.src = objectUrl;
 
-            if (!blob.type.startsWith("image/")) {
-                throw new Error("Tệp tải về không phải hình ảnh.");
+            if (element.tagName === "AUDIO" || element.tagName === "VIDEO") {
+                element.load();
             }
-
-            img.src = URL.createObjectURL(blob);
-
         } catch (error) {
-            console.error(
-                "[STUDENT EXAM IMAGE] Không tải được ảnh:",
-                fileId,
-                error
-            );
+            console.error("[STUDENT EXAM MEDIA] Không tải được media:", fileId, error);
+            if (element.tagName === "IMG") {
+                element.alt = "Không tải được ảnh đề thi";
+            }
         }
     }));
 }
@@ -382,7 +420,7 @@ function createExamView() {
     examView.innerHTML = `
         <div class="student-exam-header">
             <div>
-                <h2>Khu vực kiểm tra</h2>
+                <h2>KIỂM TRA TRẮC NGHIỆM - TỔNG HỢP</h2>
                 <p>Chọn giảng viên, môn thi và kỳ thi để bắt đầu</p>
             </div>
             <button type="button" class="student-exam-btn secondary"
@@ -483,6 +521,50 @@ function createExamView() {
     examViewInitialized = true;
 }
 
+async function startCurrentExamIntegrity() {
+    if (!currentExam || examLocked || integrityController) return;
+    if (integrityStartPromise) return integrityStartPromise;
+
+    integrityStartPromise = startStudentIntegritySession({
+        activityType: "exam",
+        activityId: currentState?.currentExamId,
+        teacherUid: selectedTeacher,
+        root: examView
+    }).then(controller => {
+        // Đóng/mở giao diện thi không làm thay đổi vòng đời SIEP.
+        integrityController = controller;
+        return controller;
+    }).finally(() => {
+        integrityStartPromise = null;
+    });
+
+    return integrityStartPromise;
+}
+
+async function endCurrentExamIntegrity(reason = "unknown") {
+    let controller = integrityController;
+
+    if (!controller && integrityStartPromise) {
+        try {
+            controller = await integrityStartPromise;
+        } catch (error) {
+            console.warn("[SIEP] Không chờ được phiên giám sát:", error);
+        }
+    }
+
+    controller = controller || integrityController;
+    if (!controller) return false;
+
+    const ended = await controller.end(reason);
+
+    // Chỉ bỏ controller sau khi Worker xác nhận phiên đã ended.
+    if (ended && integrityController === controller) {
+        integrityController = null;
+    }
+
+    return ended;
+}
+
 function openExamView() {
     createExamView();
     if (!examView) return;
@@ -498,14 +580,19 @@ function openExamView() {
     if (heading) heading.hidden = true;
 
     examView.hidden = false;
+    if (currentExam && !examLocked) {
+    void startCurrentExamIntegrity();
+    }
 
     if (currentUser) loadExamOptions();
 }
 
 function closeExamView() {
     if (!examView || !mainElement) return;
+    releaseExamMediaUrls();
 
-    examView.hidden = true;
+    // Đóng giao diện không kết thúc phiên SIEP; chỉ nộp bài mới kết thúc.
+     examView.hidden = true;
 
     const hero = mainElement.querySelector(".hero-slider");
     const welcome = mainElement.querySelector(".welcome-card");
@@ -827,6 +914,7 @@ function startPreExamCountdown(startValue) {
 
 
 function updateSelection() {
+    releaseExamMediaUrls();
     // Hủy hiệu lực các yêu cầu tải trạng thái trước đó.
     selectionRequestId++;
 
@@ -942,20 +1030,27 @@ async function loadCurrentState() {
             return;
         }
 
-        // Đã có bản chụp đề: khôi phục bài thi.
-        if (currentState.examSnapshot) {
-            hidePreExamCountdown();
+       
+        // Đã có bản chụp đề: khôi phục bài thi và phiên SIEP.
+if (currentState.examSnapshot) {
+    hidePreExamCountdown();
 
-            drawButton.hidden = true;
-            chooseButton.hidden = true;
-            enterButton.hidden = true;
+    drawButton.hidden = true;
+    chooseButton.hidden = true;
+    enterButton.hidden = true;
 
-            currentExam = currentState.examSnapshot;
+    currentExam = currentState.examSnapshot;
 
-            restoreAnswers(currentState);
-            renderExamPaper();
-            return;
-        }
+    restoreAnswers(currentState);
+    renderExamPaper();
+
+    examLocked = false;
+
+    // Refresh: kết nối lại phiên SIEP cũ.
+    await startCurrentExamIntegrity();
+
+    return;
+}
 
         const selected = Boolean(
             currentState.selectedAt ||
@@ -1236,7 +1331,7 @@ async function receiveExam(action = "receive") {
         hidePreExamCountdown();
 
         currentExam = result.exam;
-
+		
         currentState = {
             ...(currentState || {}),
             status: "received",
@@ -1249,7 +1344,7 @@ async function receiveExam(action = "receive") {
         restoreAnswers(currentState);
 
         examLocked = false;
-
+	await startCurrentExamIntegrity();
         renderExamPaper();
 
         showMessage(
@@ -1648,6 +1743,7 @@ function renderExamPaper() {
     $("#student-exam-selection").hidden = true;
     $("#student-exam-draw-area").hidden = true;
 
+    releaseExamMediaUrls();
     paper.innerHTML = "";
 
     const header = document.createElement("div");
@@ -1794,7 +1890,7 @@ function renderExamPaper() {
 	renderEssays(paper);
 
 	// Tải ảnh trong cả nội dung trắc nghiệm và tự luận.
-	loadExamDriveImages(paper);
+	loadExamDriveMedia(paper);
 
     const actions = document.createElement("div");
     actions.className = "student-exam-actions";
@@ -1919,6 +2015,10 @@ async function submitExam(autoSubmit = false) {
     });
 
     try {
+
+	// Chờ cả trường hợp phiên giám sát vẫn đang khởi tạo.
+	await endCurrentExamIntegrity("submitted");
+
         const result = await apiRequest("student-exam-submit", "POST", {
             ...getSelectionBody(),
             answers,
@@ -1944,9 +2044,7 @@ async function submitExam(autoSubmit = false) {
         };
 
         renderExamPaper();
-
         showSubmissionResult(currentState.submission);
-
         showMessage(
             autoSubmit
                 ? "Đã tự động nộp bài khi hết giờ."

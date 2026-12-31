@@ -42,12 +42,19 @@
     <main class="student-layout">
         <!-- LEFT MENU: 25% -->
         <aside class="student-sidebar">
-            <div class="student-sidebar-heading">
-                <span>☰</span>
-                <span>CHỨC NĂNG SINH VIÊN</span>
-            </div>
+            <button
+    type="button"
+    class="student-sidebar-heading"
+    id="studentMenuToggle"
+    aria-expanded="true"
+    aria-controls="studentMenu">
 
-            <nav class="student-menu">
+    <span>☰</span>
+    <span>MENU</span>
+    
+</button>
+
+            <nav class="student-menu" id="studentMenu">
                 <!-- NHÓM 1: HỒ SƠ - BÌNH CHỌN -->
                 <details class="student-menu-group" name="student-menu">
                     <summary>
@@ -181,7 +188,7 @@
             aria-label="Ẩn thanh chức năng"
             aria-expanded="true"
             title="Ẩn/hiện thanh chức năng">
-            ☰
+            ☰ 
         </button>
 
         <div>
@@ -237,10 +244,42 @@
 document.addEventListener("DOMContentLoaded", () => {
     const layout = document.querySelector(".student-layout");
     const toggle = document.getElementById("studentSidebarToggle");
+    const sidebar = document.querySelector(".student-sidebar");
 
-    if (!layout || !toggle) return;
+    if (!layout || !toggle || !sidebar) return;
 
+    const mobileQuery = window.matchMedia("(max-width: 700px)");
+
+    // Tạo lớp nền tối khi mở menu trên mobile
+    const backdrop = document.createElement("button");
+    backdrop.type = "button";
+    backdrop.className = "student-mobile-menu-backdrop";
+    backdrop.setAttribute("aria-label", "Đóng menu chức năng");
+    backdrop.tabIndex = -1;
+    layout.appendChild(backdrop);
+
+    // Đóng / mở menu mobile
+    const setMobileMenuOpen = (open) => {
+        layout.classList.toggle("student-mobile-menu-open", open);
+        document.body.classList.toggle("student-mobile-menu-lock", open);
+
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute(
+            "aria-label",
+            open ? "Đóng menu chức năng" : "Mở menu chức năng"
+        );
+    };
+
+    // Click nút ☰
     toggle.addEventListener("click", () => {
+        if (mobileQuery.matches) {
+            setMobileMenuOpen(
+                !layout.classList.contains("student-mobile-menu-open")
+            );
+            return;
+        }
+
+        // Giữ nguyên cơ chế ẩn / hiện sidebar trên máy tính
         const hidden = layout.classList.toggle("is-sidebar-hidden");
 
         toggle.setAttribute("aria-expanded", String(!hidden));
@@ -248,11 +287,47 @@ document.addEventListener("DOMContentLoaded", () => {
             "aria-label",
             hidden ? "Hiện thanh chức năng" : "Ẩn thanh chức năng"
         );
-
-        toggle.title = hidden
-            ? "Hiện thanh chức năng"
-            : "Ẩn thanh chức năng";
     });
+
+    // Click nền tối để đóng menu
+    backdrop.addEventListener("click", () => {
+        setMobileMenuOpen(false);
+    });
+
+    // Chọn chức năng thì tự đóng menu
+    sidebar.addEventListener("click", (event) => {
+        if (
+            mobileQuery.matches &&
+            event.target.closest("[data-tab-src]")
+        ) {
+            setMobileMenuOpen(false);
+        }
+    });
+
+    // Nhấn ESC để đóng menu
+    document.addEventListener("keydown", (event) => {
+        if (
+            event.key === "Escape" &&
+            layout.classList.contains("student-mobile-menu-open")
+        ) {
+            setMobileMenuOpen(false);
+            toggle.focus();
+        }
+    });
+
+    // Khi chuyển đổi kích thước màn hình
+    mobileQuery.addEventListener("change", () => {
+        setMobileMenuOpen(false);
+
+        if (!mobileQuery.matches) {
+            layout.classList.remove("is-sidebar-hidden");
+        }
+    });
+
+    // Mobile: mặc định đóng menu
+    if (mobileQuery.matches) {
+        setMobileMenuOpen(false);
+    }
 });
 </script>
 </body>

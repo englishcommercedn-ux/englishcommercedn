@@ -1,7 +1,8 @@
-import { ref, push, set, update, remove, onValue, serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+import { ref,push, get, set, update, remove,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { db } from "../../../scripts/firebaseConfig.js";
-import { isValidLink } from "./admin-utils.js";
-import { setAdminMessage } from "./admin-utils.js";
+import { isValidLink, setAdminMessage } from "./admin-utils.js";
+
 export function initToaDam(container) {
     const form = container.querySelector("#toaDamForm");
     const idInput = container.querySelector("#toaDamId");
@@ -31,8 +32,8 @@ export function initToaDam(container) {
     let records = {};
     let editingId = null;
     let isSaving = false;
+    let disposed = false;
 
-    // Chỉ giữ lại các thẻ và thuộc tính HTML an toàn.
     function sanitizeHTML(html) {
         const parser = new DOMParser();
         const doc = parser.parseFromString(String(html || ""), "text/html");
@@ -74,7 +75,6 @@ export function initToaDam(container) {
                 if (child.nodeType !== Node.ELEMENT_NODE) return;
 
                 if (!allowedTags.has(child.tagName)) {
-                    // Loại bỏ toàn bộ nội dung của script, iframe...
                     if ([
                         "SCRIPT", "STYLE", "IFRAME",
                         "OBJECT", "EMBED", "FORM",
@@ -176,7 +176,8 @@ export function initToaDam(container) {
         cleanNode(doc.body);
         return doc.body.innerHTML;
     }
-function showMessage(text, type = "error") {
+
+    function showMessage(text, type = "error") {
         setAdminMessage(message, text, type);
     }
 
@@ -280,9 +281,11 @@ function showMessage(text, type = "error") {
             const zoomLink = createLink("Zoom", item.linkZoom);
 
             if (meetLink) linkCell.appendChild(meetLink);
+
             if (meetLink && zoomLink) {
                 linkCell.appendChild(document.createElement("br"));
             }
+
             if (zoomLink) linkCell.appendChild(zoomLink);
 
             if (!meetLink && !zoomLink) {
@@ -344,7 +347,7 @@ function showMessage(text, type = "error") {
 
     async function deleteRecord(id) {
         const item = records[id];
-        if (!item) return;
+        if (!item || isSaving) return;
 
         const confirmed = confirm(
             `Anh có chắc muốn xóa lịch tọa đàm "${item.chuDe || ""}" không?`
@@ -352,17 +355,26 @@ function showMessage(text, type = "error") {
 
         if (!confirmed) return;
 
+        isSaving = true;
+
         try {
-            await remove(ref(db, `toadam/${id}`));
+            await remove(ref(db, `toadam/lichtoadam/${id}`));
+
+            // Cập nhật giao diện sau khi Firebase xóa thành công
+            delete records[id];
 
             if (editingId === id) {
                 clearForm();
             }
 
+            renderTable();
             showMessage("Đã xóa lịch tọa đàm.", "success");
+
         } catch (error) {
             console.error("Lỗi xóa lịch tọa đàm:", error);
             showMessage("Không thể xóa dữ liệu. Anh kiểm tra quyền Firebase nhé.");
+        } finally {
+            isSaving = false;
         }
     }
 
@@ -394,7 +406,7 @@ function showMessage(text, type = "error") {
             noiDung: sanitizeHTML(noiDungEditor.innerHTML),
             linkMeet,
             linkZoom,
-            updatedAt: serverTimestamp()
+            updatedAt: Date.now()
         };
 
         isSaving = true;
@@ -402,20 +414,47 @@ function showMessage(text, type = "error") {
 
         try {
             if (editingId) {
-                await update(ref(db, `toadam/${editingId}`), data);
+                const id = editingId;
+
+                await update(
+                    ref(db, `toadam/lichtoadam/${id}`),
+                    {
+                        ...data,
+                        updatedAt: serverTimestamp()
+                    }
+                );
+
+                // Giữ timestamp dạng số trong bộ nhớ để sắp xếp/render ổn định
+                records[id] = {
+                    ...records[id],
+                    ...data
+                };
+
+                renderTable();
                 showMessage("Đã cập nhật lịch tọa đàm.", "success");
+
             } else {
                 const newRef = push(toaDamRef);
 
-                await set(newRef, {
+                const newRecord = {
                     ...data,
-                    createdAt: serverTimestamp()
+                    createdAt: Date.now()
+                };
+
+                await set(newRef, {
+                    ...newRecord,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
                 });
 
+                records[newRef.key] = newRecord;
+
+                renderTable();
                 showMessage("Đã thêm lịch tọa đàm mới.", "success");
             }
 
             clearForm();
+
         } catch (error) {
             console.error("Lỗi lưu lịch tọa đàm:", error);
             showMessage("Không thể lưu dữ liệu. Anh kiểm tra quyền Firebase nhé.");
@@ -447,21 +486,26 @@ function showMessage(text, type = "error") {
     cancelButton.addEventListener("click", handleCancel);
     tableBody.addEventListener("click", handleTableClick);
 
-    const unsubscribe = onValue(
-        toaDamRef,
-        snapshot => {
+    async function loadRecords() {
+        try {
+            const snapshot = await get(toaDamRef);
+
+            if (disposed) return;
+
             records = snapshot.val() || {};
             renderTable();
-        },
-        error => {
+
+        } catch (error) {
             console.error("Lỗi đọc lịch tọa đàm:", error);
             showMessage("Không thể tải danh sách. Anh kiểm tra quyền Firebase nhé.");
         }
-    );
+    }
 
-    // Dọn listener khi chuyển sang tab khác.
+    loadRecords();
+
     return () => {
-        unsubscribe();
+        disposed = true;
+
         form.removeEventListener("submit", handleSubmit);
         cancelButton.removeEventListener("click", handleCancel);
         tableBody.removeEventListener("click", handleTableClick);

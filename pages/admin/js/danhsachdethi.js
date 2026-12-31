@@ -409,43 +409,172 @@ export function initDanhSachDeThi(container) {
   }
 
   async function loadExams() {
+
     message.textContent = "Đang tải dữ liệu đề thi...";
+
     try {
-      const snapshot = await get(ref(db, "teacher"));
-      if (disposed) return;
-      if (!snapshot.exists()) {
-        exams = [];
-        message.textContent = "Chưa có dữ liệu giáo viên.";
+
+        // Chỉ lấy danh sách tài khoản giáo viên để biết UID cần truy xuất.
+        // Không đọc toàn bộ node teacher.
+        const accountsSnapshot = await get(
+            ref(db, "users/teacher")
+        );
+
+        if (disposed) return;
+
+        const accounts = accountsSnapshot.exists()
+            ? accountsSnapshot.val()
+            : {};
+
+        const teacherUids = Object.entries(accounts)
+            .filter(([, account]) =>
+                account?.role === "teacher"
+            )
+            .map(([uid]) => uid);
+
+        if (!teacherUids.length) {
+
+            exams = [];
+
+            message.textContent = "Chưa có dữ liệu giáo viên.";
+
+            render();
+
+            return;
+        }
+
+        const result = [];
+
+        const batchSize = 10;
+
+        // Giới hạn 10 giáo viên mỗi đợt để không tạo
+        // quá nhiều request đồng thời.
+        for (
+            let offset = 0;
+            offset < teacherUids.length;
+            offset += batchSize
+        ) {
+
+            const batchUids = teacherUids.slice(
+                offset,
+                offset + batchSize
+            );
+
+            const batchResults = await Promise.all(
+
+                batchUids.map(async teacherUid => {
+
+                    const [
+                        examSnapshot,
+                        nameSnapshot
+                    ] = await Promise.all([
+
+                        get(
+                            ref(db, `teacher/${teacherUid}/kiemtra`)
+                        ),
+
+                        get(
+                            ref(db, `teacher/${teacherUid}/profile/fullName`)
+                        )
+
+                    ]);
+
+                    let teacherName = nameSnapshot.exists()
+                        ? String(nameSnapshot.val())
+                        : "";
+
+                    // Chỉ đọc username nếu hồ sơ không có fullName.
+                    if (!teacherName) {
+
+                        const usernameSnapshot = await get(
+                            ref(db, `teacher/${teacherUid}/profile/username`)
+                        );
+
+                        teacherName = usernameSnapshot.exists()
+                            ? String(usernameSnapshot.val())
+                            : teacherUid;
+                    }
+
+                    return {
+
+                        teacherUid,
+
+                        teacherName,
+
+                        examData: examSnapshot.exists()
+                            ? examSnapshot.val()
+                            : {}
+
+                    };
+                })
+            );
+
+            if (disposed) return;
+
+            batchResults.forEach(({
+                teacherUid,
+                teacherName,
+                examData
+            }) => {
+
+                Object.entries(examData || {}).forEach(
+                    ([examId, exam]) => {
+
+                        if (
+                            !exam ||
+                            typeof exam !== "object"
+                        ) {
+                            return;
+                        }
+
+                        result.push({
+                            ...exam,
+                            examId,
+                            teacherUid,
+                            teacherName
+                        });
+                    }
+                );
+            });
+        }
+
+        exams = result.sort((a, b) =>
+
+            String(
+                b.updated_at || b.created_at || ""
+            ).localeCompare(
+                String(
+                    a.updated_at || a.created_at || ""
+                )
+            )
+        );
+
+        updateFilters();
+
+        message.textContent = exams.length
+            ? ""
+            : "Chưa có đề thi trong hệ thống.";
+
         render();
-        return;
-      }
 
-      const teacherData = snapshot.val() || {};
-      const result = [];
-      Object.entries(teacherData).forEach(([teacherUid, teacher]) => {
-        const profile = teacher?.profile || {};
-        const examData = teacher?.kiemtra || {};
-        const teacherName = profile.fullName || profile.username || teacherUid;
-        Object.entries(examData).forEach(([examId, exam]) => {
-          if (!exam || typeof exam !== "object") return;
-          result.push({ ...exam, examId, teacherUid, teacherName });
-        });
-      });
-
-      exams = result.sort((a, b) =>
-        String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || ""))
-      );
-      updateFilters();
-      message.textContent = exams.length ? "" : "Chưa có đề thi trong hệ thống.";
-      render();
     } catch (error) {
-      console.error("Lỗi tải danh sách đề thi:", error);
-      if (!disposed) {
-        message.textContent = "Không tải được danh sách đề thi. " +
-          (error.message || "Vui lòng kiểm tra quyền đọc Firebase RTDB.");
-      }
+
+        console.error(
+            "Lỗi tải danh sách đề thi:",
+            error
+        );
+
+        if (!disposed) {
+
+            message.textContent =
+                "Không tải được danh sách đề thi. " +
+                (
+                    error.message ||
+                    "Vui lòng kiểm tra quyền đọc Firebase RTDB."
+                );
+        }
     }
-  }
+}
 
   const onChange = () => render();
   search.addEventListener("input", onChange);

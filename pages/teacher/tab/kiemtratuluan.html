@@ -4,7 +4,7 @@
   </div>
 
   <section class="bg-panel">
-    <div class="bg-panel-heading"><div><h3>Thông tin đề thi</h3><p>Nhập thông tin chung trước khi soạn từng câu hỏi.</p></div></div>
+    <div class="bg-panel-heading"><div><h3>I. Thông tin đề thi</h3><p>Nhập thông tin chung trước khi soạn từng câu hỏi.</p></div></div>
     <input type="hidden" id="ktId">
     <div class="bg-form-grid">
       <label class="bg-field"><span>Môn học</span><select id="ktMonHoc" required><option value="">-- Chọn môn học --</option></select></label>
@@ -20,29 +20,17 @@
     </div>
   </section>
 
-<!-- Vị trí hiển thị bộ nhập đề thi bằng AI -->
-  <div class="bg-editor-panel"></div>
   <input type="file" id="ktlImageFile" accept="image/*" hidden>
+  <input type="file" id="ktlAudioFile" accept="audio/mpeg,audio/mp3,.mp3,.m4a,.wav,.ogg" hidden>
+  <input type="file" id="ktlVideoFile" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden>
 
   <section class="bg-panel" id="ktTuLuanPanel">
     <div class="bg-panel-heading">
-      <div><h3>Nội dung từng câu tự luận</h3><p>Mỗi câu có trình soạn thảo riêng. Có thể dán từ Word, định dạng chữ, chèn ảnh, liên kết hoặc video YouTube.</p></div>
+      <div><h3>II. Nội dung từng câu tự luận</h3><p>Mỗi câu có trình soạn thảo riêng. Có thể dán từ Word, định dạng chữ, chèn ảnh, MP3, MP4, liên kết hoặc video YouTube.</p></div>
       <button type="button" class="bg-btn bg-btn-primary" id="ktAddEssay">+ Thêm câu tự luận</button>
     </div>
     <div id="ktEssayList" class="bg-media-list"></div>
   </section>
-
-  <!-- Các trường ẩn tương thích với bộ nhập Word hiện tại -->
-  <div hidden aria-hidden="true">
-    <input id="ktDiemTN" type="number" value="0">
-    <select id="ktExamType"><option value="multiple_choice" selected>Trắc nghiệm</option><option value="mixed">Tổng hợp</option></select>
-    <div id="ktNoiDung" contenteditable="true"></div>
-    <textarea id="ktMp3List"></textarea>
-    <textarea id="ktMp4List"></textarea>
-    <textarea id="ktYoutubeList"></textarea>
-  </div>
-
-  
 
   <div class="bg-form-actions ktl-main-actions">
     <button type="button" class="bg-btn bg-btn-primary" id="ktSubmit">+ Tạo đề tự luận</button>
@@ -80,6 +68,12 @@
 [data-teacher-kiemtratuluan] .ktl-content{min-height:180px;overflow-wrap:anywhere;background:#fff;border:1px solid #aebfd1;border-radius:8px;padding:14px;outline:none}
 [data-teacher-kiemtratuluan] .ktl-content:focus{border-color:#0756A5;box-shadow:0 0 0 2px rgba(7,86,165,.12)}
 [data-teacher-kiemtratuluan] .ktl-content img{max-width:100%;height:auto}
+[data-teacher-kiemtratuluan] .ktl-content video{display:block;width:min(100%,560px);max-width:100%;height:auto;margin:8px 0}
+[data-teacher-kiemtratuluan] .ktl-content audio{display:inline-block;max-width:100%;vertical-align:middle}
+[data-teacher-kiemtratuluan] .ktl-media-ui-wrap{position:relative;display:inline-flex;align-items:flex-start;gap:5px;max-width:100%;vertical-align:middle;margin:4px 4px 4px 0}
+[data-teacher-kiemtratuluan] .ktl-media-ui-wrap video{display:block}
+[data-teacher-kiemtratuluan] .ktl-media-delete{align-self:flex-start;border:0;border-radius:50%;width:23px;height:23px;padding:0;background:#c62828;color:#fff;font-weight:700;line-height:23px;cursor:pointer;flex:0 0 23px}
+[data-teacher-kiemtratuluan] .ktl-media-delete:hover{background:#a31515}
 [data-teacher-kiemtratuluan] .ktl-actions{display:flex;flex-wrap:nowrap;gap:6px;white-space:nowrap}
 [data-teacher-kiemtratuluan] .ktl-actions .bg-btn{white-space:nowrap}
 [data-teacher-kiemtratuluan] .ktl-remove{background:#c62828!important;border-color:#b71c1c!important;color:#fff!important}
@@ -105,32 +99,16 @@
 [data-teacher-kiemtratuluan] .kt-preview-paper td,[data-teacher-kiemtratuluan] .kt-preview-paper th{border:1px solid #888;padding:5px}
 @media(max-width:700px){[data-teacher-kiemtratuluan] .bg-panel{padding:11px}[data-teacher-kiemtratuluan] .kt-preview-modal{padding:6px}[data-teacher-kiemtratuluan] .kt-preview-dialog{padding:10px;max-height:96vh}[data-teacher-kiemtratuluan] .kt-preview-paper{padding:8px}}
 
-/* =========================================
-   MÀU NÚT VÀ CẢNH BÁO AI
-========================================= */
-
-/* Nút AI xử lý - màu cam */
-[data-teacher-kiemtratuluan] .kt-ai-process {
-  background: #f59e0b !important;
-  border-color: #d97706 !important;
-  color: #fff !important;
-  font-weight: 700;
-}
-
-[data-teacher-kiemtratuluan] .kt-ai-process:hover {
-  background: #d97706 !important;
-}
-
-/* Nút tạo đề tự luận - màu cam */
+/* Nút tạo đề tự luận */
 [data-teacher-kiemtratuluan] #ktSubmit {
-  background: #f59e0b !important;
-  border-color: #d97706 !important;
+  background: #0756A5 !important;
+  border-color: #0756A5 !important;
   color: #fff !important;
   font-weight: 700;
 }
 
 [data-teacher-kiemtratuluan] #ktSubmit:hover {
-  background: #d97706 !important;
+  background: #064785 !important;
 }
 
 /* Nút khóa toàn bộ - màu đỏ */
@@ -157,24 +135,6 @@
 [data-teacher-kiemtratuluan] .kt-delete:hover,
 [data-teacher-kiemtratuluan] .ktl-remove:hover {
   background: #b91c1c !important;
-}
-
-/* Trường bị AI cảnh báo thiếu hoặc sai dữ liệu */
-[data-teacher-kiemtratuluan] input.kt-ai-invalid,
-[data-teacher-kiemtratuluan] select.kt-ai-invalid,
-[data-teacher-kiemtratuluan] textarea.kt-ai-invalid {
-  background: #fff1f2 !important;
-  border: 2px solid #dc2626 !important;
-  color: #991b1b !important;
-  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.10);
-}
-
-/* Khi bấm vào trường đang bị cảnh báo */
-[data-teacher-kiemtratuluan] input.kt-ai-invalid:focus,
-[data-teacher-kiemtratuluan] select.kt-ai-invalid:focus,
-[data-teacher-kiemtratuluan] textarea.kt-ai-invalid:focus {
-  outline: 2px solid rgba(220, 38, 38, 0.20);
-  border-color: #b91c1c !important;
 }
 
 [data-teacher-kiemtratuluan] .ktl-content img.ktl-drive-selected {

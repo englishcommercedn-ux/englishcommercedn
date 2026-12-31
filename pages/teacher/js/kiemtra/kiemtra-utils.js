@@ -306,6 +306,17 @@ export function cleanHTML(html, options = {}) {
         continue;
       }
 
+      // URL Blob của bản xem trước không được lưu vào Firebase.
+      // Media Drive chỉ lưu fileId + metadata; URL phát được tạo lại khi mở đề.
+      if (
+        name === "src" &&
+        preserveDriveMedia &&
+        el.hasAttribute("data-drive-file-id")
+      ) {
+        el.removeAttribute(attr.name);
+        continue;
+      }
+
       // Kiểm tra URL.
       if (name === "src" || name === "href") {
         const value = attr.value.trim();
@@ -424,34 +435,4 @@ export function formatDateTime(value) {
 
 export function makeId(prefix = "item") {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
-}
-
-// =====================================================
-// VALIDATE HTTPS URL LIST
-// =====================================================
-
-export function validHttpsList(value, label) {
-  return String(value || "")
-    .split(/\r?\n/)
-    .map(x => x.trim())
-    .filter(Boolean)
-    .map(raw => {
-      let url;
-
-      try {
-        url = new URL(raw);
-      } catch {
-        throw new Error(
-          `${label}: liên kết không hợp lệ (${raw}).`
-        );
-      }
-
-      if (url.protocol !== "https:") {
-        throw new Error(
-          `${label}: chỉ chấp nhận liên kết HTTPS.`
-        );
-      }
-
-      return url.href;
-    });
 }

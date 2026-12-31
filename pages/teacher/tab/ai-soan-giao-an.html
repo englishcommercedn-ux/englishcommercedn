@@ -1,0 +1,199 @@
+
+<section class="teacher-ai-page" data-teacher-ai="media">
+  <style>
+    .tam-panel{margin-top:18px;padding:18px;border:1px solid #d9e5f2;border-radius:15px;background:#fff}
+    .tam-panel h3{margin:0 0 10px;color:#123b68}
+    .tam-muted{color:#64748b;font-size:13px;line-height:1.5}
+    .tam-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .tam-field{display:flex;flex-direction:column;gap:7px;margin:10px 0}
+    .tam-field label,.tam-field>span{font-size:14px;font-weight:650;color:#243b53}
+    .tam-field input,.tam-field select,.tam-field textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;font:inherit;background:#fff;color:#172b4d}
+    .tam-field textarea{min-height:150px;resize:vertical;line-height:1.55}
+    .tam-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+    .tam-btn{border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;background:#123f70;color:#fff}
+    .tam-btn.secondary{background:#e8f0f8;color:#17436d}
+    .tam-btn:disabled{opacity:.55;cursor:not-allowed}
+    .tam-status{margin-top:12px;padding:11px 13px;border-radius:9px;background:#f1f5f9;color:#334155;font-size:14px;white-space:pre-wrap}
+    .tam-status.error{background:#fff1f2;color:#b42318}
+    .tam-status.success{background:#ecfdf3;color:#067647}
+    .tam-player{display:block;width:100%;max-width:650px;margin-top:12px}
+    .tam-table-wrap{overflow-x:auto;margin-top:12px}
+    .tam-table{width:100%;border-collapse:collapse;min-width:850px;font-size:13px}
+    .tam-table th,.tam-table td{padding:10px 9px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:middle}
+    .tam-table th{background:#f3f7fb;color:#17436d;font-weight:750;white-space:nowrap}
+    .tam-file-name{font-weight:650;overflow-wrap:anywhere;min-width:180px}
+    .tam-table a{color:#145da0;font-weight:650;text-decoration:none;white-space:nowrap}
+    .tam-actions button{border:0;border-radius:7px;padding:7px 9px;margin:2px;background:#e8f0f8;color:#17436d;cursor:pointer;white-space:nowrap}
+    .tam-actions .tam-delete{background:#fff0f0;color:#b42318}
+    .tam-empty{text-align:center!important;color:#64748b;padding:24px!important}
+    .tam-preview-dialog{width:min(900px,94vw);max-width:94vw;border:0;border-radius:14px;padding:0;box-shadow:0 20px 60px #0f172a55}
+    .tam-preview-dialog::backdrop{background:#0f172a99}
+    .tam-preview-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 15px;border-bottom:1px solid #e2e8f0;color:#173b61}
+    .tam-preview-head button{border:0;border-radius:7px;padding:8px 12px;background:#e8f0f8;color:#17436d;cursor:pointer}
+    .tam-preview-body{padding:12px;background:#0f172a;text-align:center}
+    .tam-preview-body video{display:block;width:100%;max-height:70vh;background:#000}
+    .tam-preview-body audio{width:100%;margin:20px 0}
+    @media(max-width:700px){
+      .tam-grid{grid-template-columns:1fr}
+      .tam-panel{padding:14px}
+      .tam-field textarea{min-height:125px}
+    }
+  </style>
+
+  <div class="tai-hero tai-hero-lesson">
+    <div class="tai-hero-copy">
+      <span class="tai-eyebrow">TEACHING MEDIA STUDIO</span>
+      <h2>AI tạo Audio Mp3</h2>
+      <p>Tạo MP3 bằng VoiceHue, nghe thử rồi lưu Google Drive. Các file Word, PDF và MP4 được tạo bên ngoài và tải lên đúng thư mục dự án.</p>
+    </div>
+    <div class="tai-hero-mark" aria-hidden="true">♫</div>
+  </div>
+
+  <section class="tai-project-panel">
+    <div class="tai-section-heading">
+      <div>
+        <span class="tai-step">01</span>
+        <h3>Dự án môn học</h3>
+      </div>
+      <span class="tai-section-note">Chọn dự án đang thực hiện</span>
+    </div>
+
+    <div class="tai-project-controls">
+      <label class="tai-field">
+        <span>Dự án môn học</span>
+        <select data-project-select>
+          <option value="">Đang tải danh sách dự án...</option>
+        </select>
+      </label>
+
+      <button type="button" class="tai-btn tai-btn-secondary" data-project-refresh>
+        ↻ Làm mới
+      </button>
+
+      <button type="button" class="tai-btn tai-btn-primary" data-project-open-create>
+        ＋ Tạo dự án
+      </button>
+    </div>
+
+    <div class="tai-project-status" data-project-status>
+      Chọn hoặc tạo một dự án để bắt đầu.
+    </div>
+  </section>
+
+  <div data-ai-media-root>
+    <section class="tam-panel">
+      <h3>02 — Tạo MP3</h3>
+      <p class="tam-muted">
+        Nhập nội dung, chọn giọng đọc và tốc độ. Sau khi tạo, anh nghe thử trước khi bấm Lưu GG.
+        Giới hạn VoiceHue miễn phí: 5.000 ký tự/lần; 2.000 ký tự/ngày và 10.000 ký tự/tháng.
+      </p>
+
+      <label class="tam-field">
+  <span>Nội dung cần chuyển thành giọng nói</span>
+  <textarea data-media-text maxlength="5000"
+    placeholder="Nhập hoặc dán nội dung tiếng Anh tại đây..."></textarea>
+</label>
+
+<div class="tam-quota" data-media-quota>
+  Đang tải thông tin quota VoiceHue...
+</div>
+
+<label class="tam-field">
+  <span>Tên file MP3 lưu Google Drive</span>
+  <input type="text" data-media-filename
+    placeholder="Ví dụ: UNIT 1 - INTRODUCTION TO LOGISTICS - AUDIO 1.mp3">
+</label>
+
+      <div class="tam-grid">
+        <label class="tam-field">
+          <span>Giọng đọc</span>
+          <select data-media-voice>
+            <option value="vh-s3-engb-richard">UK Male — Richard</option>
+            <option value="vh-s3-engb-sophia">UK Female — Sophia</option>
+            <option value="vh-s3-en-sarah">US Female — Sarah</option>
+            <option value="vh-s3-en-ethan">US Male — Ethan</option>
+          </select>
+        </label>
+
+        <label class="tam-field">
+          <span>Tốc độ đọc: <b data-media-speed-value>0.95</b></span>
+          <input data-media-speed type="range" min="0.5" max="2" step="0.05" value="0.95">
+        </label>
+      </div>
+
+      <div class="tam-actions">
+        <button type="button" class="tam-btn" data-media-create-mp3>Tạo MP3</button>
+        <button type="button" class="tam-btn secondary" data-media-save-mp3 disabled>Lưu GG</button>
+      </div>
+
+      <audio class="tam-player" data-media-audio-preview controls hidden></audio>
+    </section>
+
+    <section class="tam-panel">
+      <h3>03 — Upload file lưu Google Drive</h3>
+      <p class="tam-muted">
+        MP4 được tạo bên ngoài rồi tải lên tại đây.
+        MP3/M4A/WAV tự vào audio; MP4/MOV/WEBM tự vào video.
+        Với Word/PDF, chọn thư mục lưu trước khi upload.
+      </p>
+
+      <div class="tam-grid">
+        <label class="tam-field">
+          <span>Thư mục lưu Word/PDF</span>
+          <select data-media-doc-category>
+            <option value="lesson">lesson — Bài giảng</option>
+            <option value="exercise">exercise — Bài tập</option>
+            <option value="fourskill">fourskill — 4 kỹ năng</option>
+          </select>
+        </label>
+
+        <div class="tam-field">
+          <span>Chọn file từ máy tính</span>
+          <button type="button" class="tam-btn" data-media-upload-pick>↑ UP file lưu GG</button>
+          <input data-media-files type="file" multiple accept=".doc,.docx,.pdf,.mp3,.m4a,.wav,.mp4,.mov,.webm" hidden>
+        </div>
+      </div>
+
+      <div class="tam-muted" data-media-file-info>Chưa chọn tệp.</div>
+      <div class="tam-status" data-media-status role="status">
+        Chọn dự án trước khi tạo MP3 hoặc upload file.
+      </div>
+    </section>
+
+    <section class="tam-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+          <h3 style="margin-bottom:4px">04 — Kho học liệu của dự án</h3>
+          <p class="tam-muted" style="margin:0">
+            Tất cả Word, PDF, MP3 và MP4 được hiển thị chung.
+            Upload trùng tên trong cùng thư mục sẽ ghi đè và giữ nguyên File ID.
+          </p>
+        </div>
+
+        <button type="button" class="tam-btn secondary" data-media-refresh>
+          ↻ Làm mới danh sách
+        </button>
+      </div>
+
+      <div class="tam-table-wrap">
+        <table class="tam-table">
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Tên dự án</th>
+              <th>Tên file</th>
+              <th>Loại</th>
+              <th>Link GG</th>
+              <th>Hành động</th>
+            </tr>
+          </thead>
+          <tbody data-media-file-list>
+            <tr>
+              <td colspan="6" class="tam-empty">Chọn dự án để xem file.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>

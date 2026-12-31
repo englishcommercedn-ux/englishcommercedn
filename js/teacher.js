@@ -6,7 +6,7 @@ import { resolveMediaUrl } from "../scripts/mediaService.js";
 const DEFAULT_AVATAR = "GV";
 const DEFAULT_HEADER = {
     tieuDe: "CHƯƠNG TRÌNH MÔN HỌC TIẾNG ANH",
-    tenNganh: "NGÀNH CHẾ BIẾN MÓN ĂN",
+    tenNganh: "LOGISTICS & SUPPLY CHAIN",
     slogan: "Program Editor: Nguyễn Huỳnh Ngọc Thanh – Trần Thị Ngọc Dư"
 };
 

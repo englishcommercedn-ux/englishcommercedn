@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thanh toán tài khoản giáo viên - Englishcommercedn</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#eef4fb;font-family:Arial,sans-serif;color:#172033;min-height:100vh;display:grid;place-items:center;padding:20px}
+    .payment-shell{width:min(560px,100%);background:#fff;border:1px solid #d8e2ef;border-radius:18px;padding:26px;box-shadow:0 12px 35px #123b7014}
+    h1{font-size:23px;margin:0 0 8px;color:#123b70}.sub{color:#64748b;line-height:1.5;margin:0 0 20px}
+    .notice{background:#fff7e6;border:1px solid #f4d28b;border-radius:10px;padding:13px;color:#854d0e;line-height:1.5;margin-bottom:18px}
+    .qr{display:grid;place-items:center;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:16px;margin:15px 0}.qr{width:100%;min-height:300px}.qr img{display:block;width:min(100%,560px);max-width:560px;max-height:720px;object-fit:contain;image-rendering:auto}.qr[hidden]{display:none}
+    .details{display:grid;gap:10px;margin:18px 0}.detail{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #e2e8f0;padding-bottom:9px}.detail span:first-child{color:#64748b}.detail strong{text-align:right;overflow-wrap:anywhere}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.actions button{border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer}.primary{background:#123b70;color:#fff}.secondary{background:#e2e8f0;color:#172033}
+    #paymentMessage{background:#f1f5f9;padding:12px;border-radius:9px;line-height:1.5;color:#334155;font-size:14px}
+    @media(max-width:480px){.payment-shell{padding:20px}.detail{display:grid;gap:4px}.detail strong{text-align:left}}
+  </style>
+</head>
+<body>
+  <main class="payment-shell" data-teacher-payment>
+    <h1>💳 TÀI KHOẢN CẦN THANH TOÁN</h1>
+    <p class="sub">Englishcommercedn – Gói sử dụng 1 năm (365 ngày).</p>
+    <div class="notice">Thời gian dùng thử miễn phí của tài khoản đã kết thúc. Vui lòng thanh toán để tiếp tục sử dụng các chức năng giáo viên.</div>
+    <div class="qr" data-role="qr-wrap" hidden><img data-role="qr-image" alt="QR thanh toán do Admin cung cấp"></div>
+    <div class="details">
+      <div class="detail"><span>Ngân hàng</span><strong data-role="bank">—</strong></div>
+      <div class="detail"><span>Số tài khoản</span><strong data-role="account">—</strong></div>
+      <div class="detail"><span>Chủ tài khoản</span><strong data-role="holder">—</strong></div>
+      <div class="detail"><span>Số tiền</span><strong data-role="amount">—</strong></div>
+      <div class="detail"><span>Nội dung chuyển khoản</span><strong data-role="content">—</strong></div>
+      <div class="detail"><span>Tài khoản</span><strong data-role="username">—</strong></div>
+      <div class="detail"><span>Hạn dùng thử kết thúc</span><strong data-role="expired">—</strong></div>
+    </div>
+    <div id="paymentMessage" data-role="message">Đang tải...</div>
+    <div class="actions">
+      <button type="button" class="primary" data-role="refresh">Kiểm tra lại trạng thái</button>
+      <button type="button" class="secondary" data-role="logout">Đăng xuất</button>
+    </div>
+  </main>
+  <script type="module" src="../js/teacherAuth.js"></script>
+  <script type="module" src="../js/teacherPayment.js"></script>
+</body>
+</html>

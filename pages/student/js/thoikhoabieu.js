@@ -1,9 +1,6 @@
 
 import { auth, db } from "../../../scripts/firebaseConfig.js";
-import {
-    ref,
-    get
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { ref, get, query, orderByChild, equalTo} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 const DAYS = [
     ["t2", "T2"],

@@ -1,6 +1,6 @@
 import { auth, db } from "../../../scripts/firebaseConfig.js";
 import { requireRole } from "../../../scripts/authService.js";
-import { ref, get } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { ref, get, query, orderByChild, equalTo} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 export async function initXemDiem(container) {
   const root = container.matches?.("[data-teacher-xemdiem]")
@@ -70,7 +70,7 @@ export async function initXemDiem(container) {
   }
 
   async function loadStudents() {
-    const snap = await get(ref(db, "users/student"));
+    const snap = await get(query(ref(db, "users/student"),orderByChild("status"), equalTo("active")));
     const accounts = snap.exists() ? snap.val() || {} : {};
     const loaded = await Promise.all(Object.entries(accounts).map(async ([studentUid, account]) => {
       if (account?.role !== "student" || account?.status !== "active") return null;
@@ -84,87 +84,59 @@ export async function initXemDiem(container) {
   }
 
   
+
 async function loadScores() {
-  // 1. Đọc điểm thường xuyên và điểm kiểm tra.
-  const [txSnap, subSnap] = await Promise.all([
+  // 1. Đọc điểm thường xuyên, điểm kiểm tra và chỉ mục điểm vấn đáp.
+  const [txSnap, subSnap, oralIndexSnap] = await Promise.all([
     get(ref(db, `teacher/${uid}/diemtx`)),
-    get(ref(db, `examSubmissions/${uid}`))
+    get(ref(db, `examSubmissions/${uid}`)),
+    get(ref(db, `oralGradeIndex/${uid}`))
   ]);
 
   txRecords = txSnap.exists() ? txSnap.val() || {} : {};
   submissions = subSnap.exists() ? subSnap.val() || {} : {};
- 
 
-  // 2. Đọc điểm vấn đáp theo từng khóa cụ thể.
-  // Không đọc toàn bộ studentExam/{studentUid}.
+  // 2. Chuẩn hóa dữ liệu oralGradeIndex về cấu trúc
+  // mà collectScoreData() hiện tại đang sử dụng.
   oralRecords = {};
 
-  const subjectIds = Object.keys(subjectNames || {});
-  const termIds = Object.keys(termNames || {});
+  const indexStudents = oralIndexSnap.exists()
+    ? oralIndexSnap.val() || {}
+    : {};
 
-  const oralTasks = [];
+  for (const [studentUid, studentRecords] of Object.entries(indexStudents)) {
+    if (!studentRecords || typeof studentRecords !== "object") continue;
 
-  for (const student of students) {
-    for (const subjectId of subjectIds) {
-      for (const termId of termIds) {
-        const recordKey =
-          `oral__t_${uid}__m_${subjectId}__k_${termId}`;
+    for (const [recordKey, record] of Object.entries(studentRecords)) {
+      if (!record || typeof record !== "object") continue;
 
-        const path = `studentExam/${student.uid}/${recordKey}`;
-
-        oralTasks.push({
-          studentUid: student.uid,
-          recordKey,
-          path
-        });
-      }
-    }
-  }
-
-  // Giới hạn số yêu cầu đồng thời để tránh tạo quá nhiều request.
-  const batchSize = 20;
-
-  for (let i = 0; i < oralTasks.length; i += batchSize) {
-    const batch = oralTasks.slice(i, i + batchSize);
-
-    const results = await Promise.all(batch.map(async task => {
-      try {
-        const snap = await get(ref(db, task.path));
-
-        if (!snap.exists()) return null;
-
-        return {
-          ...task,
-          record: snap.val()
-        };
-      } catch (error) {
-        console.warn(
-          "[XEM DIEM] Không đọc được bản ghi vấn đáp:",
-          task.path,
-          error
-        );
-        return null;
-      }
-    }));
-
-    for (const result of results) {
-      if (!result || !result.record ||
-          typeof result.record !== "object") continue;
-
-      const record = result.record;
-
-      // Chỉ nhận bản ghi thuộc đúng giáo viên đang đăng nhập.
+      // Chỉ nhận bản ghi thuộc đúng giáo viên hiện tại.
       if (record.teacherUid !== uid) continue;
 
-      oralRecords[`${result.studentUid}__${result.recordKey}`] = {
-        ...record,
-        studentUid: result.studentUid,
-        recordKey: result.recordKey
+      const actualStudentUid = String(record.studentUid || studentUid);
+
+      oralRecords[`${actualStudentUid}__${record.recordKey || recordKey}`] = {
+        studentUid: actualStudentUid,
+        recordKey: record.recordKey || recordKey,
+
+        // Chuẩn hóa tên trường từ oralGradeIndex.
+        classId: String(record.classId || ""),
+        monhoc: String(record.subjectId || ""),
+        kythi: String(record.termId || ""),
+
+        status: record.status || "",
+        grade: {
+          score: record.score,
+          maxScore: record.maxScore,
+          gradedAt: record.gradedAt
+        },
+
+        completedAt: record.completedAt || null
       };
     }
   }
-  
 }
+
 
 
   function termName(termId, fallback = "") {

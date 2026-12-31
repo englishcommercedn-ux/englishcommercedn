@@ -9,7 +9,7 @@ import { loadTeacherExams, loadTeacherExam, loadTeacherAnswerKey, saveTeacherExa
 import { createExamStatus } from "./kiemtra/kiemtra-status.js";
 import { createExamList } from "./kiemtra/kiemtra-list.js";
 import { createExamPreview } from "./kiemtra/kiemtra-preview.js";
-import { createExamAIImporter } from "./kiemtra/kiemtra-ai.js";
+
 
 export async function initKiemTra(container) {
   const root = container.matches?.("[data-teacher-kiemtra]") ? container : container.querySelector("[data-teacher-kiemtra]");
@@ -126,24 +126,10 @@ function updateAnswerMarkWarnings() {
     uid = user.uid;
     await loadCatalogs();
 
-    // Khởi tạo trình biên tập đề thi trước để AI có thể đưa
+    
     // nội dung trắc nghiệm và từng câu tự luận vào đúng vùng.
     editor = createExamEditor({ root, $, listen, toast });
-
-    // Khởi tạo chức năng AI nhập đề thi từ Word.
-    // AI chỉ trích xuất và điền form, không tự lưu Firebase.
-    const aiImporter = createExamAIImporter({
-      root,
-      auth,
-      catalogs,
-      getCatalogs: () => catalogs,
-      getExams: () => exams,
-      editor,
-      apiBaseUrl: root.dataset.aiApiUrl,
-      toast
-    });
-
-    cleanups.push(() => aiImporter.destroy());
+   
     form = createExamForm({ $, editor, catalogs, toast });
     preview = createExamPreview({ uid, $, listen, toast, editor });
     list = createExamList({

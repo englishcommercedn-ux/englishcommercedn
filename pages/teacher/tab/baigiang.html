@@ -9,7 +9,7 @@
 
   <section class="bg-panel">
     <div class="bg-panel-heading">
-      <h3>Thông tin bài giảng</h3>
+      <h3>I. Thông tin bài giảng</h3>
       <span class="bg-id-badge">ID: <b id="bgId">Tự động</b></span>
     </div>
 
@@ -43,7 +43,7 @@
   <section class="bg-panel">
     <div class="bg-panel-heading">
       <div>
-        <h3>Tài liệu và đa phương tiện</h3>
+        <h3>II. Tài liệu và đa phương tiện</h3>
         <p>Thêm một hoặc nhiều đường dẫn cho từng loại tài liệu</p>
       </div>
     </div>
@@ -52,7 +52,7 @@
       <div class="bg-media-group" data-media-group="mp3">
         <div class="bg-media-heading">
           <label><span>🎧</span> Tài liệu MP3</label>
-          <button type="button" class="bg-add-media" data-add-media="mp3">＋ Thêm link</button>
+          <button type="button" class="bg-add-media" data-add-media="mp3">＋ Thêm file</button>
         </div>
         <div class="bg-media-list" id="bgMp3List"></div>
       </div>
@@ -60,7 +60,7 @@
       <div class="bg-media-group" data-media-group="mp4">
         <div class="bg-media-heading">
           <label><span>🎬</span> Video MP4</label>
-          <button type="button" class="bg-add-media" data-add-media="mp4">＋ Thêm link</button>
+          <button type="button" class="bg-add-media" data-add-media="mp4">＋ Thêm file</button>
         </div>
         <div class="bg-media-list" id="bgMp4List"></div>
       </div>
@@ -78,8 +78,11 @@
   <section class="bg-panel bg-editor-panel">
     <div class="bg-panel-heading">
       <div>
-        <h3>Nội dung bài giảng</h3>
-        <p>Có thể sao chép và dán nội dung trực tiếp từ Microsoft Word</p>
+        <h3>III. Nội dung bài giảng</h3>
+        <p> 💡 Có thể dùng các hình thức :</p>
+        <p>1. Gõ trực tiếp hoặc Copy và dán nội dung từ Microsoft Word</p>
+	<p>2. [Chèn file tài liệu] : upload file trực tiếp</p>
+	<p>3. [Chèn FlipHTML5]     : dán link FlipHTML5</p>
       </div>
     </div>
 
@@ -90,9 +93,17 @@
     </div>
 
     <div class="bg-editor-toolbar">
-      <button type="button" id="bgInsertLink">🔗 Chèn link tài liệu</button>
-      <button type="button" id="bgPreview">👁️ Preview bài giảng</button>
-    </div>
+  <button type="button" id="bgInsertFile">📎 Chèn file tài liệu</button>
+  <button type="button" id="bgInsertFlip">📖 Chèn FlipHTML5</button>
+  <button type="button" id="bgPreview">👁️ Preview bài giảng</button>
+
+  <input
+    type="file"
+    id="bgDocumentFile"
+    accept=".docx,.pdf,.jpg,.jpeg,.png,.webp,.gif"
+    hidden
+  >
+</div>
 
     <div
       id="bgNoiDung"
@@ -138,34 +149,7 @@
 
   <div id="bgToast" class="bg-toast" role="status"></div>
 
-  <!-- Hộp thoại chèn link -->
-  <div class="bg-modal" id="bgLinkModal" hidden>
-    <div class="bg-modal-backdrop" data-close-modal></div>
-    <div class="bg-modal-dialog bg-link-dialog">
-      <div class="bg-modal-header">
-        <h3>Chèn link tài liệu</h3>
-        <button type="button" class="bg-modal-close" data-close-modal>×</button>
-      </div>
-      <div class="bg-modal-body">
-        <label for="bgLinkTitle">Tên tài liệu</label>
-        <input id="bgLinkTitle" type="text" placeholder="Ví dụ: Bài 1 - Giới thiệu">
-
-        <label for="bgLinkUrl">Đường dẫn tài liệu *</label>
-        <input id="bgLinkUrl" type="url" placeholder="Dán link Google Drive, Slides, PPTX, FlipHTML5, HTML...">
-
-        <p class="bg-modal-help">
-          Hỗ trợ Google Drive PDF, Google Slides, PPTX, FlipHTML5 và trang HTML.
-          Tài liệu sẽ được chèn tại vị trí con trỏ trong nội dung.
-        </p>
-      </div>
-      <div class="bg-modal-actions">
-        <button type="button" class="bg-btn bg-btn-light" data-close-modal>Hủy</button>
-        <button type="button" class="bg-btn bg-btn-primary" id="bgConfirmLink">Chèn vào bài giảng</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Preview toàn màn hình -->
+    <!-- Preview toàn màn hình -->
   <div class="bg-preview-modal" id="bgPreviewModal" hidden>
     <div class="bg-preview-topbar">
       <div>

@@ -1,6 +1,6 @@
 import { auth, db } from "../../scripts/firebaseConfig.js";
 import { uploadChatAttachment, getChatAttachmentBlob } from "../../scripts/googleDriveService.js";
-import { get, onValue, ref, set } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { get, onValue, ref, set, query, orderByChild, equalTo} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 const CHAT_API = "https://englishcommercedn-chat-api.englishcommercedn.workers.dev";
 const MEDIA_API = "https://englishcommercedn-media-api.englishcommercedn.workers.dev";
@@ -386,7 +386,7 @@ function showEmpty(root, title, text) {
 }
 
 async function loadStudentTeachers() {
-  const accountsSnap = await get(ref(db, "users/teacher"));
+  const accountsSnap = await get(query(ref(db, "users/teacher"),orderByChild("status"),equalTo("active")));
   const accounts = accountsSnap.exists() ? accountsSnap.val() : {};
   const candidates = Object.entries(accounts || {}).filter(([uid, account]) =>
     /^[A-Za-z0-9_-]{1,128}$/.test(uid) &&
@@ -464,9 +464,12 @@ export async function initChat(container, role) {
   const attachmentPending = new Map();
   const attachmentBlobUrls = new Set();
   let chatDisposed = false;
-  let jaasScriptPromise = null;
-  let jaasMeetingApi = null;
+  let livekitScriptPromise = null;
+  let livekitRoom = null;
   let closingMeetingLocally = false;
+  const meetingAttentionState = new Map();
+  let meetingAttentionUnread = 0;
+  let lastMeetingVisibility = document.visibilityState;
 
   // Tín hiệu RTDB dùng WebSocket để báo có tin nhắn mới.
   // Nội dung tin vẫn được đọc từ Firestore thông qua Chat Worker.
@@ -843,10 +846,20 @@ export async function initChat(container, role) {
   }
 
   function getMeetingPayload() {
-    const payload = { role };
-    if (role === "teacher" && state.group?.classId) payload.classId = state.group.classId;
-    return payload;
+  const payload = { role };
+
+  if (role === "teacher") {
+    const selectedClassId = String(select?.value || "").trim();
+
+    if (state.mode === "group" && selectedClassId) {
+      payload.classId = selectedClassId;
+    } else if (state.group?.classId) {
+      payload.classId = state.group.classId;
+    }
   }
+
+  return payload;
+}
 
   
 function setMeetingControls() {
@@ -859,7 +872,8 @@ function setMeetingControls() {
 
   const canJoin =
   active &&
-  role === "student";
+  state.meeting?.provider === "livekit" &&
+  (role === "student" || isMeetingOwner);
 
   if (meetingStartButton) {
     meetingStartButton.hidden =
@@ -872,7 +886,7 @@ function setMeetingControls() {
 
   if (meetingEndButton) {
     meetingEndButton.hidden =
-      !inGroup || !isMeetingOwner || !active;
+      !inGroup || !isMeetingOwner || !active || state.meeting?.provider !== "livekit";
   }
 
   if (!inGroup && meetingPanel) meetingPanel.hidden = true;
@@ -886,131 +900,423 @@ function setMeetingControls() {
       return;
     }
     try {
-      const data = await chatApi("/chat/groups/meeting/status", getMeetingPayload());
+      const data = await chatApi("/chat/groups/livekit/meeting/status", getMeetingPayload());
       	const meeting = data.meeting || {};
 
 	state.meeting = {
   	active: Boolean(meeting.active),
-  	roomSlug: meeting.roomSlug || "",
+  	roomSlug: meeting.roomName || "",
+  	roomName: meeting.roomName || "",
+  	provider: meeting.active ? "livekit" : "",
   	startedAt: meeting.startedAt || null,
   	startedBy: meeting.startedBy || ""
 	};
 
-setMeetingControls();
       setMeetingControls();
       const label = el(root, "[data-chat-meeting-label]");
       const subtitle = el(root, "[data-chat-meeting-subtitle]");
       if (label) label.textContent = state.meeting.active ? "Cuộc họp lớp đang mở" : "Phòng họp trực tuyến";
       if (subtitle) subtitle.textContent = state.meeting.active
-        ? "Đang diễn ra · Không ghi hình, không ghi âm"
-        : "Họp nhóm lớp · Không ghi hình";
+        ? "Đang diễn ra · LiveKit · Không ghi hình"
+        : "Họp nhóm lớp · LiveKit · Không ghi hình";
     } catch (error) {
       console.warn("Không đọc được trạng thái họp lớp:", error);
       setMeetingControls();
     }
   }
 
-  async function loadJaasExternalApi(appId) {
-    if (window.JitsiMeetExternalAPI) return window.JitsiMeetExternalAPI;
-    if (jaasScriptPromise) return jaasScriptPromise;
-    jaasScriptPromise = new Promise((resolve, reject) => {
-      const existing = document.querySelector("script[data-ecdn-jaas-api]");
+  async function loadLiveKitClient() {
+    if (window.LivekitClient?.Room) return window.LivekitClient;
+    if (livekitScriptPromise) return livekitScriptPromise;
+    livekitScriptPromise = new Promise((resolve, reject) => {
+      const existing = document.querySelector("script[data-ecdn-livekit-sdk]");
       const script = existing || document.createElement("script");
       const finish = () => {
-        if (window.JitsiMeetExternalAPI) resolve(window.JitsiMeetExternalAPI);
-        else reject(new Error("Không tải được thư viện họp JaaS."));
+        if (window.LivekitClient?.Room) resolve(window.LivekitClient);
+        else reject(new Error("Không tải được thư viện LiveKit.") );
       };
       script.addEventListener("load", finish, { once: true });
-      script.addEventListener("error", () => reject(new Error("Không kết nối được JaaS.")), { once: true });
+      script.addEventListener("error", () => reject(new Error("Không kết nối được thư viện LiveKit.")), { once: true });
       if (!existing) {
-        script.src = `https://8x8.vc/${encodeURIComponent(appId)}/external_api.js`;
+        script.src = "https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js";
         script.async = true;
-        script.dataset.ecdnJaasApi = "true";
+        script.dataset.ecdnLivekitSdk = "true";
         document.head.appendChild(script);
-      } else if (window.JitsiMeetExternalAPI) {
-        finish();
-      }
+      } else if (window.LivekitClient?.Room) finish();
     }).finally(() => {
-      if (!window.JitsiMeetExternalAPI) jaasScriptPromise = null;
+      if (!window.LivekitClient?.Room) livekitScriptPromise = null;
     });
-    return jaasScriptPromise;
+    return livekitScriptPromise;
   }
 
-  function closeLocalMeeting() {
+  function makeLiveKitTile(identity, participant = null, isLocal = false) {
+    const tile = document.createElement("div");
+    tile.className = "ec-chat-livekit-tile";
+    tile.dataset.participant = identity;
+    const media = document.createElement("div");
+    media.className = "ec-chat-livekit-media";
+    const label = document.createElement("span");
+    label.className = "ec-chat-livekit-name";
+    const displayName = participant?.name || participant?.identity || identity || "Thành viên";
+    label.textContent = `${displayName}${isLocal ? " (Bạn)" : ""}`;
+    tile.append(media, label);
+    meetingFrame?.appendChild(tile);
+    return { tile, media };
+  }
+
+  function ensureLiveKitParticipantTile(participant, isLocal = false) {
+    if (!meetingFrame || !participant) return null;
+    const identity = participant.identity || (isLocal ? "local" : "participant");
+    let tile = meetingFrame.querySelector(`[data-participant="${CSS.escape(identity)}"]`);
+    if (!tile) return makeLiveKitTile(identity, participant, isLocal);
+    const label = tile.querySelector(".ec-chat-livekit-name");
+    if (label) {
+      const displayName = participant.name || participant.identity || "Thành viên";
+      label.textContent = `${displayName}${isLocal ? " (Bạn)" : ""}`;
+    }
+    return { tile, media: tile.querySelector(".ec-chat-livekit-media") };
+  }
+
+  function attachLiveKitTrack(track, participant, isLocal = false) {
+    if (!meetingFrame || !track) return;
+    const identity = participant?.identity || (isLocal ? "Bạn" : "Thành viên");
+    const participantTile = ensureLiveKitParticipantTile(participant, isLocal);
+    const { media } = participantTile || {};
+    if (!media) return;
+    const trackSid = track.sid || "";
+    if (trackSid && media.querySelector(`[data-track-sid="${CSS.escape(trackSid)}"]`)) return;
+    const element = track.attach();
+    if (element.tagName === "VIDEO") {
+      element.autoplay = true;
+      element.playsInline = true;
+      element.muted = Boolean(isLocal);
+    } else {
+      element.autoplay = true;
+      element.controls = false;
+    }
+    element.dataset.trackSid = track.sid || "";
+    media.appendChild(element);
+  }
+
+  function removeLiveKitTrack(track) {
+    if (!meetingFrame || !track) return;
+    try {
+      for (const element of track.detach()) element.remove();
+    } catch (error) {
+      console.warn("Không thể gỡ media track LiveKit:", error);
+    }
+    for (const tile of meetingFrame.querySelectorAll(".ec-chat-livekit-tile")) {
+      const media = tile.querySelector(".ec-chat-livekit-media");
+      if (media && !media.children.length) tile.remove();
+    }
+  }
+
+  function buildLiveKitControls(room, sdk) {
+    if (!meetingFrame) return;
+    const bar = document.createElement("div");
+    bar.className = "ec-chat-livekit-controls";
+    const makeButton = (label, action, title) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ec-chat-livekit-control";
+      button.textContent = label;
+      button.title = title || label;
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try { await action(button); }
+        catch (error) { setNotice(root, error.message || "Không thể thay đổi thiết bị họp.", "error"); }
+        finally { button.disabled = false; }
+      });
+      bar.appendChild(button);
+      return button;
+    };
+    let micOn = false;
+    // Join with media off; participants can enable devices after entering.
+    // A missing/blocked camera must not prevent joining the meeting.
+    let cameraOn = false;
+    let screenOn = false;
+    makeButton("Bật mic", async button => {
+      const next = !micOn;
+      await room.localParticipant.setMicrophoneEnabled(next);
+      micOn = next;
+      button.textContent = micOn ? "Tắt mic" : "Bật mic";
+    });
+    makeButton("Bật camera", async button => {
+      const next = !cameraOn;
+      await room.localParticipant.setCameraEnabled(next);
+      cameraOn = next;
+      button.textContent = cameraOn ? "Tắt camera" : "Bật camera";
+    });
+    makeButton("Chia sẻ màn hình", async button => {
+      screenOn = !screenOn;
+      await room.localParticipant.setScreenShareEnabled(screenOn);
+      button.textContent = screenOn ? "Dừng chia sẻ" : "Chia sẻ màn hình";
+    });
+    makeButton("Rời phòng", async () => {
+      await closeLocalMeeting();
+      setNotice(root, "Bạn đã rời phòng họp. Phòng vẫn mở cho các thành viên còn lại.");
+    });
+    meetingFrame.prepend(bar);
+  }
+
+  async function closeLocalMeeting() {
     if (closingMeetingLocally) return;
     closingMeetingLocally = true;
     try {
-      if (jaasMeetingApi) {
-        const api = jaasMeetingApi;
-        jaasMeetingApi = null;
-        api.dispose();
+      if (livekitRoom) {
+        const room = livekitRoom;
+        livekitRoom = null;
+        await room.disconnect();
       }
     } catch (error) {
-      console.warn("Đóng khung họp JaaS chưa hoàn tất:", error);
+      console.warn("Đóng phòng họp chưa hoàn tất:", error);
     }
     if (meetingFrame) meetingFrame.replaceChildren();
     if (meetingPanel) meetingPanel.hidden = true;
     closingMeetingLocally = false;
   }
 
+  function ensureMeetingAttentionPanel() {
+    if (!meetingFrame || role !== 'teacher') return null;
+    let panel = meetingFrame.querySelector('[data-chat-meeting-attention]');
+    if (!panel) {
+      panel = document.createElement('section');
+      panel.className = 'ec-chat-meeting-attention';
+      panel.dataset.chatMeetingAttention = 'true';
+      panel.setAttribute('aria-label', 'Giám sát trạng thái tab của sinh viên');
+      panel.hidden = true;
+
+      const header = document.createElement('div');
+      header.className = 'ec-chat-meeting-attention-head';
+      const title = document.createElement('strong');
+      title.textContent = 'Giám sát sinh viên';
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'ec-chat-meeting-attention-close';
+      close.textContent = 'Ẩn';
+      close.setAttribute('aria-label', 'Ẩn bảng giám sát');
+      close.addEventListener('click', () => {
+        panel.hidden = true;
+        const toggle = meetingFrame.querySelector('[data-chat-meeting-attention-toggle]');
+        toggle?.setAttribute('aria-expanded', 'false');
+      });
+      header.append(title, close);
+      const body = document.createElement('div');
+      body.className = 'ec-chat-meeting-attention-body';
+      panel.append(header, body);
+      meetingFrame.appendChild(panel);
+    }
+
+    let toggle = meetingFrame.querySelector('[data-chat-meeting-attention-toggle]');
+    if (!toggle) {
+      toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'ec-chat-meeting-attention-toggle';
+      toggle.dataset.chatMeetingAttentionToggle = 'true';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.innerHTML = '<span class="ec-chat-meeting-attention-dot" aria-hidden="true"></span><span class="ec-chat-meeting-attention-label">Giám sát</span><span class="ec-chat-meeting-attention-count" data-chat-meeting-attention-count>0</span>';
+      toggle.addEventListener('click', () => {
+        const opening = panel.hidden;
+        panel.hidden = !opening;
+        toggle.setAttribute('aria-expanded', String(opening));
+        if (opening) {
+          meetingAttentionUnread = 0;
+          updateMeetingAttentionToggle();
+        }
+      });
+      meetingFrame.appendChild(toggle);
+    }
+    return panel;
+  }
+
+  function updateMeetingAttentionToggle() {
+    if (!meetingFrame || role !== 'teacher') return;
+    const toggle = meetingFrame.querySelector('[data-chat-meeting-attention-toggle]');
+    const count = meetingFrame.querySelector('[data-chat-meeting-attention-count]');
+    if (!toggle || !count) return;
+    const awayCount = [...meetingAttentionState.values()].filter(item => item.away).length;
+    count.textContent = String(meetingAttentionUnread || awayCount);
+    toggle.classList.toggle('has-alert', awayCount > 0 || meetingAttentionUnread > 0);
+    toggle.title = awayCount ? `${awayCount} sinh viên đang rời tab` : 'Mở bảng giám sát sinh viên';
+  }
+
+  function renderMeetingAttention() {
+    const panel = ensureMeetingAttentionPanel();
+    if (!panel) return;
+    const body = panel.querySelector('.ec-chat-meeting-attention-body');
+    const entries = [...meetingAttentionState.values()];
+    const away = entries.filter(item => item.away);
+    body.replaceChildren();
+    const summary = document.createElement('div');
+    summary.className = 'ec-chat-meeting-attention-summary';
+    summary.textContent = away.length ? `${away.length} sinh viên đang rời tab họp` : (entries.length ? 'Tất cả sinh viên đã quay lại' : 'Chưa có cảnh báo chuyển tab');
+    body.appendChild(summary);
+    if (entries.length) {
+      const list = document.createElement('ul');
+      list.className = 'ec-chat-meeting-attention-list';
+      for (const item of entries) {
+        const li = document.createElement('li');
+        li.className = item.away ? 'is-away' : 'is-back';
+        const info = document.createElement('span');
+        info.className = 'ec-chat-meeting-attention-info';
+        const name = document.createElement('strong');
+        name.textContent = item.name;
+        const meta = document.createElement('small');
+        meta.textContent = `${item.count} lần rời tab · ${new Date(item.changedAt).toLocaleTimeString('vi-VN')}`;
+        info.append(name, meta);
+        const status = document.createElement('span');
+        status.className = 'ec-chat-meeting-attention-status';
+        status.textContent = item.away ? 'Đang rời tab' : 'Đã quay lại';
+        li.append(info, status);
+        list.appendChild(li);
+      }
+      body.appendChild(list);
+    }
+    panel.classList.toggle('has-alert', away.length > 0);
+    updateMeetingAttentionToggle();
+  }
+
+  function ensureMeetingAttentionStyles() {
+    if (document.getElementById('ec-chat-meeting-attention-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'ec-chat-meeting-attention-styles';
+    style.textContent = `
+      .ec-chat-meeting-attention-toggle{position:absolute;z-index:30;right:14px;top:14px;display:flex;align-items:center;gap:8px;border:1px solid rgba(148,163,184,.35);border-radius:999px;padding:9px 13px;background:rgba(15,23,42,.94);color:#fff;font:600 13px/1.2 inherit;box-shadow:0 5px 20px rgba(0,0,0,.22);cursor:pointer;backdrop-filter:blur(10px)}
+      .ec-chat-meeting-attention-toggle:hover{background:#1e293b}.ec-chat-meeting-attention-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+      .ec-chat-meeting-attention-toggle.has-alert .ec-chat-meeting-attention-dot{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.18);animation:ecChatAttentionPulse 1.2s infinite}
+      .ec-chat-meeting-attention-count{min-width:20px;height:20px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:#334155;color:#fff;font-size:11px}.has-alert .ec-chat-meeting-attention-count{background:#dc2626}
+      .ec-chat-meeting-attention{position:absolute;z-index:31;right:14px;top:58px;width:min(360px,calc(100% - 28px));max-height:min(390px,70%);overflow:auto;border:1px solid rgba(148,163,184,.3);border-radius:14px;background:rgba(15,23,42,.97);color:#f8fafc;box-shadow:0 16px 42px rgba(0,0,0,.35);backdrop-filter:blur(14px)}
+      .ec-chat-meeting-attention[hidden]{display:none!important}.ec-chat-meeting-attention-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid rgba(148,163,184,.2)}
+      .ec-chat-meeting-attention-close{border:0;border-radius:8px;padding:5px 9px;background:#334155;color:#e2e8f0;cursor:pointer}.ec-chat-meeting-attention-body{padding:12px 14px}.ec-chat-meeting-attention-summary{font-size:13px;font-weight:650;margin-bottom:9px;color:#cbd5e1}
+      .ec-chat-meeting-attention-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}.ec-chat-meeting-attention-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:9px;background:rgba(51,65,85,.55)}
+      .ec-chat-meeting-attention-info{display:grid;gap:3px;min-width:0}.ec-chat-meeting-attention-info strong{font-size:12px;overflow-wrap:anywhere}.ec-chat-meeting-attention-info small{font-size:10px;color:#94a3b8}.ec-chat-meeting-attention-status{flex:none;font-size:10px;font-weight:700;padding:5px 7px;border-radius:999px;background:rgba(34,197,94,.14);color:#86efac}.is-away .ec-chat-meeting-attention-status{background:rgba(239,68,68,.16);color:#fca5a5}
+      @keyframes ecChatAttentionPulse{50%{opacity:.45;transform:scale(.82)}}
+      @media(max-width:600px){.ec-chat-meeting-attention-toggle{right:8px;top:8px;padding:8px 10px}.ec-chat-meeting-attention{right:8px;top:50px;width:min(330px,calc(100% - 16px))}}
+    `;
+    document.head.appendChild(style);
+  }
+
+  async function publishMeetingTabState(away) {
+    const room = livekitRoom;
+    if (!room || room.state !== 'connected' || role !== 'student') return;
+    try {
+      const payload = {
+        type: 'ecdn-meeting-tab-state',
+        state: away ? 'away' : 'back',
+        at: Date.now()
+      };
+      await room.localParticipant.publishData(
+        new TextEncoder().encode(JSON.stringify(payload)),
+        { reliable: true }
+      );
+    } catch (error) {
+      console.warn('Không gửi được trạng thái tab họp qua LiveKit:', error);
+    }
+  }
+
+  function handleMeetingVisibilityChange() {
+    const next = document.visibilityState;
+    if (next === lastMeetingVisibility) return;
+    lastMeetingVisibility = next;
+    if (!livekitRoom || livekitRoom.state !== 'connected' || role !== 'student') return;
+    void publishMeetingTabState(next === 'hidden');
+  }
+
   async function joinGroupMeeting() {
     if (state.mode !== "group" || !state.group?.classId || !state.meeting?.active) return;
-    if (jaasMeetingApi) {
+    if (livekitRoom) {
       if (meetingPanel) meetingPanel.hidden = false;
       return;
     }
     if (meetingJoinButton) meetingJoinButton.disabled = true;
     setNotice(root, "Đang chuẩn bị phòng họp trực tuyến...");
     try {
-      const data = await chatApi("/chat/groups/meeting/token", getMeetingPayload());
+      const data = await chatApi("/chat/groups/livekit/meeting/token", getMeetingPayload());
       const meeting = data.meeting;
-      if (!meeting?.appId || !meeting?.roomName || !meeting?.jwt) {
-        throw new Error("Thông tin tham gia phòng họp không hợp lệ.");
+      if (!meeting?.serverUrl || !meeting?.roomName || !meeting?.token) {
+        throw new Error("Thông tin tham gia phòng LiveKit không hợp lệ.");
       }
-      const JitsiMeetExternalAPI = await loadJaasExternalApi(meeting.appId);
+      const sdk = await loadLiveKitClient();
       if (chatDisposed || state.mode !== "group" || !state.group?.classId) return;
       if (meetingPanel) meetingPanel.hidden = false;
       if (meetingFrame) meetingFrame.replaceChildren();
-      jaasMeetingApi = new JitsiMeetExternalAPI("8x8.vc", {
-        roomName: meeting.roomName,
-        parentNode: meetingFrame,
-        width: "100%",
-        height: "100%",
-        jwt: meeting.jwt,
-        lang: "vi",
-        userInfo: { displayName: meeting.displayName || (role === "teacher" ? "Giáo viên" : "Sinh viên") },
-        configOverwrite: {
-          startWithAudioMuted: true,
-          startWithVideoMuted: false,
-          disableDeepLinking: true,
-          prejoinConfig: { enabled: true }
-        },
-        interfaceConfigOverwrite: {
-          SHOW_JITSI_WATERMARK: false,
-          SHOW_BRAND_WATERMARK: false,
-          SHOW_POWERED_BY: false,
-          TOOLBAR_BUTTONS: [
-            "microphone", "camera", "desktop", "fullscreen",
-            "fodeviceselection", "hangup", "profile", "settings",
-            "raisehand", "videoquality", "filmstrip", "feedback",
-            "stats", "shortcuts", "tileview", "select-background"
-          ]
+      meetingAttentionState.clear();
+      meetingAttentionUnread = 0;
+      if (role === 'teacher') {
+        ensureMeetingAttentionStyles();
+        // Hiển thị nút ngay khi giáo viên vào phòng, không đợi cảnh báo đầu tiên.
+        ensureMeetingAttentionPanel();
+        updateMeetingAttentionToggle();
+        renderMeetingAttention();
+      }
+      const room = new sdk.Room({ adaptiveStream: true, dynacast: true });
+      livekitRoom = room;
+      room.on(sdk.RoomEvent.ParticipantConnected, participant => {
+        ensureLiveKitParticipantTile(participant, false);
+      });
+      room.on(sdk.RoomEvent.DataReceived, (payload, participant) => {
+        if (role !== 'teacher' || !participant) return;
+        try {
+          const message = JSON.parse(new TextDecoder().decode(payload));
+          if (message?.type !== 'ecdn-meeting-tab-state' || !['away', 'back'].includes(message.state)) return;
+          const identity = participant.identity || 'student';
+          const previous = meetingAttentionState.get(identity);
+          const item = {
+            name: participant.name || identity,
+            away: message.state === 'away',
+            count: (previous?.count || 0) + (message.state === 'away' && !previous?.away ? 1 : 0),
+            changedAt: Number.isFinite(message.at) ? message.at : Date.now()
+          };
+          meetingAttentionState.set(identity, item);
+          meetingAttentionUnread += 1;
+          renderMeetingAttention();
+          setNotice(root, item.away ? `${item.name} vừa rời tab họp.` : `${item.name} đã quay lại tab họp.`, item.away ? 'error' : 'success');
+        } catch (error) {
+          console.warn('Bỏ qua dữ liệu trạng thái tab không hợp lệ:', error);
         }
       });
-      const currentApi = jaasMeetingApi;
-      const handleLeft = () => {
-        if (jaasMeetingApi === currentApi) closeLocalMeeting();
-        setNotice(root, "Bạn đã rời phòng họp. Phòng vẫn mở cho các thành viên còn lại.");
-      };
-      currentApi.addEventListener("videoConferenceLeft", handleLeft);
-      currentApi.addEventListener("readyToClose", handleLeft);
-      currentApi.addEventListener("videoConferenceJoined", () => {
-        setNotice(root, "Đã tham gia cuộc họp lớp.", "success");
+      room.on(sdk.RoomEvent.TrackSubscribed, (track, publication, participant) => {
+        attachLiveKitTrack(track, participant, false);
       });
-      setNotice(root, "Đang kết nối phòng họp lớp...");
+      room.on(sdk.RoomEvent.TrackUnsubscribed, track => removeLiveKitTrack(track));
+      room.on(sdk.RoomEvent.ParticipantDisconnected, participant => {
+        const tile = meetingFrame?.querySelector(`[data-participant="${CSS.escape(participant.identity)}"]`);
+        tile?.remove();
+      });
+      room.on(sdk.RoomEvent.Disconnected, () => {
+        if (livekitRoom === room) {
+          livekitRoom = null;
+          if (!closingMeetingLocally) {
+            if (meetingFrame) meetingFrame.replaceChildren();
+            if (meetingPanel) meetingPanel.hidden = true;
+            setNotice(root, "Kết nối phòng họp đã kết thúc.");
+          }
+        }
+      });
+      await room.connect(meeting.serverUrl, meeting.token);
+      buildLiveKitControls(room, sdk);
+
+      // Render participant identity tiles even when their cameras are off.
+      ensureLiveKitParticipantTile(room.localParticipant, true);
+      for (const participant of room.remoteParticipants.values()) {
+        ensureLiveKitParticipantTile(participant, false);
+        for (const publication of participant.trackPublications.values()) {
+          // A teacher rejoining after reload must resubscribe to tracks already
+          // published by participants who were in the room before this client.
+          if (typeof publication.setSubscribed === "function" && !publication.isSubscribed) {
+            try { publication.setSubscribed(true); }
+            catch (error) { console.warn("Không thể đăng ký lại LiveKit track:", error); }
+          }
+          if (publication.track) attachLiveKitTrack(publication.track, participant, false);
+        }
+      }
+      for (const publication of room.localParticipant.trackPublications.values()) {
+        if (publication.track) attachLiveKitTrack(publication.track, room.localParticipant, true);
+      }
+      setNotice(root, "Đã tham gia cuộc họp lớp.", "success");
     } catch (error) {
-      closeLocalMeeting();
-      setNotice(root, error.message || "Không thể tham gia cuộc họp.", "error");
+      await closeLocalMeeting();
+      setNotice(root, error.message || "Không thể tham gia cuộc họp LiveKit.", "error");
     } finally {
       if (meetingJoinButton) meetingJoinButton.disabled = false;
     }
@@ -1020,19 +1326,20 @@ setMeetingControls();
     if (role !== "teacher" || state.mode !== "group" || !state.group?.classId) return;
     if (meetingStartButton) meetingStartButton.disabled = true;
     try {
-      const data = await chatApi("/chat/groups/meeting/start", getMeetingPayload());
-	state.meeting = {
-  	active: true,
-  	roomSlug: data.meeting?.roomSlug || "",
-  	startedAt: data.meeting?.startedAt || null,
-  	startedBy: data.meeting?.startedBy || state.uid
-	};
+      const data = await chatApi("/chat/groups/livekit/meeting/start", getMeetingPayload());
+      state.meeting = {
+        active: true,
+        roomSlug: data.meeting?.roomName || "",
+        roomName: data.meeting?.roomName || "",
+        provider: "livekit",
+        startedAt: data.meeting?.startedAt || null,
+        startedBy: data.meeting?.startedBy || state.uid
+      };
       setMeetingControls();
-
       await publishChatSignal(`meeting-start-${Date.now()}`);
       await joinGroupMeeting();
     } catch (error) {
-      setNotice(root, error.message || "Không thể bắt đầu cuộc họp.", "error");
+      setNotice(root, error.message || "Không thể bắt đầu cuộc họp LiveKit.", "error");
     } finally {
       if (meetingStartButton) meetingStartButton.disabled = false;
     }
@@ -1043,14 +1350,14 @@ setMeetingControls();
     if (!window.confirm("Kết thúc cuộc họp cho toàn bộ thành viên lớp?")) return;
     if (meetingEndButton) meetingEndButton.disabled = true;
     try {
-      await chatApi("/chat/groups/meeting/end", getMeetingPayload());
-      closeLocalMeeting();
-      state.meeting = { active: false, roomSlug: "", startedAt: null };
+      await chatApi("/chat/groups/livekit/meeting/end", getMeetingPayload());
+      await closeLocalMeeting();
+      state.meeting = { active: false, roomSlug: "", roomName: "", provider: "livekit", startedAt: null };
       setMeetingControls();
       await publishChatSignal(`meeting-end-${Date.now()}`);
       setNotice(root, "Đã kết thúc cuộc họp cho toàn bộ lớp.", "success");
     } catch (error) {
-      setNotice(root, error.message || "Không thể kết thúc cuộc họp.", "error");
+      setNotice(root, error.message || "Không thể kết thúc cuộc họp LiveKit.", "error");
     } finally {
       if (meetingEndButton) meetingEndButton.disabled = false;
     }
@@ -1665,6 +1972,7 @@ setMeetingControls();
 
   search.addEventListener("input", applySearch, { signal });
   document.addEventListener("visibilitychange", handleChatVisibilityChange, { signal });
+  document.addEventListener("visibilitychange", handleMeetingVisibilityChange, { signal });
   el(root, "[data-chat-refresh]").addEventListener("click", refreshMessages, { signal });
   el(root, "[data-chat-load-older]").addEventListener("click", loadOlderMessages, { signal });
 

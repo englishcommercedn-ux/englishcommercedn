@@ -9,6 +9,10 @@
     <link rel="stylesheet" href="../css/teacher.css">
     <link rel="stylesheet" href="../css/kynang.css">
     <link rel="stylesheet" href="../../ielts/css/ielts-shell.css">
+    <link rel="stylesheet" href="../css/teacher-ai.css">
+    <link rel="stylesheet" href="../css/teacher-ai-agent.css">
+    <link rel="stylesheet" href="../css/teacher-ai-agent-chat.css">
+    <link rel="stylesheet" href="../css/teacher-mobile-overrides.css">
 </head>
 
 <body>
@@ -194,7 +198,7 @@
 
             <button type="button"
                     data-tab-src="/pages/teacher/tab/cham4skill.html">
-                    <span>🖊️</span> Chấm bài 4 kỹ năng
+                    <span>🖊️</span> Chấm BT 4 kỹ năng
             </button>
 
 
@@ -210,6 +214,21 @@
 
                     </div>
                 </details>
+
+		<details class="teacher-menu-group" name="teacher-menu">
+    <summary>
+        <span class="teacher-group-icon">🛡️</span>
+        <span>Giám sát thi cử</span>
+    </summary>
+
+    <div class="teacher-submenu">
+        <button type="button"
+            data-tab-src="/pages/teacher/tab/kiemsoat.html">
+            <span>🛡️</span> Giám sát & liêm chính học thuật
+        </button>
+    </div>
+</details>
+
 <details class="teacher-menu-group" name="teacher-menu">
     <summary>
         <span class="teacher-group-icon">💬</span>
@@ -224,6 +243,24 @@
     </div>
 </details>
 
+<details class="teacher-menu-group" name="teacher-menu">
+    <summary>
+        <span class="teacher-group-icon">🤖</span>
+        <span>AI tạo học liệu</span>
+    </summary>
+    <div class="teacher-submenu">
+        <button type="button"
+            data-tab-src="/pages/teacher/tab/ai-soan-giao-an.html">
+            <span>📘</span> AI tạo MP3
+        </button>
+
+	<button type="button"
+            data-tab-src="/pages/teacher/tab/ai-tao-video.html">
+            <span>📘</span> AI tạo MP4
+        </button>
+        
+    </div>
+</details>
 
                 <!-- IELTS MODULE -->
                 <details class="teacher-menu-group" name="teacher-menu">
@@ -288,6 +325,91 @@
 
     </main>
 
+	<!-- TEACHER AI AGENT -->
+<button
+    type="button"
+    id="teacherAIAgentLauncher"
+    class="ta-agent-launcher"
+    aria-controls="teacherAIAgentPanel"
+    aria-expanded="false">
+    <span class="ta-agent-launcher-icon">🤖</span>
+    <span>AI Agent</span>
+</button>
+
+<aside
+    id="teacherAIAgentPanel"
+    class="ta-agent-panel"
+    role="dialog"
+    aria-label="Englishcommercedn Teacher AI Agent"
+    hidden>
+
+    <header class="ta-agent-header">
+        <div class="ta-agent-avatar">🤖</div>
+
+        <div class="ta-agent-heading">
+            <h2>ENGLISHCOMMERCE AI</h2>
+            <p>Trợ lý AI dành cho Giáo viên</p>
+        </div>
+
+        <div class="ta-agent-header-actions">
+            <button type="button"
+                id="teacherAIAgentMinimize"
+                class="ta-agent-icon-btn"
+                aria-label="Thu nhỏ">−</button>
+
+            <button type="button"
+                id="teacherAIAgentClose"
+                class="ta-agent-icon-btn"
+                aria-label="Đóng">×</button>
+        </div>
+    </header>
+
+    <div class="ta-agent-context">
+        <span class="ta-agent-context-dot"></span>
+        <span>Giao diện AI Agent – đang chờ kết nối lõi xử lý</span>
+    </div>
+
+    <div class="ta-agent-body">
+        <section class="ta-agent-welcome">
+            <div class="ta-agent-welcome-mark">👋</div>
+            <h3>Xin chào Thầy/Cô!</h3>
+            <p>
+                Em là trợ lý AI chung của khu vực Giáo viên.
+                Thầy/Cô có thể giao nhiệm vụ bằng ngôn ngữ tự nhiên.
+                Em sẽ hỗ trợ tìm tài liệu, mở biểu mẫu và xử lý
+                công việc trên các tab.
+            </p>
+        </section>
+
+        
+
+        <div class="ta-agent-notice">
+            Các chức năng xử lý yêu cầu sẽ được kết nối trong
+            những bước phát triển tiếp theo.
+        </div>
+    </div>
+
+    <div class="ta-agent-composer">
+        <div class="ta-agent-input-wrap">
+            <textarea
+                id="teacherAIAgentInput"
+                class="ta-agent-input"
+                rows="2"
+                placeholder="Nhập yêu cầu công việc cho AI..."></textarea>
+
+            <button type="button"
+                class="ta-agent-send"
+                disabled
+                aria-label="Gửi yêu cầu">➤</button>
+        </div>
+
+        <p class="ta-agent-composer-note">
+            AI Agent Core chưa được kết nối.
+        </p>
+    </div>
+</aside>
+<!-- END TEACHER AI AGENT -->
+
     <!-- FOOTER -->
     <footer class="teacher-footer">
         ENGLISH COMMERCE DN
@@ -296,6 +418,9 @@
 
 </div>
 <script type="module" src="../js/teacherAuth.js"></script>
+<script type="module" src="../js/teacherPayment.js"></script>
 <script type="module" src="../js/teacherTabs.js"></script>
+<script type="module" src="../js/teacher-ai-agent-ui.js"></script>
+<script type="module" src="../js/teacher-ai-agent.js"></script>
 </body>
 </html>

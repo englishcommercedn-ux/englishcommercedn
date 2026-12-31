@@ -627,6 +627,144 @@ renderExamOverview();
   clockTimer = setInterval(tick, 1000);
 }
 
+async function resolveStudentExamMedia(container, exam) {
+  if (!container || !exam) return;
+
+  const mediaElements = container.querySelectorAll(
+    "img[data-drive-file-id], audio[data-drive-file-id], video[data-drive-file-id]"
+  );
+
+  for (const media of mediaElements) {
+    const fileId = media.dataset.driveFileId;
+    const role = media.dataset.driveRole;
+    const category = media.dataset.driveCategory;
+
+    if (
+  !fileId ||
+  role !== "Teacher" ||
+  category !== "Exam"
+) {
+  console.warn("Media đề thi không thuộc thư mục Exam hoặc thiếu metadata:", media);
+  continue;
+}
+
+    const tagName = media.tagName.toLowerCase();
+
+    const kind =
+      tagName === "img" ? "image" :
+      tagName === "audio" ? "audio" :
+      tagName === "video" ? "video" :
+      "";
+
+    if (!kind) continue;
+
+    // Không tải lại nếu media đã được xử lý.
+    if (media.dataset.mediaResolved === "1") continue;
+
+    try {
+      if (!auth.currentUser) {
+        throw new Error("Phiên đăng nhập sinh viên đã hết hạn.");
+      }
+
+      const examId = String(exam.examId || state?.currentExamId || "");
+      const teacherUid = String(exam.teacherUid || selectedTeacher || "");
+      const monhoc = String(exam.monhoc || selectedSubject || "");
+      const kythi = String(exam.kythi || selectedPeriod || "");
+
+      if (!examId || !teacherUid || !monhoc || !kythi) {
+        throw new Error("Thiếu thông tin định danh đề thi.");
+      }
+
+      const params = new URLSearchParams({
+        teacherUid,
+        examId,
+        monhoc,
+        kythi,
+        examForm: "essay",
+        fileId
+      });
+
+      const token = await auth.currentUser.getIdToken();
+
+      const response = await fetch(
+        `${API_BASE}/student-exam-media-download?${params.toString()}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      if (!response.ok) {
+        let errorMessage = `Không tải được media (${response.status}).`;
+
+        try {
+          const result = await response.json();
+          errorMessage = result?.message || errorMessage;
+        } catch {}
+
+        throw new Error(errorMessage);
+      }
+
+      const blob = await response.blob();
+
+      if (!blob.size) {
+        throw new Error("Tệp media tải về bị rỗng.");
+      }
+
+      const objectUrl = URL.createObjectURL(blob);
+
+      if (!media.isConnected) {
+        URL.revokeObjectURL(objectUrl);
+        continue;
+      }
+
+      media.src = objectUrl;
+
+	if (tagName === "img" || tagName === "video") {
+  media.style.width = "50%";
+  media.style.maxWidth = "50%";
+  media.style.height = "auto";
+  media.style.display = "block";
+  media.style.margin = "10px auto";
+}
+      media.dataset.mediaResolved = "1";
+
+      if (tagName === "audio" || tagName === "video") {
+        media.controls = true;
+        media.preload = "metadata";
+        media.load();
+      }
+
+      // Thu hồi object URL khi phần tử bị xóa khỏi trang.
+      media.addEventListener("error", () => {
+        URL.revokeObjectURL(objectUrl);
+      }, { once: true });
+
+    } catch (error) {
+      console.error(
+        `Không tải được ${kind} của đề thi:`,
+        fileId,
+        error
+      );
+
+      if (media.isConnected) {
+        media.removeAttribute("src");
+
+        if (tagName === "img") {
+          media.alt = "Không tải được ảnh câu hỏi";
+        } else {
+          media.insertAdjacentText(
+            "afterend",
+            " Không tải được tệp media. Vui lòng báo giáo viên."
+          );
+        }
+      }
+    }
+  }
+}
+
   function renderExam(exam, savedState = {}) {
     currentExam = exam;
     essayAnswers = { ...(savedState.essayAnswers || {}) };
@@ -648,7 +786,7 @@ renderExamOverview();
           <span class="stl-exam-kicker">ENGLISHCOMMERCE DN · PHÒNG THI TRỰC TUYẾN</span>
           <span class="stl-exam-form-tag">TỰ LUẬN</span>
         </div>
-        <h2>ĐỀ THI TỰ LUẬN</h2>
+        <h2>ĐỀ KIỂM TRA TỰ LUẬN</h2>
         <p class="stl-exam-subtitle">${esc(exam.kythi_name || "Kỳ thi")} · ${esc(exam.monhoc_name || "Môn thi")}</p>
         <div class="stl-exam-meta">
   <div><span>Sinh viên</span><strong>${esc(student.fullName || "Chưa cập nhật")}</strong></div>
@@ -690,6 +828,11 @@ renderExamOverview();
         <div class="stl-save-indicator"><span class="stl-save-dot"></span><div><strong>Trạng thái bài làm</strong><span id="stlSaveStatus">Bài làm sẽ được lưu tự động.</span></div></div>
         <button type="button" class="student-exam-btn danger stl-submit-button" id="stlSubmit"><span>Nộp bài thi</span><small>Sau khi nộp, bạn không thể chỉnh sửa</small></button>
       </footer>`;
+    
+	// Tải ảnh, MP3, MP4 từ Google Drive theo bản đề sinh viên đã nhận.
+    resolveStudentExamMedia(paper, exam).catch(error => {
+      console.error("Không tải được media đề thi:", error);
+    });
 
     paper.querySelectorAll("[data-answer-id]").forEach(textarea => textarea.addEventListener("input", () => {
       essayAnswers[textarea.dataset.answerId] = textarea.value;
@@ -853,7 +996,7 @@ renderExamOverview();
     view.hidden = true;
     view.innerHTML = `
       <div class="stl-page-heading">
-        <div><span class="stl-page-eyebrow">KHU VỰC SINH VIÊN</span><h2>Thi tự luận</h2><p>Thực hiện các bước dưới đây để tham gia kỳ thi</p></div>
+        <div><span class="stl-page-eyebrow">KHU VỰC SINH VIÊN</span><h2>KIỂM TRA TỰ LUẬN</h2><p>Thực hiện các bước dưới đây để tham gia kỳ thi</p></div>
         <button type="button" class="student-exam-btn secondary" id="stlHome">← Trang chủ</button>
       </div>
       <div class="stl-step-strip"><div class="stl-step is-current"><b>1</b><span>Chọn kỳ thi</span></div><i></i><div class="stl-step"><b>2</b><span>Bốc mã đề</span></div><i></i><div class="stl-step"><b>3</b><span>Làm bài</span></div><i></i><div class="stl-step"><b>4</b><span>Nộp bài</span></div></div>

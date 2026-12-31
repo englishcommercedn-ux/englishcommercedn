@@ -1,0 +1,100 @@
+<section class="teacher-video-page" data-teacher-video-maker>
+  <style>
+    .tvm-panel{margin-top:18px;padding:18px;border:1px solid #d9e5f2;border-radius:15px;background:#fff}
+    .tvm-panel h3{margin:0 0 9px;color:#123b68}
+    .tvm-muted{color:#64748b;font-size:13px;line-height:1.55}
+    .tvm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .tvm-field{display:flex;flex-direction:column;gap:7px;margin:10px 0}
+    .tvm-field span{font-size:14px;font-weight:650;color:#243b53}
+    .tvm-field input,.tvm-field select{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;font:inherit;background:#fff;color:#172b4d}
+    .tvm-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+    .tvm-btn{border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;background:#123f70;color:#fff}
+    .tvm-btn.secondary{background:#e8f0f8;color:#17436d}
+    .tvm-btn:disabled{opacity:.55;cursor:not-allowed}
+    .tvm-status{margin-top:12px;padding:11px 13px;border-radius:9px;background:#f1f5f9;color:#334155;font-size:14px;white-space:pre-wrap}
+    .tvm-status.error{background:#fff1f2;color:#b42318}
+    .tvm-status.success{background:#ecfdf3;color:#067647}
+    .tvm-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin-top:13px}
+    .tvm-image{position:relative;border:1px solid #dbe4ee;border-radius:10px;overflow:hidden;background:#f8fafc}
+    .tvm-image img{display:block;width:100%;height:105px;object-fit:cover}
+    .tvm-image-name{padding:6px 8px;font-size:12px;overflow-wrap:anywhere}
+    .tvm-image-controls{display:flex;gap:4px;padding:0 7px 7px}
+    .tvm-image-controls button{flex:1;border:0;border-radius:6px;padding:5px;background:#e8f0f8;color:#17436d;cursor:pointer}
+    .tvm-image-controls button:disabled{opacity:.35;cursor:not-allowed}
+    .tvm-preview{display:block;width:100%;max-width:760px;margin-top:14px;background:#0f172a;border-radius:10px}
+    .tvm-library-wrap{overflow-x:auto;margin-top:12px}
+    .tvm-library{width:100%;border-collapse:collapse;min-width:680px;font-size:14px}
+    .tvm-library th,.tvm-library td{padding:10px 11px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:middle}
+    .tvm-library th{background:#f1f5f9;color:#23415f;font-weight:750;white-space:nowrap}
+    .tvm-library td:first-child,.tvm-library th:first-child{text-align:center;width:54px}
+    .tvm-library-name{font-weight:650;color:#173b62;overflow-wrap:anywhere}
+    .tvm-library-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .tvm-library-actions button{border:0;border-radius:7px;padding:7px 10px;font-weight:650;cursor:pointer;background:#e8f0f8;color:#17436d;white-space:nowrap}
+    .tvm-library-actions button[data-tvm-file-delete]{background:#fee2e2;color:#b42318}
+    .tvm-library-actions button:disabled{opacity:.5;cursor:not-allowed}
+    @media(max-width:700px){.tvm-grid{grid-template-columns:1fr}.tvm-panel{padding:14px}.tvm-images{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+
+  <div class="tai-hero tai-hero-lesson">
+    <div class="tai-hero-copy">
+      <span class="tai-eyebrow">TEACHING MEDIA STUDIO</span>
+      <h2>AI Tạo Video MP4</h2>
+      <p>Ghép nhiều hình ảnh với file thuyết minh MP3 thành video MP4 ngay trên trình duyệt. Video được lưu vào thư mục video của dự án Google Drive.</p>
+    </div>
+    <div class="tai-hero-mark" aria-hidden="true">▶</div>
+  </div>
+
+  <section class="tai-project-panel">
+    <div class="tai-section-heading"><div><span class="tai-step">01</span><h3>Dự án môn học</h3></div><span class="tai-section-note">Chọn dự án lưu video</span></div>
+    <div class="tai-project-controls">
+      <label class="tai-field"><span>Dự án môn học</span><select data-project-select><option value="">Đang tải danh sách dự án...</option></select></label>
+      <button type="button" class="tai-btn tai-btn-secondary" data-project-refresh>↻ Làm mới</button>
+      <button type="button" class="tai-btn tai-btn-primary" data-project-open-create>＋ Tạo dự án</button>
+    </div>
+    <div class="tai-project-status" data-project-status>Chọn hoặc tạo một dự án để bắt đầu.</div>
+  </section>
+
+  <section class="tvm-panel">
+    <h3>02 — Chọn hình ảnh</h3>
+    <p class="tvm-muted">Chọn tối đa 20 ảnh JPG, PNG hoặc WebP. Có thể đổi thứ tự bằng các nút lên/xuống. Ảnh sẽ được chia thời lượng đều theo tổng thời lượng MP3.</p>
+    <label class="tvm-field"><span>Hình ảnh minh họa</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-tvm-images></label>
+    <div class="tvm-muted" data-tvm-image-info>Chưa chọn hình ảnh.</div>
+    <div class="tvm-images" data-tvm-image-list></div>
+  </section>
+
+  <section class="tvm-panel">
+    <h3>03 — Chọn MP3 thuyết minh</h3>
+    <label class="tvm-field"><span>File âm thanh MP3</span><input type="file" accept="audio/mpeg,.mp3" data-tvm-audio></label>
+    <div class="tvm-muted" data-tvm-audio-info>Chưa chọn MP3.</div>
+    <audio controls data-tvm-audio-preview hidden style="width:100%;max-width:650px;margin-top:10px"></audio>
+  </section>
+
+  <section class="tvm-panel">
+    <h3>04 — Cài đặt video</h3>
+    <div class="tvm-grid">
+      <label class="tvm-field"><span>Tỷ lệ video</span><select data-tvm-ratio><option value="16:9">16:9 — Bài giảng / máy tính</option><option value="9:16">9:16 — Điện thoại</option></select></label>
+      <label class="tvm-field"><span>Tên file MP4</span><input type="text" maxlength="120" data-tvm-name placeholder="Ví dụ: UNIT 1 - INVENTORY INTRO.mp4"></label>
+    </div>
+    <p class="tvm-muted">Bản đầu tạo video 25 FPS, hình ảnh có chuyển động zoom nhẹ, âm thanh MP3 giữ nguyên. Chưa có phụ đề. Quá trình xử lý chạy trên máy của giáo viên; nên dùng máy tính và đóng bớt tab nặng.</p>
+    <div class="tvm-actions">
+      <button type="button" class="tvm-btn" data-tvm-create>Tạo video MP4</button>
+      <button type="button" class="tvm-btn secondary" data-tvm-save disabled>Lưu Google Drive</button>
+    </div>
+    <div class="tvm-status" data-tvm-status role="status">Chọn dự án, hình ảnh và MP3 để bắt đầu.</div>
+    <video class="tvm-preview" data-tvm-preview controls playsinline hidden></video>
+  </section>
+
+  <section class="tvm-panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div><h3>05 — Danh sách video MP4 đã lưu</h3><p class="tvm-muted">Các video trong thư mục video của dự án Google Drive đang chọn.</p></div>
+      <button type="button" class="tvm-btn secondary" data-tvm-library-refresh>↻ Tải lại danh sách</button>
+    </div>
+    <div class="tvm-status" data-tvm-library-status role="status">Chọn dự án để xem danh sách MP4.</div>
+    <div class="tvm-library-wrap">
+      <table class="tvm-library">
+        <thead><tr><th>STT</th><th>Tên file</th><th>Dung lượng</th><th>Ngày lưu</th><th>Thao tác</th></tr></thead>
+        <tbody data-tvm-library-list><tr><td colspan="5" class="tvm-muted">Chưa tải danh sách.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</section>

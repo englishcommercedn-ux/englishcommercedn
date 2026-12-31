@@ -1,11 +1,7 @@
 
 import { auth, db } from "../../../scripts/firebaseConfig.js";
+import { ref, get, query, orderByChild, equalTo, runTransaction} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
-import {
-    ref,
-    get,
-    runTransaction
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 export async function initBinhChonGV(root) {
     if (!root) return () => {};

@@ -5,7 +5,7 @@ import { ref, get, update} from "https://www.gstatic.com/firebasejs/11.10.0/fire
 
 const DEFAULT_HEADER = Object.freeze({
   tieuDe: "CHƯƠNG TRÌNH MÔN HỌC TIẾNG ANH",
-  tenNganh: "NGÀNH CHẾ BIẾN MÓN ĂN",
+  tenNganh: "LOGISTICS & SUPPLY CHAIN",
   slogan: "Program Editor: Nguyễn Huỳnh Ngọc Thanh – Trần Thị Ngọc Dư"
 });
 

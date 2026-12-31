@@ -1,0 +1,416 @@
+
+<div class="siep-dashboard" data-teacher-integrity>
+  <style>
+    [data-teacher-integrity]{color:#243447}
+
+    [data-teacher-integrity] .siep-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:16px
+    }
+
+    [data-teacher-integrity] .siep-head h2{
+      margin:0;
+      color:#0756a5;
+      font-size:21px
+    }
+
+    [data-teacher-integrity] .siep-muted{
+      color:#64748b;
+      font-size:12px
+    }
+
+    [data-teacher-integrity] .siep-btn{
+      border:1px solid #0756a5;
+      background:#0756a5;
+      color:#fff;
+      border-radius:8px;
+      padding:9px 13px;
+      font-weight:700;
+      cursor:pointer
+    }
+
+    [data-teacher-integrity] .siep-btn.secondary{
+      background:#fff;
+      color:#0756a5
+    }
+
+    [data-teacher-integrity] .siep-cards{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px;
+      margin:14px 0
+    }
+
+    [data-teacher-integrity] .siep-card{
+      background:#f4f8fc;
+      border:1px solid #d8e5f1;
+      border-radius:11px;
+      padding:13px
+    }
+
+    [data-teacher-integrity] .siep-card strong{
+      display:block;
+      font-size:25px;
+      color:#0756a5;
+      line-height:1.2
+    }
+
+    [data-teacher-integrity] .siep-card span{
+      font-size:12px;
+      color:#526477
+    }
+
+    [data-teacher-integrity] .siep-toolbar{
+      display:flex;
+      gap:9px;
+      align-items:center;
+      flex-wrap:wrap;
+      margin:14px 0
+    }
+
+    [data-teacher-integrity] select{
+      border:1px solid #b9c9d8;
+      border-radius:8px;
+      padding:9px;
+      background:#fff;
+      color:#243447
+    }
+
+    [data-teacher-integrity] .siep-table-wrap{
+      overflow:auto;
+      border:1px solid #d8e2ec;
+      border-radius:10px;
+      background:#fff
+    }
+
+    [data-teacher-integrity] table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:980px
+    }
+
+    [data-teacher-integrity] th{
+      background:#0756a5;
+      color:#fff;
+      text-align:left;
+      padding:10px;
+      font-size:12px;
+      white-space:nowrap
+    }
+
+    [data-teacher-integrity] td{
+      padding:10px;
+      border-bottom:1px solid #e7edf3;
+      font-size:13px;
+      vertical-align:middle
+    }
+
+    [data-teacher-integrity] tr:last-child td{
+      border-bottom:0
+    }
+
+    [data-teacher-integrity] .siep-pill{
+      display:inline-block;
+      border-radius:999px;
+      padding:4px 8px;
+      font-size:11px;
+      font-weight:700;
+      white-space:nowrap
+    }
+
+    [data-teacher-integrity] .siep-pill.active{
+      background:#fff4d6;
+      color:#8a5a00
+    }
+
+    [data-teacher-integrity] .siep-pill.ended{
+      background:#e8f7ee;
+      color:#176b39
+    }
+
+    [data-teacher-integrity] .siep-pill.warn{
+      background:#fff0e8;
+      color:#a34116
+    }
+
+    [data-teacher-integrity] .siep-count{
+      font-weight:800;
+      font-size:16px;
+      color:#334155
+    }
+
+    [data-teacher-integrity] .siep-count.has-count{
+      color:#b42318
+    }
+
+    [data-teacher-integrity] .siep-row-alert td{
+      animation:siep-alert-pulse 1.15s ease-in-out infinite alternate;
+      background:#fff0f0
+    }
+
+    @keyframes siep-alert-pulse{
+      from{background:#fff0f0}
+      to{background:#ffdada}
+    }
+
+    [data-teacher-integrity] .siep-detail{
+      margin-top:16px;
+      border:1px solid #d8e2ec;
+      border-radius:10px;
+      padding:14px;
+      background:#fbfdff
+    }
+
+    [data-teacher-integrity] .siep-detail-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px
+    }
+
+    [data-teacher-integrity] .siep-detail h3{
+      margin:0 0 10px;
+      color:#0756a5
+    }
+
+    [data-teacher-integrity] .siep-detail-summary{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px 18px;
+      margin:10px 0
+    }
+
+    [data-teacher-integrity] .siep-detail-summary span{
+      font-size:13px
+    }
+
+    [data-teacher-integrity] .siep-events{
+      display:grid;
+      gap:14px;
+      margin-top:14px
+    }
+
+    [data-teacher-integrity] .siep-event-section{
+      border:1px solid #dce6ef;
+      border-radius:9px;
+      background:#fff;
+      padding:10px
+    }
+
+    [data-teacher-integrity] .siep-event-section h4{
+      margin:0 0 9px;
+      color:#0756a5;
+      font-size:14px;
+      display:flex;
+      gap:8px;
+      align-items:center
+    }
+
+    [data-teacher-integrity] .siep-event-section h4 span{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:22px;
+      height:22px;
+      padding:0 6px;
+      border-radius:20px;
+      background:#e8f1fa;
+      color:#0756a5;
+      font-size:12px
+    }
+
+    [data-teacher-integrity] .siep-event{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+      padding:10px;
+      margin:7px 0;
+      border-radius:8px;
+      background:#f1f6fb;
+      font-size:12px
+    }
+
+    [data-teacher-integrity] .siep-event-main{
+      min-width:0;
+      flex:1
+    }
+
+    [data-teacher-integrity] .siep-event small{
+      color:#64748b;
+      display:block;
+      margin-top:4px
+    }
+
+    [data-teacher-integrity] .siep-url{
+      display:block;
+      max-width:100%;
+      margin-top:7px;
+      color:#0756a5;
+      overflow-wrap:anywhere;
+      word-break:break-word
+    }
+
+    [data-teacher-integrity] .siep-url-text{
+      margin-top:7px;
+      color:#334155;
+      overflow-wrap:anywhere;
+      word-break:break-word
+    }
+
+    [data-teacher-integrity] .siep-empty-inline{
+      padding:10px;
+      color:#64748b;
+      font-size:12px
+    }
+
+    [data-teacher-integrity] .siep-error{
+      padding:12px;
+      border-radius:8px;
+      background:#fff1f0;
+      color:#a32620
+    }
+
+    [data-teacher-integrity] .siep-empty{
+      padding:24px;
+      text-align:center;
+      color:#64748b
+    }
+
+    @media(max-width:760px){
+      [data-teacher-integrity] .siep-cards{
+        grid-template-columns:repeat(2,minmax(0,1fr))
+      }
+
+      [data-teacher-integrity] .siep-head h2{
+        font-size:18px
+      }
+
+      [data-teacher-integrity] .siep-detail{
+        padding:10px
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce){
+      [data-teacher-integrity] .siep-row-alert td{
+        animation:none;
+        background:#ffdada
+      }
+    }
+  </style>
+
+  <div class="siep-head">
+    <div>
+      <h2>🛡️ THEO DÕI HOẠT ĐỘNG SINH VIÊN</h2>
+
+      <div class="siep-muted">
+        Theo dõi việc rời trang, mở liên kết tab mới
+        và thao tác copy/paste trong phiên thi, bài tập.
+      </div>
+    </div>
+
+    <button type="button" class="siep-btn" data-siep-refresh>
+      ↻ Làm mới
+    </button>
+  </div>
+
+  <div class="siep-cards" data-siep-stats>
+    <div class="siep-card">
+      <strong>—</strong>
+      <span>Tổng phiên gần đây</span>
+    </div>
+
+    <div class="siep-card">
+      <strong>—</strong>
+      <span>Sinh viên đang làm bài</span>
+    </div>
+
+    <div class="siep-card">
+      <strong>—</strong>
+      <span>Lượt rời trang được ghi nhận</span>
+    </div>
+
+    <div class="siep-card">
+      <strong>—</strong>
+      <span>Lượt mở liên kết tab mới</span>
+    </div>
+  </div>
+
+  <div class="siep-toolbar">
+    <label for="siep-filter">Lọc danh sách:</label>
+
+    <select id="siep-filter" data-siep-filter>
+      <option value="all">Tất cả</option>
+      <option value="active">Đang hoạt động</option>
+      <option value="ended">Đã kết thúc</option>
+      <option value="warning">Có sự kiện cần chú ý</option>
+    </select>
+
+    <span class="siep-muted" data-siep-updated>
+      Chưa tải dữ liệu
+    </span>
+  </div>
+
+  <div
+    data-siep-message
+    class="siep-muted"
+    aria-live="polite"
+  >
+    Đang tải dữ liệu giám sát...
+  </div>
+
+  <div class="siep-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Sinh viên</th>
+          <th>Hoạt động</th>
+          <th>Bắt đầu</th>
+          <th>Trạng thái</th>
+          <th>Rời trang</th>
+          <th>Tab mở</th>
+          <th>Copy/Paste</th>
+          <th>Chi tiết</th>
+        </tr>
+      </thead>
+
+      <tbody data-siep-rows>
+        <tr>
+          <td colspan="8" class="siep-empty">
+            Đang tải...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="siep-detail" data-siep-detail hidden>
+    <div class="siep-detail-head">
+      <div>
+        <div class="siep-muted">
+          CHI TIẾT PHIÊN GIÁM SÁT
+        </div>
+
+        <h3 data-siep-detail-title>
+          Phiên giám sát
+        </h3>
+      </div>
+
+      <button
+        type="button"
+        class="siep-btn secondary"
+        data-siep-close
+      >
+        Đóng
+      </button>
+    </div>
+
+    <div data-siep-detail-meta></div>
+
+    <div class="siep-events" data-siep-events></div>
+  </section>
+</div>

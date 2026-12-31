@@ -2,7 +2,9 @@
 import { auth, db } from "../../../scripts/firebaseConfig.js";
 import { requireRole } from "../../../scripts/authService.js";
 import { ref, get, set, remove, push} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { uploadGoogleDriveFile, getGoogleDriveFileBlob, deleteGoogleDriveFile} from "../../../scripts/googleDriveService.js";
 import { getDocumentEmbed, getDriveAudioPreviewUrl, getYoutubeEmbed, safeHttpURL, closeMediaPreview } from "./teacher-media-utils.js";
+
 
 export async function initBaiGiang(container) {
   const root = container.matches?.("[data-teacher-baigiang]")
@@ -16,6 +18,7 @@ export async function initBaiGiang(container) {
   let toastTimer = null;
   let savedRange = null;
   let lessonCache = {};
+  const pendingDriveFiles = new Map();
 
   const cleanups = [];
 
@@ -38,9 +41,8 @@ export async function initBaiGiang(container) {
   const bgCancel = $("#bgCancel");
   const bgCount = $("#bgCount");
 
-  const linkModal = $("#bgLinkModal");
-  const linkTitle = $("#bgLinkTitle");
-  const linkUrl = $("#bgLinkUrl");
+  const bgInsertFile = $("#bgInsertFile");
+  const bgDocumentFile = $("#bgDocumentFile");
 
   const previewModal = $("#bgPreviewModal");
 
@@ -72,138 +74,7 @@ export async function initBaiGiang(container) {
   };
 
 
-  /* =========================================
-     AI IMPORT WORD - BÀI GIẢNG
-     Mỗi file Word = một bài giảng riêng
-  ========================================= */
-
-  const AI_WORKER_URL =
-    "https://englishcommercedn-ai-api.englishcommercedn.workers.dev";
-
-  let aiFileQueue = [];
-  let aiFileIndex = -1;
-  let aiProcessing = false;
-  let mammothPromise = null;
-
-  // Tạo giao diện nhập Word
-  const aiPanel = document.createElement("section");
-
-  aiPanel.className = "bg-ai-import-panel";
-
-  aiPanel.style.cssText = `
-    margin: 0 0 18px;
-    padding: 18px;
-    border: 1px solid #bfdbfe;
-    border-radius: 12px;
-    background: #f8fbff;
-  `;
-
-  aiPanel.innerHTML = `
-    <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px">
-      <strong style="font-size:15px;color:#1e40af">
-        ✨ Tải file word (DOCX) vào đây để AI xử lý
-      </strong>
-    </div>
-
-    <div style="font-size:13px;color:#475569;line-height:1.6;margin-bottom:13px">
-      Chọn một hoặc nhiều file Word (.docx). Mỗi file sẽ được xử lý
-      độc lập thành một bài giảng. AI chỉ nhận diện thông tin,
-      không viết lại nội dung tài liệu.
-    </div>
-
-    <input
-      type="file"
-      class="bg-ai-file-input"
-      accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      multiple
-      style="
-        display:block;
-        width:100%;
-        max-width:520px;
-        padding:10px;
-        border:1px dashed #93c5fd;
-        border-radius:8px;
-        background:#fff;
-        font-size:13px;
-        box-sizing:border-box;
-      "
-    >
-
-    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">
-      <button
-        type="button"
-        class="bg-ai-process"
-        style="
-          border:0;
-          border-radius:8px;
-          padding:10px 16px;
-          background:#2563eb;
-          color:#fff;
-          font-weight:700;
-          cursor:pointer;
-        "
-      >
-        ✨ AI xử lý
-      </button>
-
-      <button
-        type="button"
-        class="bg-ai-next"
-        hidden
-        style="
-          border:0;
-          border-radius:8px;
-          padding:10px 16px;
-          background:#059669;
-          color:#fff;
-          font-weight:700;
-          cursor:pointer;
-        "
-      >
-        Nạp file tiếp theo →
-      </button>
-    </div>
-
-    <div
-      class="bg-ai-status"
-      role="status"
-      aria-live="polite"
-      style="
-        margin-top:12px;
-        font-size:13px;
-        color:#475569;
-        line-height:1.6;
-        white-space:pre-line;
-      "
-    >
-      Chưa chọn file Word.
-    </div>
-  `;
-
-  const bgAiFileInput = aiPanel.querySelector(".bg-ai-file-input");
-  const bgAiProcess = aiPanel.querySelector(".bg-ai-process");
-  const bgAiNext = aiPanel.querySelector(".bg-ai-next");
-  const bgAiStatus = aiPanel.querySelector(".bg-ai-status");
-
-  // Đặt khu vực AI phía trên biểu mẫu bài giảng
-  const bgEditorPanel = root.querySelector(".bg-editor-panel");
-
-  if (bgEditorPanel) {
-    bgEditorPanel.insertAdjacentElement("beforebegin", aiPanel);
-  }
-
-  function setAIStatus(message, type = "normal") {
-    bgAiStatus.textContent = message;
-
-    const colors = {
-      normal: "#475569",
-      success: "#047857",
-      error: "#b91c1c",
-      warning: "#b45309"
-    };
-
-    bgAiStatus.style.color = colors[type] || colors.normal;
-  }
+    let mammothPromise = null;
 
   // Tải Mammoth để đọc DOCX ngay trên trình duyệt
   async function loadMammoth() {
@@ -777,768 +648,6 @@ async function restoreWordFormatting(arrayBuffer, html) {
   }
 }
 
-
-
-  
-// Chỉ chọn khi có đúng một kết quả khớp tên
-// Chỉ đối chiếu chính xác tuyệt đối với tên đang có trong danh mục.
-function findUniqueCatalogOption(select, aiValue) {
-  if (typeof aiValue !== "string" || aiValue.length === 0) {
-    return "";
-  }
-
-  const matches = [...select.options].filter(option => {
-    return (
-      option.value &&
-      option.textContent === aiValue
-    );
-  });
-
-  return matches.length === 1 ? matches[0].value : "";
-}
-
-
-  // Chuyển ngày nhận diện sang định dạng input type=date
-  function normalizeAIExamDate(value) {
-    if (!value) return "";
-
-    const text = String(value).trim();
-
-    // yyyy-mm-dd
-    let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-
-    if (match) {
-      const year = Number(match[1]);
-      const month = Number(match[2]);
-      const day = Number(match[3]);
-
-      const date = new Date(year, month - 1, day);
-
-      if (
-        date.getFullYear() === year &&
-        date.getMonth() === month - 1 &&
-        date.getDate() === day
-      ) {
-        return [
-          String(year).padStart(4, "0"),
-          String(month).padStart(2, "0"),
-          String(day).padStart(2, "0")
-        ].join("-");
-      }
-
-      return "";
-    }
-
-    // dd/mm/yyyy hoặc dd-mm-yyyy
-    match = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
-
-    if (!match) return "";
-
-    const day = Number(match[1]);
-    const month = Number(match[2]);
-    const year = Number(match[3]);
-
-    const date = new Date(year, month - 1, day);
-
-    if (
-      date.getFullYear() !== year ||
-      date.getMonth() !== month - 1 ||
-      date.getDate() !== day
-    ) {
-      return "";
-    }
-
-    return [
-      String(year).padStart(4, "0"),
-      String(month).padStart(2, "0"),
-      String(day).padStart(2, "0")
-    ].join("-");
-  }
-
-  // Kiểm tra biểu mẫu đang có nội dung chưa lưu
-  function hasCurrentLessonContent() {
-    return Boolean(
-      editingId ||
-      bgTenBai.value.trim() ||
-      bgNgay.value ||
-      bgNoiDung.innerHTML.trim() ||
-      bgMonHoc.value ||
-      bgLop.value ||
-      collectMedia().mp3.length ||
-      collectMedia().mp4.length ||
-      collectMedia().youtube.length
-    );
-  }
-
-  // Lấy Firebase ID Token và gọi Worker
-  async function requestAIExtraction(documentText) {
-    const currentUser = auth.currentUser;
-
-    if (!currentUser) {
-      throw new Error("Phiên đăng nhập đã hết. Anh vui lòng đăng nhập lại.");
-    }
-
-    const token = await currentUser.getIdToken();
-
-    const response = await fetch(
-      `${AI_WORKER_URL}/extract-lesson`,
-      {
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
-        },
-
-        body: JSON.stringify({
-          text: documentText
-        })
-      }
-    );
-
-    let result;
-
-    try {
-      result = await response.json();
-    } catch {
-      throw new Error(
-        `Worker trả về dữ liệu không hợp lệ. HTTP ${response.status}.`
-      );
-    }
-
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.error ||
-        `Không thể trích xuất thông tin. HTTP ${response.status}.`
-      );
-    }
-
-    return result.data || {};
-  }
-
-// Đọc URL thật từ hyperlink trong Word và phân loại theo nhãn
-function extractWordResources(html) {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(String(html || ""), "text/html");
-
-  const result = {
-    mp3: [],
-    mp4: [],
-    youtube: [],
-    documents: []
-  };
-
-  const seen = {
-    mp3: new Set(),
-    mp4: new Set(),
-    youtube: new Set(),
-    documents: new Set()
-  };
-
-  let activeType = "";
-  let inLessonContent = false;
-
-  function addURL(type, url) {
-    const safe = safeHttpURL(url);
-    if (!safe || seen[type].has(safe)) return;
-
-    seen[type].add(safe);
-    result[type].push(safe);
-  }
-
-  function getURLs(element) {
-    const urls = [];
-
-    // Ưu tiên lấy href thật, kể cả khi Word chỉ hiển thị chữ
-    // thay vì hiển thị nguyên URL.
-    element.querySelectorAll("a[href]").forEach(anchor => {
-      const href = safeHttpURL(anchor.getAttribute("href"));
-      if (href) urls.push(href);
-    });
-
-    // Bổ sung trường hợp URL được ghi trực tiếp thành văn bản.
-    const text = element.textContent || "";
-    const matches = text.match(/https?:\/\/[^\s<>"']+/gi) || [];
-
-    matches.forEach(url => {
-      const cleaned = url.replace(/[),.;]+$/g, "");
-      const safe = safeHttpURL(cleaned);
-      if (safe) urls.push(safe);
-    });
-
-    return [...new Set(urls)];
-  }
-
-  function isDocumentURL(url) {
-    try {
-      const host = new URL(url).hostname.toLowerCase();
-
-      return (
-        host === "drive.google.com" ||
-        host.endsWith(".drive.google.com") ||
-        host === "docs.google.com" ||
-        host.endsWith(".fliphtml5.com") ||
-        host.endsWith(".flipbookpdf.net")
-      );
-    } catch {
-      return false;
-    }
-  }
-
-  const blocks = [
-    ...doc.body.querySelectorAll("p, li, h1, h2, h3, h4, h5, h6, tr")
-  ];
-
-  blocks.forEach(block => {
-    const text = (block.textContent || "")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    const normalized = text.toLowerCase();
-
-    if (/^nội dung bài giảng\s*:/i.test(text)) {
-      inLessonContent = true;
-      activeType = "";
-      return;
-    }
-
-    if (/^(?:tài liệu\s*)?mp3\b/i.test(normalized)) {
-      activeType = "mp3";
-      inLessonContent = false;
-    } else if (/^(?:video\s*)?mp4\b/i.test(normalized)) {
-      activeType = "mp4";
-      inLessonContent = false;
-    } else if (/^(?:video\s*)?youtube\b/i.test(normalized)) {
-      activeType = "youtube";
-      inLessonContent = false;
-    } else if (
-      /^(?:tên bài giảng|ngày bài giảng|ngày giảng|môn học|lớp học)\s*:/i.test(text)
-    ) {
-      activeType = "";
-      inLessonContent = false;
-    }
-
-    const urls = getURLs(block);
-
-    if (inLessonContent) {
-      urls.forEach(url => {
-        if (isDocumentURL(url)) {
-          addURL("documents", url);
-        }
-      });
-
-      return;
-    }
-
-    if (activeType) {
-      urls.forEach(url => addURL(activeType, url));
-
-      // Chỉ tiếp tục nhóm nếu dòng hiện tại là URL hoặc dòng trống.
-      const remainingText = text
-        .replace(/https?:\/\/[^\s<>"']+/gi, "")
-        .replace(/[\s()[\]{}.,;:]+/g, "");
-
-      if (remainingText && !urls.length) {
-        activeType = "";
-      }
-    }
-  });
-
-  return result;
-}
-
-
-// Chuyển hyperlink Google Drive / FlipHTML5 trong nội dung
-// thành khối tài liệu giống nút Chèn link tài liệu.
-
-function insertDocumentBlocksIntoHTML(html) {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(
-    String(html || ""),
-    "text/html"
-  );
-
-  // BƯỚC 1: Nhận diện URL nằm dưới dạng văn bản thuần.
-  // Mammoth có thể không tạo thẻ <a href> từ hyperlink Word.
-  const walker = doc.createTreeWalker(
-    doc.body,
-    NodeFilter.SHOW_TEXT
-  );
-
-  const textNodes = [];
-  let textNode;
-
-  while ((textNode = walker.nextNode())) {
-    const parent = textNode.parentElement;
-
-    if (!parent) continue;
-
-    // Không xử lý văn bản nằm trong các thành phần không phù hợp.
-    if (
-      parent.closest(
-        "a, script, style, iframe, code, pre, .bg-lesson-resource"
-      )
-    ) {
-      continue;
-    }
-
-    if (/https?:\/\/\S+/i.test(textNode.nodeValue || "")) {
-      textNodes.push(textNode);
-    }
-  }
-
-  textNodes.forEach(node => {
-    const text = node.nodeValue || "";
-    const regex = /https?:\/\/[^\s<>"']+/gi;
-    const fragment = doc.createDocumentFragment();
-
-    let lastIndex = 0;
-    let match;
-    let changed = false;
-
-    while ((match = regex.exec(text)) !== null) {
-      let rawUrl = match[0];
-
-      // Loại dấu câu ở cuối URL, không làm mất dấu câu trong link.
-      const trailingMatch = rawUrl.match(/[.,;!?)}\]]+$/);
-      const trailing = trailingMatch ? trailingMatch[0] : "";
-
-      if (trailing) {
-        rawUrl = rawUrl.slice(0, -trailing.length);
-      }
-
-      if (!rawUrl) continue;
-
-      const safeUrl = safeHttpURL(rawUrl);
-
-      if (!safeUrl) continue;
-
-      let host = "";
-
-      try {
-        host = new URL(safeUrl).hostname.toLowerCase();
-      } catch {
-        continue;
-      }
-
-      const isDocument =
-        host === "drive.google.com" ||
-        host.endsWith(".drive.google.com") ||
-        host === "docs.google.com" ||
-        host.endsWith(".docs.google.com") ||
-        host === "fliphtml5.com" ||
-        host.endsWith(".fliphtml5.com") ||
-        host === "flipbookpdf.net" ||
-        host.endsWith(".flipbookpdf.net");
-
-      if (!isDocument) continue;
-
-      // Giữ nguyên phần văn bản đứng trước URL.
-      fragment.appendChild(
-        doc.createTextNode(text.slice(lastIndex, match.index))
-      );
-
-      const anchor = doc.createElement("a");
-      anchor.href = safeUrl;
-      anchor.textContent = rawUrl;
-
-      fragment.appendChild(anchor);
-
-      if (trailing) {
-        fragment.appendChild(doc.createTextNode(trailing));
-      }
-
-      lastIndex = match.index + match[0].length;
-      changed = true;
-    }
-
-    if (changed) {
-      fragment.appendChild(
-        doc.createTextNode(text.slice(lastIndex))
-      );
-
-      node.replaceWith(fragment);
-    }
-  });
-
-  // BƯỚC 2: Chuyển các thẻ liên kết thành khung tài liệu.
-  // Dùng lại chính buildDocumentBlock() của nút chèn thủ công.
-  const anchors = [...doc.body.querySelectorAll("a[href]")];
-
-  anchors.forEach(anchor => {
-    const url = safeHttpURL(anchor.getAttribute("href"));
-    if (!url) return;
-
-    let host = "";
-
-    try {
-      host = new URL(url).hostname.toLowerCase();
-    } catch {
-      return;
-    }
-
-    const isDocument =
-      host === "drive.google.com" ||
-      host.endsWith(".drive.google.com") ||
-      host === "docs.google.com" ||
-      host.endsWith(".docs.google.com") ||
-      host === "fliphtml5.com" ||
-      host.endsWith(".fliphtml5.com") ||
-      host === "flipbookpdf.net" ||
-      host.endsWith(".flipbookpdf.net");
-
-    if (!isDocument) return;
-
-    const blockHTML = buildDocumentBlock(
-      anchor.textContent.trim() || "Tài liệu bài giảng",
-      url
-    );
-
-    if (!blockHTML) return;
-
-    const template = doc.createElement("template");
-    template.innerHTML = blockHTML;
-
-    anchor.replaceWith(template.content);
-  });
-
-  return doc.body.innerHTML;
-}
-
-
-  // Xử lý một file Word
-  async function processOneWordFile(file) {
-    if (!file) {
-      throw new Error("Không tìm thấy file Word.");
-    }
-
-    if (!/\.docx$/i.test(file.name)) {
-      throw new Error(
-        `File "${file.name}" không phải định dạng .docx.`
-      );
-    }
-
-    if (file.size > 20 * 1024 * 1024) {
-      throw new Error(
-        `File "${file.name}" vượt quá giới hạn 20 MB.`
-      );
-    }
-
-    const mammoth = await loadMammoth();
-
-    if (destroyed) return;
-
-    setAIStatus(
-      `Đang đọc file: ${file.name}\nVui lòng chờ...`
-    );
-
-    const arrayBuffer = await file.arrayBuffer();
-
-    // Chuyển DOCX thành HTML để giữ cấu trúc và định dạng cơ bản
-    const htmlResult = await mammoth.convertToHtml({
-      arrayBuffer
-    });
-
-// Bổ sung căn lề, màu chữ và gạch chân trực tiếp từ XML gốc của Word.
-const formattedHTML = await restoreWordFormatting(
-  arrayBuffer,
-  htmlResult.value || ""
-);
-
-console.log("[FORMAT 1 - MAMMOTH]", htmlResult.value);
-console.log("[FORMAT 2 - RESTORE]", formattedHTML);
-
-    // Trích xuất văn bản riêng để gửi AI
-    const textResult = await mammoth.extractRawText({
-      arrayBuffer
-    });
-
-    const documentText = String(
-  textResult.value ?? ""
-);
-
-if (!documentText.trim()) {
-  throw new Error(
-    `Không đọc được nội dung văn bản trong "${file.name}".`
-  );
-}
-
-    if (!documentText) {
-      throw new Error(
-        `Không đọc được nội dung văn bản trong "${file.name}".`
-      );
-    }
-
-    if (documentText.length > 100000) {
-      throw new Error(
-        `File "${file.name}" có nội dung vượt giới hạn 100.000 ký tự của API.`
-      );
-    }
-
-    if (destroyed) return;
-
-    setAIStatus(
-      `Đã đọc Word: ${file.name}\nĐang gửi thông tin nhận diện đến AI...`
-    );
-
-    // Chỉ gửi văn bản, không gửi HTML hoặc file gốc lên Worker
-    const aiData = await requestAIExtraction(documentText);
-
-    if (destroyed) return;
-
-    // Chỉ bắt đầu điền biểu mẫu sau khi đã xử lý xong
-    clearForm();
-
-    // Nội dung bài giảng được lấy từ Word, không nhờ AI viết lại
-    
-// Giữ lại các link giáo viên đã nhập thủ công trước đó.
-const manualMedia = collectMedia();
-
-// Lấy URL trực tiếp từ hyperlink trong Word.
-const wordResources = extractWordResources(formattedHTML);
-
-// Chỉ bắt đầu điền biểu mẫu sau khi đã xử lý xong.
-clearForm();
-
-// Nội dung bài giảng được lấy nguyên từ Word.
-const extractedBody = extractLessonBodyHTML(formattedHTML);
-
-console.log("[FORMAT 3 - EXTRACT]", extractedBody.html);
-
-
-if (!extractedBody.found) {
-bgNoiDung.innerHTML = sanitizeHTML(formattedHTML);
-
-  showToast(
-    "Không tìm thấy dòng 'Nội dung bài giảng:'. Anh vui lòng kiểm tra nội dung Word.",
-    "error"
-  );
-} else {
-  // Tự chèn link Google Drive / FlipHTML5
-  // bằng đúng cơ chế của nút Chèn link tài liệu.
-  console.log("[AI LINK] HTML trước khi chuyển:", extractedBody.html);
-
-const parser = new DOMParser();
-const testDoc = parser.parseFromString(
-  extractedBody.html,
-  "text/html"
-);
-
-console.table(
-  [...testDoc.querySelectorAll("a")].map(a => ({
-    text: a.textContent,
-    href: a.getAttribute("href")
-  }))
-);
-
-const contentHTML = insertDocumentBlocksIntoHTML(
-  extractedBody.html
-);
-
-console.log("[AI LINK] HTML sau khi chuyển:", contentHTML);
-
-const safeContentHTML = sanitizeHTML(contentHTML);
-console.log("[FORMAT 4 - SANITIZE]", safeContentHTML);
-
-console.log("[AI LINK] HTML sau sanitize:", safeContentHTML);
-
-bgNoiDung.innerHTML = safeContentHTML;
-}
-
-// Ghép link đã có thủ công với link lấy từ Word.
-// Không ghi đè hoặc tạo URL giả.
-function mergeMediaLinks(manualLinks, wordLinks) {
-  return [...new Set([
-    ...(manualLinks || []),
-    ...(wordLinks || [])
-  ])];
-}
-
-setMedia({
-  mp3: mergeMediaLinks(manualMedia.mp3, wordResources.mp3),
-  mp4: mergeMediaLinks(manualMedia.mp4, wordResources.mp4),
-  youtube: mergeMediaLinks(manualMedia.youtube, wordResources.youtube)
-});
-
-
-    // Điền tên bài nếu AI nhận diện được
-    bgTenBai.value =
-      typeof aiData.title === "string"
-        ? aiData.title
-        : "";
-
-    // Đối chiếu môn học với danh mục Firebase
-    const subjectId = findUniqueCatalogOption(
-      bgMonHoc,
-      aiData.subject
-    );
-
-    bgMonHoc.value = subjectId;
-
-    // Đối chiếu lớp với danh mục Firebase
-    const classId = findUniqueCatalogOption(
-      bgLop,
-      aiData.className
-    );
-
-    bgLop.value = classId;
-
-    // Ngày không hợp lệ hoặc không nhận diện được thì để trống
-    bgNgay.value = normalizeAIExamDate(aiData.date);
-
-    // Tổng hợp thông tin chưa nhận diện được
-    const missing = [];
-
-    if (!bgTenBai.value.trim()) {
-      missing.push("Tên bài giảng");
-    }
-
-    if (!subjectId) {
-      missing.push(
-        aiData.subject
-          ? `Môn học không khớp duy nhất với danh mục: ${aiData.subject}`
-          : "Môn học"
-      );
-    }
-
-    if (!classId) {
-      missing.push(
-        aiData.className
-          ? `Lớp không khớp với danh mục: ${aiData.className}`
-          : "Lớp"
-      );
-    }
-
-    if (!bgNgay.value) {
-      missing.push("Ngày học");
-    }
-
-    const remaining =
-      aiFileQueue.length - aiFileIndex - 1;
-
-    let status =
-      `Đã xử lý: ${file.name}\n` +
-	`Nội dung Word đã được đưa vào biểu mẫu.\n` +
-	`MP3: ${wordResources.mp3.length} link\n` +
-	`MP4: ${wordResources.mp4.length} link\n` +
-	`YouTube: ${wordResources.youtube.length} link\n` +
-	`Link tài liệu trong nội dung: ${wordResources.documents.length} link\n` +
-      `Môn học: ${subjectId ? bgMonHoc.selectedOptions[0].textContent : "Chưa xác định"}\n` +
-      `Lớp: ${classId ? bgLop.selectedOptions[0].textContent : "Chưa xác định"}\n` +
-      `Ngày học: ${bgNgay.value || "Chưa xác định"}\n`;
-
-    if (missing.length) {
-      status +=
-        `\nCần kiểm tra / bổ sung:\n- ${missing.join("\n- ")}`;
-    } else {
-      status += "\nĐã nhận diện đủ thông tin.";
-    }
-
-    status +=
-      "\n\nVui lòng kiểm tra nội dung trước khi nhấn Thêm/Lưu.";
-
-    if (remaining > 0) {
-      status +=
-        `\n\nCòn ${remaining} file Word đang chờ xử lý.`;
-    }
-
-    setAIStatus(
-  status,
-  missing.length ? "error" : "success"
-);
-
-    bgAiNext.hidden = remaining <= 0;
-    bgAiNext.disabled = false;
-
-    root.querySelector(".bg-editor-panel")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  }
-
-  // Xử lý file hiện tại trong hàng đợi
-  async function processCurrentAIFile() {
-    if (aiProcessing) return;
-
-    const file = aiFileQueue[aiFileIndex];
-
-    if (!file) return;
-
-    if (hasCurrentLessonContent()) {
-      const confirmed = window.confirm(
-        "Biểu mẫu hiện tại đang có nội dung.\n\n" +
-        "Nếu tiếp tục, nội dung biểu mẫu sẽ được thay bằng tài liệu Word mới.\n\n" +
-        "Anh đã lưu bài giảng hiện tại và muốn tiếp tục chưa?"
-      );
-
-      if (!confirmed) return;
-    }
-
-    aiProcessing = true;
-
-    bgAiProcess.disabled = true;
-    bgAiNext.disabled = true;
-
-    bgAiProcess.textContent = "Đang xử lý...";
-    bgAiNext.hidden = true;
-
-    try {
-      await processOneWordFile(file);
-
-    } catch (error) {
-      console.error("AI Word import error:", error);
-
-      setAIStatus(
-        `Không xử lý được file: ${file.name}\n${error.message}\n\n` +
-        "Anh có thể thử lại hoặc chuyển sang file tiếp theo.",
-        "error"
-      );
-
-      bgAiNext.hidden =
-        aiFileIndex >= aiFileQueue.length - 1;
-
-    } finally {
-      aiProcessing = false;
-
-      bgAiProcess.disabled = false;
-      bgAiNext.disabled = false;
-
-      bgAiProcess.textContent = "✨ Xử lý lại file hiện tại";
-    }
-  }
-
-  // Chọn và xử lý danh sách file
-  listen(bgAiProcess, "click", async () => {
-    const files = [...(bgAiFileInput.files || [])];
-
-    if (!files.length) {
-      setAIStatus(
-        "Anh vui lòng chọn ít nhất một file Word (.docx).",
-        "warning"
-      );
-      return;
-    }
-
-    aiFileQueue = files;
-    aiFileIndex = 0;
-
-    await processCurrentAIFile();
-  });
-
-  // Chuyển sang file tiếp theo, không tự động lưu
-  listen(bgAiNext, "click", async () => {
-    if (aiProcessing) return;
-
-    if (aiFileIndex >= aiFileQueue.length - 1) {
-      bgAiNext.hidden = true;
-      return;
-    }
-
-    aiFileIndex++;
-
-    await processCurrentAIFile();
-  });
-
   const getUser = () => auth.currentUser;
 
   const waitForUser = () => new Promise(resolve => {
@@ -1628,191 +737,542 @@ setMedia({
     }
   }
 
-  /* =========================
-     MEDIA LINK
-  ========================= */
-
-  const mediaContainers = {
-    mp3: bgMp3List,
-    mp4: bgMp4List,
-    youtube: bgYoutubeList
-  };
-
-  const mediaLabels = {
-    mp3: "Link MP3",
-    mp4: "Link MP4",
-    youtube: "Link YouTube"
-  };
-
-  function normalizeMedia(media = {}) {
-    const normalize = value => {
-      if (Array.isArray(value)) {
-        return value.filter(item => typeof item === "string" && item.trim());
-      }
-
-      if (typeof value === "string" && value.trim()) return [value];
-
-      return [];
-    };
-
-    return {
-      mp3: [
-        ...normalize(media.mp3),
-        ...normalize(media.mp32)
-      ],
-      mp4: normalize(media.mp4),
-      youtube: normalize(media.youtube)
-    };
-  }
-
   
+/* =========================
+   MEDIA FILES - GOOGLE DRIVE
+========================= */
 
-  function mediaPreviewHTML(type, url) {
-    if (!url) return "";
+const mediaContainers = {
+  mp3: bgMp3List,
+  mp4: bgMp4List,
+  youtube: bgYoutubeList
+};
 
-    const safeURL = escapeHTML(url);
-
-    if (type === "mp3") {
-  const driveUrl = getDriveAudioPreviewUrl(url);
-
-  if (driveUrl) {
-    return `
-      <iframe
-        src="${driveUrl}"
-        width="100%"
-        height="80"
-        allow="autoplay"
-        style="border:0;border-radius:8px">
-      </iframe>
-    `;
+function mediaEntries(value) {
+  if (Array.isArray(value)) {
+    return value.filter(item =>
+      (typeof item === "string" && item.trim()) ||
+      (item && typeof item === "object" && (item.url || item.fileId))
+    );
   }
 
-  return `
-    <audio controls preload="none" style="width:100%">
-      <source src="${url}" type="audio/mpeg">
-      Trình duyệt không hỗ trợ phát âm thanh.
-    </audio>
-  `;
-}
+  if (typeof value === "string" && value.trim()) return [value];
 
-    if (type === "mp4") {
-  const drivePreview = getDriveAudioPreviewUrl(url);
-
-  if (drivePreview) {
-    return `
-      <iframe
-        src="${drivePreview}"
-        width="100%"
-        height="240"
-        allow="autoplay"
-        allowfullscreen
-        style="border:0;border-radius:8px">
-      </iframe>
-      <a href="${safeURL}" target="_blank"
-        rel="noopener noreferrer">Mở video trên Google Drive</a>
-    `;
+  if (value && typeof value === "object" && (value.url || value.fileId)) {
+    return [value];
   }
 
-  return `
-    <video controls preload="metadata" src="${safeURL}"></video>
-    <a href="${safeURL}" target="_blank"
-      rel="noopener noreferrer">Mở link</a>
-  `;
+  return [];
 }
 
-    if (type === "youtube") {
-      const embed = getYoutubeEmbed(url);
+function mediaEntryUrl(entry) {
+  return typeof entry === "string"
+    ? entry.trim()
+    : String(entry?.url || entry?.webViewLink || "").trim();
+}
 
-      return embed
-        ? `<iframe src="${escapeHTML(embed)}" title="YouTube preview"
-             loading="lazy" allowfullscreen></iframe>`
-        : `<a href="${safeURL}" target="_blank" rel="noopener noreferrer">Mở YouTube</a>`;
+function normalizeMedia(media = {}) {
+  return {
+    mp3: [...mediaEntries(media.mp3), ...mediaEntries(media.mp32)],
+    mp4: mediaEntries(media.mp4),
+    youtube: mediaEntries(media.youtube)
+  };
+}
+
+function mediaPreviewHTML(type, url) {
+  if (!url) return "";
+
+  const safeURL = escapeHTML(url);
+
+  if (type === "mp3") {
+    const driveUrl = getDriveAudioPreviewUrl(url);
+
+    if (driveUrl) {
+      return `
+        <iframe src="${escapeHTML(driveUrl)}"
+          width="100%" height="80"
+          allow="autoplay"
+          style="border:0;border-radius:8px">
+        </iframe>
+      `;
     }
 
-    return "";
+    return `
+      <audio controls preload="none" style="width:100%">
+        <source src="${safeURL}" type="audio/mpeg">
+      </audio>
+    `;
   }
 
-  function renderMediaRow(type, url = "") {
-    const container = mediaContainers[type];
-    if (!container) return;
+  if (type === "mp4") {
+    const drivePreview = getDriveAudioPreviewUrl(url);
 
-    const row = document.createElement("div");
-    row.className = "bg-media-row";
-    row.dataset.mediaType = type;
+    if (drivePreview) {
+      return `
+        <iframe src="${escapeHTML(drivePreview)}"
+          width="100%" height="240"
+          allow="autoplay"
+          allowfullscreen
+          style="border:0;border-radius:8px">
+        </iframe>
+        <a href="${safeURL}" target="_blank"
+          rel="noopener noreferrer">Mở video trên Google Drive</a>
+      `;
+    }
 
-    row.innerHTML = `
-      <div class="bg-media-input-line">
-        <input type="url" class="bg-media-url"
-          placeholder="Dán ${mediaLabels[type]}..." value="${escapeHTML(url)}">
-        <button type="button" class="bg-remove-media" title="Xóa link">×</button>
-      </div>
-      <div class="bg-media-preview"></div>
+    return `
+      <video controls preload="metadata" src="${safeURL}"></video>
+      <a href="${safeURL}" target="_blank"
+        rel="noopener noreferrer">Mở link</a>
     `;
+  }
 
-    container.appendChild(row);
+  if (type === "youtube") {
+    const embed = getYoutubeEmbed(url);
 
-    const input = row.querySelector(".bg-media-url");
-    const preview = row.querySelector(".bg-media-preview");
+    return embed
+      ? `<iframe src="${escapeHTML(embed)}" title="YouTube preview" loading="lazy" allowfullscreen></iframe>`
+      : `<a href="${safeURL}" target="_blank" rel="noopener noreferrer">Mở YouTube</a>`;
+  }
 
-    const updatePreview = () => {
-      const value = input.value.trim();
+  return "";
+}
 
-      preview.innerHTML = "";
+function collectMediaRows(type, excludedRow = null) {
+  const container = mediaContainers[type];
+  if (!container) return [];
 
-      if (!value) return;
+  return [...container.querySelectorAll(".bg-media-row")]
+    .filter(row => row !== excludedRow)
+    .map(row => {
+      const url = row.querySelector(".bg-media-url")?.value.trim() || "";
+      const file = row.__driveFile;
 
-      try {
-        new URL(value);
-      } catch {
-        preview.textContent = "Đường dẫn chưa hợp lệ";
-        return;
+      return file?.fileId ? { ...file, url } : url;
+    })
+    .filter(item => typeof item === "string" ? item : item.url);
+}
+
+function collectMedia() {
+  return Object.fromEntries(
+    Object.keys(mediaContainers).map(type => [
+      type,
+      collectMediaRows(type)
+    ])
+  );
+}
+
+async function downloadDriveFile(file) {
+  if (!file?.fileId) {
+    if (file?.url) window.open(file.url, "_blank", "noopener,noreferrer");
+    return;
+  }
+
+  const blob = await getGoogleDriveFileBlob({
+    role: "Teacher",
+    category: "Lession",
+    fileId: file.fileId,
+    disposition: "attachment"
+  });
+
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+
+  anchor.href = objectUrl;
+  anchor.download = file.name || "tai-lieu";
+
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+}
+
+async function removeDriveFile(file) {
+  if (!file?.fileId) return;
+
+  await deleteGoogleDriveFile({
+    role: "Teacher",
+    category: "Lession",
+    fileId: file.fileId
+  });
+
+  pendingDriveFiles.delete(file.fileId);
+}
+
+function renderMediaRow(type, entry = "") {
+  const container = mediaContainers[type];
+  if (!container) return;
+
+  const file = entry && typeof entry === "object"
+    ? { ...entry }
+    : null;
+
+  const url = mediaEntryUrl(entry);
+
+  const row = document.createElement("div");
+  row.className = "bg-media-row";
+  row.dataset.mediaType = type;
+  row.__driveFile = file;
+
+  row.innerHTML = `
+    <div class="bg-media-input-line">
+      <input type="url"
+        class="bg-media-url"
+        placeholder="${type === "youtube" ? "Dán link YouTube..." : "Đường dẫn file"}"
+        value="${escapeHTML(url)}"
+        ${file?.fileId ? "readonly" : ""}>
+
+      ${file?.fileId
+        ? `<button type="button" class="bg-download-media" title="Tải về">↓</button>`
+        : ""}
+
+      <button type="button" class="bg-remove-media" title="Xóa">×</button>
+    </div>
+
+    <small class="bg-file-name">${escapeHTML(file?.name || "")}</small>
+    <div class="bg-media-preview"></div>
+  `;
+
+  container.appendChild(row);
+
+  const input = row.querySelector(".bg-media-url");
+  const preview = row.querySelector(".bg-media-preview");
+
+  const updatePreview = () => {
+    const value = input.value.trim();
+    preview.innerHTML = "";
+
+    if (!value) return;
+
+    try {
+      new URL(value);
+    } catch {
+      preview.textContent = "Đường dẫn chưa hợp lệ";
+      return;
+    }
+
+    preview.innerHTML = mediaPreviewHTML(type, value);
+  };
+
+  listen(input, "input", updatePreview);
+
+  listen(row.querySelector(".bg-remove-media"), "click", async () => {
+    const driveFile = row.__driveFile;
+
+    if (
+      driveFile?.fileId &&
+      !confirm(`Xóa vĩnh viễn file "${driveFile.name || driveFile.fileId}" khỏi Google Drive?`)
+    ) return;
+
+    const removeButton = row.querySelector(".bg-remove-media");
+    removeButton.disabled = true;
+
+    try {
+      if (driveFile?.fileId) {
+        await removeDriveFile(driveFile);
       }
 
-      preview.innerHTML = mediaPreviewHTML(type, value);
-    };
+      if (editingId) {
+        if (type !== "youtube") {
+          const values = collectMediaRows(type, row).filter(item =>
+            !(item && typeof item === "object" &&
+              item.fileId && pendingDriveFiles.has(item.fileId))
+          );
 
-    listen(input, "input", updatePreview);
+          await writeNode(
+            `${lessonPath}/${editingId}/media/${type}`,
+            values.length ? values : null
+          );
 
-    listen(row.querySelector(".bg-remove-media"), "click", () => {
+          lessonCache[editingId].media ||= {};
+          lessonCache[editingId].media[type] = values;
+
+        } else {
+          const values = collectMediaRows("youtube", row);
+
+          await writeNode(
+            `${lessonPath}/${editingId}/media/youtube`,
+            values.length ? values : null
+          );
+
+          lessonCache[editingId].media ||= {};
+          lessonCache[editingId].media.youtube = values;
+        }
+      }
+
       row.remove();
-    });
+      showToast("Đã xóa mục được chọn.");
 
-    updatePreview();
-  }
-
-  function collectMedia() {
-    const result = {};
-
-    Object.entries(mediaContainers).forEach(([type, container]) => {
-      result[type] = [...container.querySelectorAll(".bg-media-url")]
-        .map(input => input.value.trim())
-        .filter(Boolean);
-    });
-
-    return result;
-  }
-
-  function setMedia(media) {
-    Object.values(mediaContainers).forEach(container => {
-      container.innerHTML = "";
-    });
-
-    const normalized = normalizeMedia(media);
-
-    Object.entries(normalized).forEach(([type, links]) => {
-      links.forEach(url => renderMediaRow(type, url));
-    });
-
-    Object.entries(mediaContainers).forEach(([type, container]) => {
-      if (!container.children.length) renderMediaRow(type);
-    });
-  }
-
-  root.querySelectorAll("[data-add-media]").forEach(button => {
-    listen(button, "click", () => {
-      renderMediaRow(button.dataset.addMedia);
-    });
+    } catch (error) {
+      removeButton.disabled = false;
+      console.error("Lỗi xóa file bài giảng:", error);
+      showToast(`Không thể xóa file: ${error.message}`, "error");
+    }
   });
+
+  const downloadButton = row.querySelector(".bg-download-media");
+
+  if (downloadButton) {
+    listen(downloadButton, "click", async () => {
+      downloadButton.disabled = true;
+
+      try {
+        await downloadDriveFile(file);
+      } catch (error) {
+        showToast(`Không tải được file: ${error.message}`, "error");
+      } finally {
+        downloadButton.disabled = false;
+      }
+    });
+  }
+
+  updatePreview();
+}
+
+function setMedia(media) {
+  Object.values(mediaContainers).forEach(container => {
+    container.innerHTML = "";
+  });
+
+  const normalized = normalizeMedia(media);
+
+  Object.entries(normalized).forEach(([type, entries]) => {
+    entries.forEach(entry => renderMediaRow(type, entry));
+  });
+
+  if (!bgYoutubeList.children.length) {
+    renderMediaRow("youtube");
+  }
+}
+
+async function uploadLessonAsset(file, type) {
+  const uploaded = await uploadGoogleDriveFile(file, {
+    role: "Teacher",
+    category: "Lession"
+  });
+
+  const entry = {
+    fileId: uploaded.id,
+    name: uploaded.name || file.name,
+    mimeType: uploaded.mimeType || file.type || "application/octet-stream",
+    size: Number(uploaded.size || file.size),
+    category: "Lession",
+    url: uploaded.webViewLink ||
+      `https://drive.google.com/file/d/${encodeURIComponent(uploaded.id)}/view`
+  };
+
+  pendingDriveFiles.set(entry.fileId, entry);
+
+  if (type === "content") {
+    renderContentFile(entry);
+  } else {
+    renderMediaRow(type, entry);
+  }
+
+  return entry;
+}
+
+root.querySelectorAll("[data-add-media]").forEach(button => {
+  listen(button, "click", () => {
+    const type = button.dataset.addMedia;
+
+    if (type === "youtube") {
+      renderMediaRow("youtube");
+      return;
+    }
+
+    const picker = document.createElement("input");
+    picker.type = "file";
+    picker.accept = type === "mp3"
+      ? ".mp3,.m4a,.wav,.ogg,.aac,audio/*"
+      : ".mp4,.mov,.webm,video/*";
+
+    picker.addEventListener("change", async () => {
+      const file = picker.files?.[0];
+      if (!file) return;
+
+      button.disabled = true;
+
+      try {
+        await uploadLessonAsset(file, type);
+        showToast(`Đã tải ${file.name} lên Google Drive.`);
+      } catch (error) {
+        console.error("Lỗi upload media bài giảng:", error);
+        showToast(`Upload thất bại: ${error.message}`, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }, { once: true });
+
+    picker.click();
+  });
+});
+
+
+/* =========================
+   FILE NỘI DUNG BÀI GIẢNG
+========================= */
+
+const contentFilesList = $("#bgContentFilesList");
+const contentFilesButton = $("#bgAddContentFiles");
+
+function normalizeContentFiles(value) {
+  if (!Array.isArray(value)) return [];
+
+  return value.filter(item =>
+    item && typeof item === "object" && item.fileId && item.url
+  );
+}
+
+function collectContentFiles() {
+  return [
+    ...(contentFilesList?.querySelectorAll("[data-content-file]") || [])
+  ]
+    .map(row => row.__driveFile)
+    .filter(file => file?.fileId);
+}
+
+function renderContentFile(file) {
+  if (!contentFilesList || !file) return;
+
+  const row = document.createElement("div");
+  row.className = "bg-media-row bg-content-file-row";
+  row.dataset.contentFile = "1";
+  row.__driveFile = { ...file };
+
+  row.innerHTML = `
+    <div class="bg-media-input-line">
+      <span class="bg-content-file-name">
+        📄 ${escapeHTML(file.name || "Tài liệu")}
+      </span>
+
+      <button type="button" class="bg-download-media" title="Tải về">↓</button>
+      <button type="button" class="bg-remove-media" title="Xóa file">×</button>
+    </div>
+
+    <a href="${escapeHTML(file.url)}"
+      target="_blank" rel="noopener noreferrer">Mở tài liệu</a>
+  `;
+
+  contentFilesList.appendChild(row);
+
+  listen(row.querySelector(".bg-download-media"), "click", async () => {
+    try {
+      await downloadDriveFile(row.__driveFile);
+    } catch (error) {
+      showToast(`Không tải được file: ${error.message}`, "error");
+    }
+  });
+
+  listen(row.querySelector(".bg-remove-media"), "click", async () => {
+    if (!confirm(`Xóa vĩnh viễn "${file.name}" khỏi Google Drive?`)) return;
+
+    const button = row.querySelector(".bg-remove-media");
+    button.disabled = true;
+
+    try {
+      await removeDriveFile(row.__driveFile);
+
+      if (editingId) {
+        const remaining = [
+          ...contentFilesList.querySelectorAll("[data-content-file]")
+        ]
+          .filter(item => item !== row)
+          .map(item => item.__driveFile)
+          .filter(file =>
+            file?.fileId && !pendingDriveFiles.has(file.fileId)
+          );
+
+        await writeNode(
+          `${lessonPath}/${editingId}/content_files`,
+          remaining.length ? remaining : null
+        );
+
+        lessonCache[editingId].content_files = remaining;
+      }
+
+      row.remove();
+      showToast("Đã xóa tài liệu.");
+
+    } catch (error) {
+      button.disabled = false;
+      showToast(`Không thể xóa tài liệu: ${error.message}`, "error");
+    }
+  });
+}
+
+if (contentFilesButton && contentFilesList) {
+  listen(contentFilesButton, "click", () => {
+    const picker = document.createElement("input");
+    picker.type = "file";
+    picker.multiple = true;
+
+    picker.accept =
+      ".doc,.docx,.pdf,.rtf,.txt,.jpg,.jpeg,.png,.gif,.webp,.bmp," +
+      "application/pdf,application/msword," +
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*";
+
+    picker.addEventListener("change", async () => {
+      const files = [...(picker.files || [])];
+      if (!files.length) return;
+
+      contentFilesButton.disabled = true;
+
+      try {
+        for (const file of files) {
+          await uploadLessonAsset(file, "content");
+        }
+
+        showToast(`Đã tải lên ${files.length} tài liệu.`);
+
+      } catch (error) {
+        console.error("Lỗi upload tài liệu bài giảng:", error);
+        showToast(`Upload tài liệu thất bại: ${error.message}`, "error");
+      } finally {
+        contentFilesButton.disabled = false;
+      }
+    }, { once: true });
+
+    picker.click();
+  });
+}
+
+function setContentFiles(files) {
+  if (!contentFilesList) return;
+
+  contentFilesList.innerHTML = "";
+  normalizeContentFiles(files).forEach(renderContentFile);
+}
+
+async function discardPendingDriveFiles() {
+  const files = [...pendingDriveFiles.values()];
+  const failures = [];
+
+  for (const file of files) {
+    try {
+      await removeDriveFile(file);
+    } catch (error) {
+      failures.push(`${file.name}: ${error.message}`);
+    }
+  }
+
+  if (failures.length) {
+    showToast(
+      `Một số file tải lên chưa xóa được:\n${failures.join("\n")}`,
+      "error"
+    );
+    return false;
+  }
+
+  pendingDriveFiles.clear();
+  return true;
+}
+
+function commitPendingDriveFiles() {
+  pendingDriveFiles.clear();
+}
+
 
   /* =========================
      WORD HTML SANITIZER
@@ -1827,7 +1287,8 @@ setMedia({
     "UL", "OL", "LI",
     "TABLE", "THEAD", "TBODY", "TFOOT", "TR", "TD", "TH", "CAPTION",
     "A", "IMG", "IFRAME",
-    "SECTION", "ARTICLE"
+    "SECTION", "ARTICLE","A", "IMG", "IFRAME", "BUTTON",
+"SECTION", "ARTICLE"
   ]);
 
   const safeStyleProperties = new Set([
@@ -1923,12 +1384,23 @@ setMedia({
             return;
           }
 
+	  if (name === "data-remove-drive-resource" && tag !== "BUTTON") {
+  	  child.removeAttribute(attribute.name);
+  	return;
+	}
+
           const allowedAttributes = [
-  	"colspan", "rowspan", "width", "height", "align",
- 	 "valign", "border", "cellpadding", "cellspacing",
-  	"alt", "title", "target", "rel", "start", "type",
-  	"class", "contenteditable", "data-resource-type"
-	];
+  "colspan", "rowspan", "width", "height", "align",
+  "valign", "border", "cellpadding", "cellspacing",
+  "alt", "title", "target", "rel", "start", "type",
+  "class", "contenteditable",
+  "data-resource-type",
+  "data-drive-file-id",
+  "data-drive-name",
+  "data-drive-category",
+  "data-editor-only",
+  "data-remove-drive-resource"
+];
 
           if (!allowedAttributes.includes(name)) {
             child.removeAttribute(attribute.name);
@@ -2088,125 +1560,393 @@ function extractLessonBodyHTML(html) {
     }
   }
 
-  /* =========================
-     CHÈN LINK TÀI LIỆU
-  ========================= */
+  /* =====================================================
+   CHÈN FILE TÀI LIỆU TRỰC TIẾP VÀO HTML BÀI GIẢNG
+   DOCX: chuyển thành HTML, giữ file gốc trên Drive
+   PDF: iframe preview + link tải file gốc
+   IMAGE: chèn ảnh trực tiếp vào nội dung
+===================================================== */
 
-  
+function buildDriveResourceBlock({
+  file,
+  contentHTML,
+  type
+}) {
+  const fileId = String(file.id || "");
+  const fileName = String(file.name || "Tài liệu bài giảng");
 
-  function buildDocumentBlock(title, url) {
-    const embed = getDocumentEmbed(url);
-    if (!embed) return "";
+  if (!fileId) {
+    throw new Error("Google Drive không trả về mã tệp.");
+  }
 
-    const safeTitle = escapeHTML(title || "Tài liệu bài giảng");
-    const safeUrl = escapeHTML(url);
-    const safeEmbed = escapeHTML(embed.src);
+  const safeId = escapeHTML(fileId);
+  const safeName = escapeHTML(fileName);
+  const downloadUrl =
+    `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
 
-    return `
-      <div class="bg-lesson-resource" contenteditable="false"
-        data-resource-type="${escapeHTML(embed.type)}">
-        <div class="bg-lesson-resource-heading">
-          <span>📄 ${safeTitle}</span>
-          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer">Mở tài liệu ↗</a>
-        </div>
-        <div class="bg-lesson-resource-frame">
-          <iframe src="${safeEmbed}" loading="lazy"
-            title="${safeTitle}"
-            allowfullscreen
-            sandbox="allow-scripts allow-same-origin allow-presentation allow-forms">
-          </iframe>
-        </div>
+  let bodyHTML = "";
+
+  if (type === "pdf") {
+    const previewUrl =
+      `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview`;
+
+    bodyHTML = `
+      <div class="bg-lesson-resource-frame">
+        <iframe
+          src="${escapeHTML(previewUrl)}"
+          title="${safeName}"
+          loading="lazy"
+          allowfullscreen
+          sandbox="allow-scripts allow-same-origin allow-presentation allow-forms">
+        </iframe>
       </div>
-      <p><br></p>
     `;
+  } else {
+    bodyHTML = contentHTML || "";
   }
 
-  function openLinkModal() {
-    rememberEditorSelection();
-    linkTitle.value = "";
-    linkUrl.value = "";
-    linkModal.hidden = false;
-    linkUrl.focus();
-  }
+  return `
+    <div
+      class="bg-lesson-resource bg-drive-resource"
+      data-resource-type="${type}"
+      data-drive-file-id="${safeId}"
+      data-drive-name="${safeName}"
+      data-drive-category="Lession"
+    >
+      ${bodyHTML}
 
-  function closeLinkModal() {
-    linkModal.hidden = true;
-  }
+      <div class="bg-resource-source">
+        📎 ${safeName}
+        <a
+          href="${escapeHTML(downloadUrl)}"
+          target="_blank"
+          rel="noopener noreferrer">
+          Tải file gốc
+        </a>
 
-  listen($("#bgInsertLink"), "click", openLinkModal);
+        <button
+          type="button"
+          data-editor-only="true"
+          data-remove-drive-resource="true">
+          × Xóa tài liệu
+        </button>
+      </div>
+    </div>
 
-  root.querySelectorAll("[data-close-modal]").forEach(button => {
-    listen(button, "click", closeLinkModal);
+    <p><br></p>
+  `;
+}
+
+
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(
+      new Error("Không đọc được nội dung hình ảnh.")
+    );
+
+    reader.readAsDataURL(file);
+  });
+}
+
+
+async function convertDocxToHTML(file) {
+  const mammoth = await loadMammoth();
+  const arrayBuffer = await file.arrayBuffer();
+
+  const result = await mammoth.convertToHtml({
+    arrayBuffer
   });
 
-  listen($("#bgConfirmLink"), "click", () => {
-    const url = linkUrl.value.trim();
-    const title = linkTitle.value.trim();
+  const restoredHTML = await restoreWordFormatting(
+    arrayBuffer,
+    result.value || ""
+  );
 
-    if (!url) {
-      showToast("Anh chưa nhập đường dẫn tài liệu", "error");
-      linkUrl.focus();
-      return;
+  if (!restoredHTML.trim()) {
+    throw new Error("Không đọc được nội dung trong file Word.");
+  }
+
+  return sanitizeHTML(restoredHTML);
+}
+
+
+function getDocumentFileType(file) {
+  const name = String(file.name || "").toLowerCase();
+  const mime = String(file.type || "").toLowerCase();
+
+  if (
+    name.endsWith(".docx") ||
+    mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  ) {
+    return "docx";
+  }
+
+  if (name.endsWith(".pdf") || mime === "application/pdf") {
+    return "pdf";
+  }
+
+  if (
+    /\.(jpg|jpeg|png|webp|gif)$/i.test(name) ||
+    mime.startsWith("image/")
+  ) {
+    return "image";
+  }
+
+  return "";
+}
+
+
+async function insertDriveDocument(file) {
+  if (!file) return;
+
+  const type = getDocumentFileType(file);
+
+  if (!type) {
+    showToast("Chỉ hỗ trợ DOCX, PDF và hình ảnh JPG, PNG, WEBP, GIF.", "error");
+    return;
+  }
+
+  if (file.size <= 0 || file.size > 20 * 1024 * 1024) {
+    showToast("File không hợp lệ hoặc vượt giới hạn 20 MB.", "error");
+    return;
+  }
+
+  let contentHTML = "";
+
+  try {
+    // Chuyển đổi nội dung trước khi upload để tránh tạo file rác
+    // nếu trình duyệt không đọc được tài liệu.
+    if (type === "docx") {
+      showToast("Đang đọc và chuyển đổi nội dung Word...");
+      contentHTML = await convertDocxToHTML(file);
     }
 
-    const safeUrl = safeHttpURL(url);
+    if (type === "image") {
+      const dataUrl = await readFileAsDataURL(file);
 
-    if (!safeUrl) {
-      showToast("Đường dẫn không hợp lệ", "error");
-      return;
+      contentHTML = `
+        <p>
+          <img
+            src="${dataUrl}"
+            alt="${escapeHTML(file.name)}"
+            style="max-width:100%;height:auto">
+        </p>
+      `;
     }
 
-    const html = buildDocumentBlock(title, safeUrl);
+    if (destroyed) return;
 
-    if (!html) {
-      showToast("Không nhận diện được đường dẫn", "error");
-      return;
+    showToast("Đang tải file lên Google Drive...");
+
+    const uploadedFile = await uploadGoogleDriveFile(file, {
+      role: "Teacher",
+      category: "Lession"
+    });
+
+    if (!uploadedFile?.id) {
+      throw new Error("Không nhận được mã file từ Google Drive.");
     }
+
+    const html = buildDriveResourceBlock({
+      file: uploadedFile,
+      contentHTML,
+      type
+    });
 
     insertHTMLAtCursor(html);
-    closeLinkModal();
-    showToast("Đã chèn tài liệu vào nội dung");
-  });
+
+    showToast("Đã tải file lên Drive và chèn vào nội dung bài giảng.");
+    return true;
+
+  } catch (error) {
+    console.error("Lỗi chèn file bài giảng:", error);
+    showToast(
+      error.message || "Không thể chèn file tài liệu.",
+      "error"
+    );
+    return false;
+  }
+}
+
+// Chèn FlipHML5.
+
+const bgInsertFlip = $("#bgInsertFlip");
+listen(bgInsertFlip, "mousedown", rememberEditorSelection);
+listen(bgInsertFlip, "click", () => {
+  rememberEditorSelection();
+
+  const url = window.prompt(
+    "Dán đường link sách hoặc tài liệu FlipHTML5:"
+  );
+
+  if (!url) return;
+
+  const safeUrl = safeHttpURL(url.trim());
+
+  if (!safeUrl) {
+    showToast("Đường link không hợp lệ.", "error");
+    return;
+  }
+
+  let host = "";
+
+  try {
+    host = new URL(safeUrl).hostname.toLowerCase();
+  } catch {
+    showToast("Không đọc được đường link.", "error");
+    return;
+  }
+
+  const isFlipHTML5 =
+    host === "fliphtml5.com" ||
+    host.endsWith(".fliphtml5.com") ||
+    host === "flipbookpdf.net" ||
+    host.endsWith(".flipbookpdf.net");
+
+  if (!isFlipHTML5) {
+    showToast("Đây không phải đường link FlipHTML5 hợp lệ.", "error");
+    return;
+  }
+
+  const title = window.prompt(
+    "Nhập tên tài liệu (có thể để trống):",
+    "Tài liệu FlipHTML5"
+  ) || "Tài liệu FlipHTML5";
+
+  const html = buildDocumentBlock(title, safeUrl);
+
+  if (!html) {
+    showToast("Không tạo được khung FlipHTML5.", "error");
+    return;
+  }
+
+  insertHTMLAtCursor(html);
+  showToast("Đã chèn tài liệu FlipHTML5 vào bài giảng.");
+});
+
+// Lưu vị trí con trỏ trước khi mở hộp chọn file.
+listen(bgInsertFile, "mousedown", rememberEditorSelection);
+listen(bgInsertFile, "click", () => {
+  rememberEditorSelection();
+  bgDocumentFile.value = "";
+  bgDocumentFile.click();
+});
+
+listen(bgDocumentFile, "change", async () => {
+  const file = bgDocumentFile.files?.[0];
+  if (!file) return;
+
+  await insertDriveDocument(file);
+
+  bgDocumentFile.value = "";
+});
+
+
+// Xóa một tài liệu được chèn trong nội dung.
+// Chỉ xóa file Drive sau khi Worker xác nhận quyền sở hữu.
+
+listen(bgNoiDung, "click", async event => {
+  const removeButton = event.target.closest(
+    "[data-remove-drive-resource]"
+  );
+
+  if (!removeButton) return;
+
+  const block = removeButton.closest("[data-drive-file-id]");
+  if (!block) return;
+
+  const fileId = block.dataset.driveFileId;
+
+  if (!fileId) {
+    showToast("Không tìm thấy mã file Google Drive.", "error");
+    return;
+  }
+
+  const fileName = block.dataset.driveName || "tài liệu này";
+
+  if (!window.confirm(`Anh có chắc muốn xóa "${fileName}" khỏi bài giảng và Google Drive?`)) {
+    return;
+  }
+
+  removeButton.disabled = true;
+
+  try {
+    await deleteGoogleDriveFile({
+      role: "Teacher",
+      category: "Lession",
+      fileId
+    });
+
+    // Xóa khối khỏi HTML sau khi Drive xác nhận xóa thành công.
+    block.remove();
+
+    // Nếu đang sửa bài giảng đã lưu, cập nhật ngay content_html.
+    // Không ghi đè các trường thông tin khác đang chỉnh sửa.
+    if (editingId) {
+      await set(
+        ref(db, `${lessonPath}/${editingId}/content_html`),
+        sanitizeHTML(bgNoiDung.innerHTML)
+      );
+    }
+
+    showToast("Đã xóa tài liệu khỏi Google Drive.");
+
+  } catch (error) {
+    console.error("Lỗi xóa tài liệu bài giảng:", error);
+
+    removeButton.disabled = false;
+
+    showToast(
+      error.message || "Không thể xóa tài liệu. Nội dung vẫn được giữ lại.",
+      "error"
+    );
+  }
+});
 
   /* =========================
      PREVIEW
   ========================= */
 
-  function previewMediaHTML(media) {
-    const normalized = normalizeMedia(media);
-    let html = "";
-    
-	normalized.mp3.forEach(url => {
-  	html += `
-	    <div class="bg-preview-media-item">
-	      ${mediaPreviewHTML("mp3", url)}
-	    </div>
-	  `;
-	});
+  
+function previewMediaHTML(media) {
+  const normalized = normalizeMedia(media);
+  let html = "";
 
+  normalized.mp3.forEach(entry => {
+    html += `
+      <div class="bg-preview-media-item">
+        ${mediaPreviewHTML("mp3", mediaEntryUrl(entry))}
+      </div>
+    `;
+  });
 
-    normalized.mp4.forEach(url => {
-  html += `
-    <div class="bg-preview-media-item">
-      ${mediaPreviewHTML("mp4", url)}
-    </div>
-  `;
-});
+  normalized.mp4.forEach(entry => {
+    html += `
+      <div class="bg-preview-media-item">
+        ${mediaPreviewHTML("mp4", mediaEntryUrl(entry))}
+      </div>
+    `;
+  });
 
-    normalized.youtube.forEach(url => {
-      const embed = getYoutubeEmbed(url);
+  normalized.youtube.forEach(entry => {
+    const embed = getYoutubeEmbed(mediaEntryUrl(entry));
 
-      if (embed) {
-        html += `
-          <div class="bg-preview-media-item">
-            <iframe src="${escapeHTML(embed)}" loading="lazy" allowfullscreen></iframe>
-          </div>
-        `;
-      }
-    });
+    if (embed) {
+      html += `
+        <div class="bg-preview-media-item">
+          <iframe src="${escapeHTML(embed)}"
+            loading="lazy" allowfullscreen></iframe>
+        </div>
+      `;
+    }
+  });
 
-    return html;
-  }
+  return html;
+}
+
 
   function openPreview() {
     const title = bgTenBai.value.trim() || "Bài giảng chưa đặt tên";
@@ -2220,8 +1960,17 @@ function extractLessonBodyHTML(html) {
 
     const content = sanitizeHTML(bgNoiDung.innerHTML);
 
-    $("#bgPreviewContent").innerHTML =
-      previewMediaHTML(collectMedia()) + content;
+    const contentFilesHTML = collectContentFiles().map(file => `
+  <div class="bg-preview-media-item bg-preview-content-file">
+    <a href="${escapeHTML(file.url)}"
+      target="_blank" rel="noopener noreferrer">
+      📄 ${escapeHTML(file.name || "Tài liệu đính kèm")}
+    </a>
+  </div>
+`).join("");
+
+$("#bgPreviewContent").innerHTML =
+  previewMediaHTML(collectMedia()) + contentFilesHTML + content;
 
     previewModal.hidden = false;
     document.body.classList.add("bg-preview-open");
@@ -2263,7 +2012,8 @@ function closePreview() {
       title,
       ngay: bgNgay.value || "",
       content_html: sanitizeHTML(bgNoiDung.innerHTML),
-      media: collectMedia(),
+	media: collectMedia(),
+	content_files: collectContentFiles(),
       created_at: editingId
         ? lessonCache[editingId]?.created_at || Date.now()
         : Date.now(),
@@ -2287,6 +2037,7 @@ function closePreview() {
     bgLop.value = "";
 
     setMedia({});
+    setContentFiles([]);
 
     bgAdd.hidden = false;
     bgSave.hidden = true;
@@ -2298,7 +2049,10 @@ function closePreview() {
     });
   }
 
-  listen(bgCancel, "click", clearForm);
+  listen(bgCancel, "click", async () => {
+  const cleared = await discardPendingDriveFiles();
+  if (cleared) clearForm();
+   });
 
   /* =========================
      ADD
@@ -2315,6 +2069,7 @@ function closePreview() {
       const id = newRef.key;
 
       await writeNode(`${lessonPath}/${id}`, data);
+      commitPendingDriveFiles();
 
       showToast("Đã thêm bài giảng thành công");
       clearForm();
@@ -2341,6 +2096,7 @@ function closePreview() {
 
     try {
       await writeNode(`${lessonPath}/${editingId}`, data);
+      commitPendingDriveFiles();
 
       showToast("Đã cập nhật bài giảng");
       clearForm();
@@ -2420,6 +2176,10 @@ function closePreview() {
 
   async function editLesson(id) {
     const data = lessonCache[id];
+    if (pendingDriveFiles.size) {
+    const discarded = await discardPendingDriveFiles();
+    if (!discarded) return;
+    }
     if (!data) return;
 
     editingId = id;
@@ -2433,7 +2193,7 @@ function closePreview() {
     bgNoiDung.innerHTML = sanitizeHTML(data.content_html || "");
 
     setMedia(data.media || {});
-
+    setContentFiles(data.content_files || []);
     bgAdd.hidden = true;
     bgSave.hidden = false;
     bgCancel.hidden = false;
@@ -2448,26 +2208,113 @@ function closePreview() {
      DELETE
   ========================= */
 
-  async function deleteLesson(id) {
-    const item = lessonCache[id];
-    if (!item) return;
+  
+function collectLessonDriveFiles(item) {
+  const found = new Map();
+  const media = item?.media || {};
 
-    if (!window.confirm(`Anh có chắc muốn xóa bài giảng "${item.title || ""}"?`)) {
-      return;
-    }
+  // 1. Gom MP3 và MP4 đã lưu trong Firebase.
+  // Không xóa YouTube vì đây không phải file do giáo viên upload.
+  ["mp3", "mp4", "mp32"].forEach(type => {
+    mediaEntries(media[type]).forEach(entry => {
+      if (
+        entry &&
+        typeof entry === "object" &&
+        entry.fileId
+      ) {
+        found.set(entry.fileId, entry);
+      }
+    });
+  });
 
-    try {
-      await deleteNode(`${lessonPath}/${id}`);
+  // 2. Gom các file tài liệu lưu trong content_files (nếu có).
+  normalizeContentFiles(item?.content_files).forEach(file => {
+    found.set(file.fileId, file);
+  });
 
-      if (editingId === id) clearForm();
+  // 3. Gom các file được chèn trực tiếp trong HTML bài giảng.
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(
+    String(item?.content_html || ""),
+    "text/html"
+  );
 
-      showToast("Đã xóa bài giảng");
-      await loadList();
-    } catch (error) {
-      console.error("Lỗi xóa bài giảng:", error);
-      showToast("Không thể xóa bài giảng", "error");
-    }
+  doc.querySelectorAll("[data-drive-file-id]").forEach(element => {
+    const fileId = element.getAttribute("data-drive-file-id");
+
+    if (!fileId) return;
+
+    found.set(fileId, {
+      fileId,
+      name: element.getAttribute("data-drive-name") || "Tài liệu bài giảng",
+      category: "Lession"
+    });
+  });
+
+  // Map giúp loại bỏ fileId trùng lặp.
+  return [...found.values()];
+}
+
+async function deleteLesson(id) {
+  const item = lessonCache[id];
+  if (!item) return;
+
+  const files = collectLessonDriveFiles(item);
+
+  if (!window.confirm(
+    `Anh có chắc muốn xóa bài giảng "${item.title || ""}" và ${files.length} file tài liệu/MP3/MP4 liên quan trên Google Drive?`
+  )) {
+    return;
   }
+
+  const deleteButton = bgList.querySelector(
+    `[data-delete="${CSS.escape(id)}"]`
+  );
+
+  if (deleteButton) {
+    deleteButton.disabled = true;
+    deleteButton.textContent = "Đang xóa...";
+  }
+
+  try {
+    // Xóa lần lượt tất cả file thuộc bài giảng.
+    // Nếu một file lỗi, dừng lại và giữ bản ghi Firebase.
+    for (const file of files) {
+      await deleteGoogleDriveFile({
+        role: "Teacher",
+        category: "Lession",
+        fileId: file.fileId
+      });
+    }
+
+    // Chỉ xóa bài giảng trên Firebase sau khi xóa file thành công.
+    await deleteNode(`${lessonPath}/${id}`);
+
+    if (editingId === id) {
+      clearForm();
+    }
+
+    showToast(
+      `Đã xóa bài giảng và ${files.length} file liên quan trên Google Drive.`
+    );
+
+    await loadList();
+
+  } catch (error) {
+    console.error("Lỗi xóa bài giảng:", error);
+
+    if (deleteButton) {
+      deleteButton.disabled = false;
+      deleteButton.textContent = "🗑️ Xóa";
+    }
+
+    showToast(
+      `Không thể xóa toàn bộ file. Bài giảng vẫn được giữ trên hệ thống. Chi tiết: ${error.message}`,
+      "error"
+    );
+  }
+}
+
 
   listen(bgList, "click", event => {
     const editButton = event.target.closest("[data-edit]");
@@ -2476,6 +2323,120 @@ function closePreview() {
     if (editButton) editLesson(editButton.dataset.edit);
     if (deleteButton) deleteLesson(deleteButton.dataset.delete);
   });
+
+  /* =========================
+     TEACHER AI AGENT ADAPTER
+     Agent chỉ thao tác trên form; không tự lưu bài giảng.
+  ========================= */
+  const lessonAgentAdapter = {
+    getState() {
+      const readOptions = select => [...select.options]
+        .filter(option => option.value)
+        .map(option => ({ id: option.value, name: option.textContent.trim() }));
+      return {
+        ready: Boolean(bgMonHoc.options.length > 1 && bgLop.options.length > 1),
+        fields: {
+          subjectId: bgMonHoc.value,
+          subjectName: bgMonHoc.selectedOptions[0]?.textContent?.trim() || "",
+          classId: bgLop.value,
+          className: bgLop.selectedOptions[0]?.textContent?.trim() || "",
+          title: bgTenBai.value,
+          date: bgNgay.value,
+          youtube: collectMedia().youtube.map(mediaEntryUrl).filter(Boolean),
+          mp3Count: collectMedia().mp3.length,
+          mp4Count: collectMedia().mp4.length,
+          contentHTMLPresent: Boolean(bgNoiDung.innerHTML.trim())
+        },
+        subjects: readOptions(bgMonHoc),
+        classes: readOptions(bgLop),
+        editing: Boolean(editingId),
+        editingId: editingId || null
+      };
+    },
+    fillFields(values = {}) {
+      const setSelect = (select, id, name, label) => {
+        if (id) {
+          const option = [...select.options].find(item => item.value === String(id));
+          if (!option) throw new Error(`${label} không có trong danh mục RTDB.`);
+          select.value = option.value;
+        } else if (name) {
+          const normalized = String(name).trim().toLocaleLowerCase();
+          const matches = [...select.options].filter(item => item.value && item.textContent.trim().toLocaleLowerCase() === normalized);
+          if (matches.length !== 1) throw new Error(matches.length ? `${label} có nhiều kết quả trùng tên; vui lòng chọn theo danh sách.` : `Không tìm thấy ${label} “${name}” trong RTDB.`);
+          select.value = matches[0].value;
+        }
+      };
+      setSelect(bgMonHoc, values.subjectId, values.subjectName, "Môn học");
+      setSelect(bgLop, values.classId, values.className, "Lớp");
+      if (values.title !== undefined) bgTenBai.value = String(values.title).slice(0, 300);
+      if (values.date !== undefined) {
+        const date = String(values.date || "").trim();
+        if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Ngày bài giảng phải có định dạng YYYY-MM-DD.");
+        bgNgay.value = date;
+      }
+      return { success: true, message: "Đã điền thông tin vào form bài giảng. Chưa lưu RTDB.", state: this.getState() };
+    },
+    async addMediaFiles(type, files) {
+      if (!["mp3", "mp4"].includes(type)) throw new Error("Loại media chỉ được là MP3 hoặc MP4.");
+      if (!Array.isArray(files) || !files.length) throw new Error("Chưa có file nào được chọn.");
+      const added = [];
+      for (const file of files) {
+        const ext = String(file.name || "").split(".").pop().toLowerCase();
+        const valid = type === "mp3" ? ["mp3", "m4a", "wav", "ogg", "aac"].includes(ext) : ["mp4", "mov", "webm"].includes(ext);
+        if (!valid) throw new Error(`File “${file.name}” không đúng định dạng ${type.toUpperCase()}.`);
+        added.push(await uploadLessonAsset(file, type));
+      }
+      return { success: true, count: added.length, files: added.map(file => ({ name: file.name, fileId: file.fileId })), message: `Đã tải ${added.length} file ${type.toUpperCase()} lên Google Drive và thêm vào form. Chưa lưu bài giảng.` };
+    },
+    addYoutubeLinks(links) {
+      if (!Array.isArray(links) || !links.length) throw new Error("Chưa có link YouTube.");
+      const added = [];
+      for (const raw of links) {
+        const url = safeHttpURL(String(raw || "").trim());
+        if (!url) throw new Error(`Link không hợp lệ: ${raw}`);
+        let host = "";
+        try { host = new URL(url).hostname.toLowerCase(); } catch {}
+        if (!(host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtu.be")) throw new Error(`Đây không phải link YouTube: ${raw}`);
+        renderMediaRow("youtube", url);
+        added.push(url);
+      }
+      return { success: true, count: added.length, message: `Đã thêm ${added.length} link YouTube vào form. Chưa lưu bài giảng.` };
+    },
+    async addDocument(file) {
+      bgNoiDung.focus();
+      rememberEditorSelection();
+      if (!savedRange) {
+        const range = document.createRange();
+        range.selectNodeContents(bgNoiDung);
+        range.collapse(false);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        savedRange = range.cloneRange();
+      }
+      const inserted = await insertDriveDocument(file);
+      if (!inserted) throw new Error(`Không chèn được tài liệu “${file.name}”. Kiểm tra thông báo trong form.`);
+      return { success: true, message: `Đã chèn tài liệu “${file.name}” vào nội dung form. Chưa lưu bài giảng.` };
+    },
+    addFlipHTML5(url, title = "Tài liệu FlipHTML5") {
+      const safeUrl = safeHttpURL(String(url || "").trim());
+      if (!safeUrl) throw new Error("Link FlipHTML5 không hợp lệ.");
+      const host = new URL(safeUrl).hostname.toLowerCase();
+      if (!(host === "fliphtml5.com" || host.endsWith(".fliphtml5.com") || host === "flipbookpdf.net" || host.endsWith(".flipbookpdf.net"))) throw new Error("Link không thuộc FlipHTML5/FlipbookPDF.");
+      bgNoiDung.focus();
+      rememberEditorSelection();
+      if (!savedRange) {
+        const range = document.createRange(); range.selectNodeContents(bgNoiDung); range.collapse(false);
+        const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range); savedRange = range.cloneRange();
+      }
+      const html = buildDocumentBlock(String(title || "Tài liệu FlipHTML5"), safeUrl);
+      if (!html) throw new Error("Không tạo được khung FlipHTML5.");
+      insertHTMLAtCursor(html);
+      return { success: true, message: "Đã chèn link FlipHTML5 vào nội dung form. Chưa lưu bài giảng." };
+    }
+  };
+  window.EnglishCommerceTeacherAdapters ||= {};
+  window.EnglishCommerceTeacherAdapters.baigiang = lessonAgentAdapter;
 
   /* =========================
      INIT
@@ -2495,17 +2456,12 @@ function closePreview() {
 
     return () => {
     destroyed = true;
+    if (window.EnglishCommerceTeacherAdapters?.baigiang === lessonAgentAdapter) {
+      delete window.EnglishCommerceTeacherAdapters.baigiang;
+    }
     clearTimeout(toastTimer);
     document.body.classList.remove("bg-preview-open");
-
     cleanups.forEach(cleanup => cleanup());
-
-    // Xóa giao diện nhập Word khi rời tab
-    aiPanel.remove();
-
-    // Giải phóng danh sách file tạm trong bộ nhớ
-    aiFileQueue = [];
-    aiFileIndex = -1;
   };
 }
 

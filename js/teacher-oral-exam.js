@@ -195,13 +195,13 @@ export function initTeacherOralExam() {
     });
 
     const main = document.querySelector(".center-stage");
-
     main?.addEventListener("click", event => {
-        if (!event.target.closest("[data-oral-teacher-home]")) return;
+    if (!event.target.closest("[data-oral-teacher-home]")) return;
 
-        document.querySelectorAll("[data-teacher-content]")
-            .forEach(link => link.classList.remove("active"));
-
-        setOralViewVisible(false);
-    });
+    // Điều hướng trực tiếp về trang chính
+    window.location.href = new URL(
+        "../index.html",
+        import.meta.url
+    ).href;
+});
 }

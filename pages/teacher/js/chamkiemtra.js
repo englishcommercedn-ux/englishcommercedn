@@ -1,6 +1,7 @@
 import { auth, db } from "../../../scripts/firebaseConfig.js";
 import { requireRole } from "../../../scripts/authService.js";
 import { ref, get} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { getGoogleDriveFileBlob } from "../../../scripts/googleDriveService.js";
 
 const WORKER_API = "https://englishcommercedn-media-api.englishcommercedn.workers.dev";
 
@@ -23,6 +24,8 @@ export async function initChamKiemTra(container) {
     let toastTimer = null;
 
     const cleanups = [];
+    const gradingMediaObjectUrls = new Map();
+    let gradingRenderToken = 0;
 
     const $ = (selector) => root.querySelector(selector);
 
@@ -558,7 +561,41 @@ export async function initChamKiemTra(container) {
         );
     }
 
-    // Làm sạch HTML câu hỏi và bài làm trước khi hiển thị.
+    // Thu hồi media của lần mở bài chấm trước để tránh giữ Blob URL.
+    function releaseGradingMediaUrls() {
+        gradingMediaObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+        gradingMediaObjectUrls.clear();
+    }
+
+    function isAllowedIframeURL(value) {
+        if (!value) return false;
+
+        try {
+            const url = new URL(value);
+            if (url.protocol !== "https:") return false;
+
+            const host = url.hostname.toLowerCase();
+            const youtubeHost = [
+                "www.youtube.com",
+                "youtube.com",
+                "www.youtube-nocookie.com",
+                "youtube-nocookie.com"
+            ].includes(host);
+            const driveHost = [
+                "drive.google.com",
+                "docs.google.com"
+            ].includes(host);
+
+            return (
+                (youtubeHost && url.pathname.startsWith("/embed/")) ||
+                (driveHost && /\/(file\/d\/[^/]+\/preview|uc)$/i.test(url.pathname))
+            );
+        } catch {
+            return false;
+        }
+    }
+
+    // Làm sạch HTML nhưng giữ metadata cần thiết để tải media Google Drive.
     function cleanHTML(html) {
         const documentHTML = new DOMParser().parseFromString(
             String(html || ""),
@@ -573,11 +610,12 @@ export async function initChamKiemTra(container) {
             "BLOCKQUOTE",
             "TABLE", "THEAD", "TBODY",
             "TR", "TH", "TD",
-            "IMG", "A", "SUB", "SUP"
+            "IMG", "A", "SUB", "SUP",
+            "AUDIO", "VIDEO", "IFRAME"
         ]);
 
         documentHTML.querySelectorAll(
-            "script,style,object,embed,form,iframe,meta,link"
+            "script,style,object,embed,form,meta,link"
         ).forEach((element) => element.remove());
 
         [...documentHTML.body.querySelectorAll("*")]
@@ -587,21 +625,39 @@ export async function initChamKiemTra(container) {
                     return;
                 }
 
+                const mediaTag = ["IMG", "AUDIO", "VIDEO", "IFRAME"]
+                    .includes(element.tagName);
+
                 [...element.attributes].forEach((attribute) => {
                     const name = attribute.name.toLowerCase();
+                    const value = attribute.value;
 
                     const safeURL =
                         ["src", "href"].includes(name) &&
-                        /^https:\/\//i.test(attribute.value);
+                        /^https:\/\//i.test(value) &&
+                        (element.tagName !== "IFRAME" ||
+                            (name === "src" && isAllowedIframeURL(value)));
+
+                    const safeDriveMetadata =
+                        mediaTag &&
+                        [
+                            "data-drive-file-id",
+                            "data-drive-role",
+                            "data-drive-category",
+                            "data-drive-name",
+                            "data-drive-mime",
+                            "data-drive-kind"
+                        ].includes(name) &&
+                        value.length <= 500;
 
                     const safeOther = [
-                        "alt",
-                        "title",
-                        "colspan",
-                        "rowspan"
+                        "alt", "title", "colspan", "rowspan",
+                        "width", "height", "controls", "playsinline",
+                        "preload", "allow", "allowfullscreen",
+                        "frameborder", "class"
                     ].includes(name);
 
-                    if (!safeURL && !safeOther) {
+                    if (!safeURL && !safeDriveMetadata && !safeOther) {
                         element.removeAttribute(attribute.name);
                     }
                 });
@@ -610,11 +666,160 @@ export async function initChamKiemTra(container) {
                     element.setAttribute("target", "_blank");
                     element.setAttribute("rel", "noopener noreferrer");
                 }
+
+                if (element.tagName === "AUDIO" || element.tagName === "VIDEO") {
+                    element.setAttribute("controls", "");
+                    element.setAttribute("preload", "metadata");
+                }
+
+                // Giới hạn media trực quan ở 40% chiều ngang vùng nội dung chấm.
+                // Áp dụng cho cả URL trực tiếp và media được tải từ Google Drive.
+                if (element.tagName === "IMG" || element.tagName === "VIDEO") {
+                    element.style.setProperty("width", "40%");
+                    element.style.setProperty("max-width", "40%");
+                    element.style.setProperty("height", "auto");
+                    element.style.setProperty("display", "block");
+                }
+
+                if (element.tagName === "IFRAME") {
+                    const src = element.getAttribute("src") || "";
+                    const isDrivePDF = Boolean(element.dataset.driveFileId);
+                    const isYouTube = (() => {
+                        try {
+                            const url = new URL(src);
+                            return [
+                                "www.youtube.com",
+                                "youtube.com",
+                                "www.youtube-nocookie.com",
+                                "youtube-nocookie.com"
+                            ].includes(url.hostname.toLowerCase()) &&
+                                url.pathname.startsWith("/embed/");
+                        } catch {
+                            return false;
+                        }
+                    })();
+
+                    if (!src && !isDrivePDF) {
+                        element.remove();
+                        return;
+                    }
+
+                    element.setAttribute("loading", "lazy");
+                    element.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+
+                    // Chỉ thu nhỏ YouTube; iframe PDF giữ nguyên kích thước xem tài liệu.
+                    if (isYouTube) {
+                        element.style.setProperty("width", "40%");
+                        element.style.setProperty("max-width", "40%");
+                        element.style.setProperty("aspect-ratio", "16 / 9");
+                        element.style.setProperty("height", "auto");
+                        element.style.setProperty("display", "block");
+                    }
+                }
             });
 
         return documentHTML.body.innerHTML;
     }
 
+    async function loadGradingMedia(container, renderToken) {
+        if (!container) return;
+
+        const mediaElements = [
+            ...container.querySelectorAll(
+                "img[data-drive-file-id],audio[data-drive-file-id]," +
+                "video[data-drive-file-id],iframe[data-drive-file-id]"
+            )
+        ];
+
+        await Promise.all(mediaElements.map(async (media) => {
+            const fileId = media.dataset.driveFileId;
+            const role = media.dataset.driveRole;
+            const category = media.dataset.driveCategory;
+            const tagName = media.tagName.toLowerCase();
+            const kind = media.dataset.driveKind ||
+                (tagName === "img" ? "image" :
+                    tagName === "audio" ? "audio" :
+                        tagName === "video" ? "video" : "pdf");
+
+            if (!fileId || role !== "Teacher" || !category) {
+                console.warn("Thiếu metadata media Google Drive:", media);
+                return;
+            }
+
+            const cacheKey = `${role}/${category}/${fileId}`;
+
+            try {
+                let objectUrl = gradingMediaObjectUrls.get(cacheKey);
+
+                if (!objectUrl) {
+                    const blob = await getGoogleDriveFileBlob({
+                        role,
+                        category,
+                        fileId,
+                        disposition: "inline"
+                    });
+
+                    if (!blob || !blob.size) {
+                        throw new Error("Tệp Google Drive rỗng.");
+                    }
+
+                    const mime = String(
+                        blob.type || media.dataset.driveMime || ""
+                    ).toLowerCase();
+
+                    const expectedPrefix = {
+                        image: "image/",
+                        audio: "audio/",
+                        video: "video/"
+                    }[kind];
+
+                    if (expectedPrefix && mime && !mime.startsWith(expectedPrefix)) {
+                        throw new Error("Định dạng tệp không khớp với media trong đề.");
+                    }
+
+                    if (
+                        (kind === "pdf" || tagName === "iframe") &&
+                        mime &&
+                        mime !== "application/pdf" &&
+                        !mime.includes("octet-stream")
+                    ) {
+                        throw new Error("Tệp nhúng không phải PDF.");
+                    }
+
+                    objectUrl = URL.createObjectURL(blob);
+                    gradingMediaObjectUrls.set(cacheKey, objectUrl);
+                }
+
+                if (
+                    destroyed ||
+                    renderToken !== gradingRenderToken ||
+                    !media.isConnected
+                ) {
+                    return;
+                }
+
+                media.setAttribute("src", objectUrl);
+
+                if (tagName === "audio" || tagName === "video") {
+                    media.setAttribute("controls", "");
+                    media.load();
+                } else if (tagName === "iframe") {
+                    media.setAttribute("title", media.dataset.driveName || "Tài liệu PDF");
+                    media.setAttribute("width", media.getAttribute("width") || "100%");
+                    media.setAttribute("height", media.getAttribute("height") || "600");
+                }
+            } catch (error) {
+                console.error("Không tải được media Google Drive:", fileId, error);
+
+                if (media.isConnected) {
+                    const message = document.createElement("span");
+                    message.className = "cg-media-error";
+                    message.textContent = `Không tải được tệp ${media.dataset.driveName || ""} từ Google Drive.`;
+                    media.insertAdjacentElement("afterend", message);
+                }
+            }
+        }));
+    }
 
     function parseExamQuestions(html) {
         const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
@@ -725,6 +930,9 @@ export async function initChamKiemTra(container) {
     // =========================================
 
     function openGrading(submissionKey) {
+        gradingRenderToken += 1;
+        releaseGradingMediaUrls();
+        const renderToken = gradingRenderToken;
         const item = submissions.find(submission => submission._submissionKey === submissionKey);
         if (!item) return;
 
@@ -797,6 +1005,10 @@ export async function initChamKiemTra(container) {
         $("#cgListPanel").hidden = true;
         $("#cgGradingPanel").hidden = false;
         $("#cgGradingPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+
+        // Tải media cho nội dung đề và từng câu tự luận/bài trả lời.
+        void loadGradingMedia($("#cgExamContent"), renderToken);
+        void loadGradingMedia($("#cgEssayList"), renderToken);
     }
 
     // =========================================
@@ -1039,6 +1251,8 @@ if (configError) {
 });
 
     listen($("#cgBack"), "click", () => {
+        gradingRenderToken += 1;
+        releaseGradingMediaUrls();
         $("#cgGradingPanel").hidden = true;
         $("#cgListPanel").hidden = false;
     });
@@ -1062,6 +1276,8 @@ if (configError) {
 
     return () => {
         destroyed = true;
+        gradingRenderToken += 1;
+        releaseGradingMediaUrls();
 
         clearTimeout(toastTimer);
 

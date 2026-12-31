@@ -5,7 +5,6 @@ import { esc, cleanHTML, plainText, makeId, formatDateTime } from "./kiemtra/kie
 import { uploadGoogleDriveFile, getGoogleDriveFileBlob, deleteGoogleDriveFile} from "../../../scripts/googleDriveService.js";
 import { loadTeacherExams, loadTeacherExam, saveTeacherExam, isExamLocked, formatExamLockTime, formatExamUnlockTime, setExamOpen, deleteTeacherExam, setAllExamsOpen} from "./kiemtra/kiemtra-data.js";
 import { createExamStatus } from "./kiemtra/kiemtra-status.js";
-import { createExamAIImporter } from "./kiemtra/kiemtra-ai.js";
 import { createExamEditorHelpers } from "./kiemtra/exam-editor-shared.js";
 
 export async function initKiemTraVanDap(container) {
@@ -39,7 +38,6 @@ export async function initKiemTraVanDap(container) {
     toastTimer = setTimeout(() => node.classList.remove("show"), 3500);
   };
 
-  
 
   
 
@@ -1016,20 +1014,6 @@ const diemTL = oralQuestions.reduce((sum, x) => sum + x.score, 0);
     await requireRole("teacher", new URL("logingv.html", window.location.href).href);
     uid = user.uid;
     await loadCatalogs();
-
-    const aiImporter = createExamAIImporter({
-  root,
-  auth,
-  mode: "oral",
-  catalogs,
-  getCatalogs: () => catalogs,
-  getExams: () => oralExams,
-  editor: editorApi,
-  apiBaseUrl: root.dataset.aiApiUrl,
-  toast
-});
-    cleanups.push(() => aiImporter.destroy());
-
     preview = {
       open: async id => {
         try {

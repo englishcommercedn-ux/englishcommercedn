@@ -1,12 +1,8 @@
 
 import { auth, db } from "../scripts/firebaseConfig.js";
-import {
-    ref,
-    get
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { ref, get} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 const VOTE_PATH = "Hanhchinhsv/binhchongv";
-const TEACHER_PATH = "users/teacher";
 const PAGE_SIZE = 20;
 
 export function initFooter() {
@@ -22,6 +18,8 @@ export function initFooter() {
     let currentPage = 1;
     let loading = false;
     let loadRequestId = 0;
+    let hasLoadedData = false;
+    let loadedForUid = "";
 
     // =====================================
     // TẠO GIAO DIỆN BÌNH CHỌN
@@ -251,8 +249,8 @@ export function initFooter() {
     // =====================================
     // TẢI DỮ LIỆU FIREBASE
     // =====================================
-
-    async function loadData() {
+ 
+	async function loadData(forceRefresh = false) {
         if (loading) return;
 
         const user = auth.currentUser;
@@ -265,92 +263,132 @@ export function initFooter() {
             return;
         }
 
+	// Dữ liệu đã tải trong phiên trang: dùng lại khi đóng/mở màn hình.
+	// Người dùng có thể chủ động tải mới bằng nút Làm mới.
+	if (
+    	hasLoadedData &&
+    	!forceRefresh &&
+    	loadedForUid === user.uid
+	) {
+    	renderData();
+    	showMessage(
+      	  `Đang hiển thị ${allRecords.length} phiếu đã tải. Nhấn Làm mới nếu cần cập nhật.`,
+      	  "success"
+  	  );
+   	return;
+	}
+
         loading = true;
-
         const requestId = ++loadRequestId;
-
         const refreshButton = $("[data-ratings-refresh]");
         refreshButton.disabled = true;
-
         showMessage("Đang tải dữ liệu bình chọn...", "loading");
 
         try {
-            let teacherSnapshot;
-let voteSnapshot;
+            	let voteSnapshot;
 
 try {
-    teacherSnapshot = await get(ref(db, TEACHER_PATH));
-    
-} catch (error) {
-    console.error(
-        "[Bình chọn GV] Lỗi đọc users/teacher:",
-        error
-    );
-    throw new Error(
-        `Không đọc được danh sách giáo viên: ${error.code || error.message}`
-    );
-}
 
-try {
-    voteSnapshot = await get(ref(db, VOTE_PATH));
-    
+    voteSnapshot = await get(
+        ref(db, VOTE_PATH)
+    );
+
 } catch (error) {
+
     console.error(
         "[Bình chọn GV] Lỗi đọc Hanhchinhsv/binhchongv:",
         error
     );
+
     throw new Error(
         `Không đọc được dữ liệu bình chọn: ${error.code || error.message}`
     );
 }
 
-            if (requestId !== loadRequestId || !view.isConnected) return;
+if (requestId !== loadRequestId || !view.isConnected) {
+    return;
+}
 
-            // Lấy danh sách tài khoản giáo viên.
-            const teacherAccounts = teacherSnapshot.exists()
-                ? teacherSnapshot.val()
-                : {};
+// Nhánh bình chọn chứa dữ liệu cần cho tổng điểm,
+// biểu đồ và nhận xét.
+//
+// Chỉ tra trạng thái/tên của giáo viên thực sự có phiếu.
+const voteData = voteSnapshot.exists()
+    ? voteSnapshot.val()
+    : {};
 
-            const teacherEntries = Object.entries(teacherAccounts)
-    .filter(([, account]) =>
-        account?.role === "teacher" &&
-        account?.status === "active"
-    );
+const teacherUidsWithVotes = Object.entries(voteData)
+    .filter(([, teacherNode]) =>
+        teacherNode?.votes &&
+        typeof teacherNode.votes === "object"
+    )
+    .map(([uid]) => uid);
 
-            // Lấy tên giáo viên từ hồ sơ.
-            const nameResults = await Promise.all(
-                teacherEntries.map(async ([uid]) => {
-                    try {
-                        const snapshot = await get(
-                            ref(db, `teacher/${uid}/profile/fullName`)
-                        );
+// Chỉ lấy trạng thái và tên của những giáo viên có phiếu.
+const nameResults = await Promise.all(
 
-                        return [
-                            uid,
-                            snapshot.exists()
-                                ? String(snapshot.val())
-                                : "Giáo viên"
-                        ];
-                    } catch (error) {
-                        console.warn(
-                            `Không tải được tên giáo viên ${uid}:`,
-                            error
-                        );
+    teacherUidsWithVotes.map(async uid => {
 
-                        return [uid, "Giáo viên"];
-                    }
-                })
+        try {
+
+            const statusSnapshot = await get(
+                ref(db, `users/teacher/${uid}/status`)
             );
 
-            if (requestId !== loadRequestId || !view.isConnected) return;
+            // Bộ lọc chỉ liệt kê giáo viên đang hoạt động.
+            if (
+                !statusSnapshot.exists() ||
+                statusSnapshot.val() !== "active"
+            ) {
+                return null;
+            }
 
-            teacherNames = Object.fromEntries(nameResults);
-            // Lấy tất cả phiếu bình chọn.
-            const voteData = voteSnapshot.exists()
-                ? voteSnapshot.val()
-                : {};
+            try {
 
-            allRecords = [];
+                const nameSnapshot = await get(
+                    ref(db, `teacher/${uid}/profile/fullName`)
+                );
+
+                return [
+                    uid,
+                    nameSnapshot.exists()
+                        ? String(nameSnapshot.val())
+                        : "Giáo viên"
+                ];
+
+            } catch (error) {
+
+                // Giữ giáo viên trong bộ lọc nếu tài khoản
+                // hiện tại không được phép đọc tên hồ sơ.
+                console.warn(
+                    `Không tải được tên giáo viên ${uid}:`,
+                    error
+                );
+
+                return [uid, "Giáo viên"];
+            }
+
+        } catch (error) {
+
+            console.warn(
+                `Không tải được trạng thái giáo viên ${uid}:`,
+                error
+            );
+
+            return null;
+        }
+    })
+);
+
+if (requestId !== loadRequestId || !view.isConnected) {
+    return;
+}
+
+teacherNames = Object.fromEntries(
+    nameResults.filter(Boolean)
+);
+
+allRecords = [];
 	// KIỂM TRA CẤU TRÚC PHIẾU TRONG FIREBASE
 for (const [teacherUid, teacherNode] of Object.entries(voteData)) {
     const votesNode = teacherNode?.votes || {};
@@ -426,9 +464,11 @@ for (const [teacherUid, teacherNode] of Object.entries(voteData)) {
             // Sắp xếp phiếu mới nhất trước.
             allRecords.sort((a, b) => b.time - a.time);
 
-            buildFilters();
-            currentPage = 1;
-            renderData();
+            	buildFilters();
+		currentPage = 1;
+		renderData();
+		hasLoadedData = true;
+		loadedForUid = user.uid;
 
             showMessage(
                 `Đã tải ${allRecords.length} phiếu bình chọn.`,
@@ -793,8 +833,8 @@ for (const [teacherUid, teacherNode] of Object.entries(voteData)) {
     );
 
     $("[data-ratings-refresh]").addEventListener(
-        "click",
-        loadData
+    "click",
+    () => loadData(true)
     );
 
     [

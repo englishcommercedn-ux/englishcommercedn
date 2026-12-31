@@ -1,0 +1,96 @@
+/* AI teaching workspace - appended stylesheet */
+.teacher-ai-page{display:flex;flex-direction:column;gap:20px;color:#243447}.tai-hero{position:relative;overflow:hidden;min-height:174px;padding:26px 30px;border-radius:16px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(120deg,#063b72,#0877b9)}.tai-hero-agent{background:linear-gradient(120deg,#173c64,#176e87)}.tai-hero-copy{max-width:720px;position:relative;z-index:1}.tai-eyebrow{display:inline-block;font-size:10px;font-weight:800;letter-spacing:1.8px;color:#ffcf7c}.tai-hero h2{margin:8px 0;font-size:clamp(24px,3vw,32px);color:#fff}.tai-hero p{margin:0;max-width:650px;line-height:1.65;color:#e6f4ff;font-size:14px}.tai-hero-mark{width:108px;height:108px;flex:0 0 108px;border:1px solid #ffffff45;border-radius:30px;display:grid;place-items:center;background:#ffffff17;font-size:62px;color:#fff;transform:rotate(8deg)}.tai-project-panel,.tai-workflow-section,.tai-storage-panel{background:#fff;border:1px solid #dce5ef;border-radius:14px;padding:20px;box-shadow:0 5px 18px #173b5c0a}.tai-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.tai-section-heading>div{display:flex;align-items:center;gap:10px}.tai-section-heading h3{font-size:17px;margin:0;color:#123d68}.tai-step{width:31px;height:31px;display:grid;place-items:center;border-radius:9px;background:#e8f4fd;color:#0756a5;font-weight:800;font-size:11px}.tai-section-note{font-size:11px;color:#8290a0}.tai-project-controls{display:flex;align-items:end;gap:10px}.tai-field{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1}.tai-field>span{font-size:12px;font-weight:700;color:#42566c}.tai-field select,.tai-field input{width:100%;min-height:42px;padding:0 12px;border:1px solid #cfdae6;border-radius:8px;background:#fff;color:#243447;font:inherit;font-size:13px;outline:none}.tai-field select:focus,.tai-field input:focus{border-color:#38a9e8;box-shadow:0 0 0 3px #38a9e81f}.tai-btn{min-height:42px;padding:0 15px;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.18s ease}.tai-btn:disabled{opacity:.55;cursor:not-allowed}.tai-btn-primary{background:#0756a5;color:#fff}.tai-btn-primary:hover:not(:disabled){background:#06447f}.tai-btn-secondary{background:#edf3f8;color:#29435e;border:1px solid #d7e1eb}.tai-btn-secondary:hover{background:#e1edf7}.tai-project-status{margin-top:12px;padding:10px 12px;border-radius:8px;background:#f5f9fc;color:#66788b;font-size:12px}.tai-workflow-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.tai-work-card{position:relative;min-width:0;padding:17px;border:1px solid #e1e9f0;border-radius:12px;background:linear-gradient(155deg,#fff,#f9fcff)}.tai-card-number{position:absolute;right:13px;top:12px;color:#c0cfdd;font-size:11px;font-weight:800}.tai-card-icon{font-size:25px;margin-bottom:12px}.tai-work-card h4{margin:0 0 8px;color:#174b7b;font-size:14px}.tai-work-card p{margin:0 0 14px;min-height:55px;color:#718096;font-size:12px;line-height:1.55}.tai-state{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700}.tai-state-planned{background:#fff4e7;color:#a65d13}.tai-storage-panel{display:flex;align-items:center;gap:15px;background:#f7fbff}.tai-storage-icon{width:48px;height:48px;flex:0 0 48px;border-radius:13px;background:#e4f3ff;display:grid;place-items:center;font-size:23px}.tai-storage-panel h3{margin:0 0 5px;color:#174b7b;font-size:14px}.tai-storage-panel p{margin:0;color:#718096;font-size:12px;line-height:1.5}.tai-storage-tags{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.tai-storage-tags span,.tai-folder-preview span{padding:5px 8px;border-radius:6px;background:#e9f3fb;color:#28608d;font-size:10px;font-weight:700}.tai-message{padding:12px 14px;border-left:3px solid #38a9e8;border-radius:7px;background:#f0f8fe;color:#526c83;font-size:12px;line-height:1.5}.tai-agent-layout{display:grid;grid-template-columns:minmax(250px,.9fr) minmax(0,1.3fr);gap:15px}.tai-agent-search{padding:20px;border:1px solid #dce7ef;border-radius:12px;background:#f8fbfe}.tai-agent-search h3{margin:8px 0;color:#174b7b;font-size:16px}.tai-agent-search p,.tai-agent-search small{color:#718096;font-size:12px;line-height:1.55}.tai-agent-search .tai-field{margin:16px 0 10px}.tai-agent-search .tai-btn{width:100%}.tai-agent-search small{display:block;margin-top:10px}.tai-agent-steps{display:grid;gap:10px}.tai-agent-step{display:flex;gap:12px;align-items:flex-start;padding:15px;border:1px solid #e2eaf1;border-radius:10px;background:#fff}.tai-agent-step>span{width:29px;height:29px;flex:0 0 29px;border-radius:50%;display:grid;place-items:center;background:#e8f4fd;color:#0756a5;font-weight:800;font-size:12px}.tai-agent-step h4{margin:1px 0 5px;color:#174b7b;font-size:13px}.tai-agent-step p{margin:0;color:#718096;font-size:11px;line-height:1.5}.tai-project-dialog{width:min(480px,calc(100% - 28px));max-width:none;padding:0;border:0;border-radius:15px;background:transparent;box-shadow:0 18px 60px #102c4650}.tai-project-dialog::backdrop{background:#10243a80;backdrop-filter:blur(3px)}.tai-dialog-card{position:relative;padding:25px;background:#fff;border-radius:15px}.tai-dialog-close{position:absolute;right:15px;top:12px;border:0;background:transparent;font-size:25px;color:#718096;cursor:pointer}.tai-dialog-card h3{margin:8px 0;color:#174b7b;font-size:21px}.tai-dialog-card>p{margin:0 0 18px;color:#718096;font-size:12px;line-height:1.6}.tai-folder-preview{margin-top:15px;padding:12px;border-radius:9px;background:#f5f9fc}.tai-folder-preview>b{display:block;margin-bottom:9px;color:#4b6075;font-size:11px}.tai-folder-preview>div{display:flex;gap:6px;flex-wrap:wrap}.tai-dialog-message{min-height:18px;margin-top:12px;color:#687b8e;font-size:12px}.tai-dialog-message.is-error{color:#c0392b}.tai-dialog-message.is-success{color:#18834a}.tai-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@media(max-width:900px){.tai-workflow-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tai-storage-panel{align-items:flex-start;flex-wrap:wrap}.tai-storage-tags{width:100%;margin-left:63px}}
+@media(max-width:620px){.teacher-ai-page{gap:13px}.tai-hero{min-height:150px;padding:20px;border-radius:12px}.tai-hero-mark{width:68px;height:68px;flex-basis:68px;border-radius:20px;font-size:40px}.tai-hero p{font-size:12px}.tai-project-panel,.tai-workflow-section,.tai-storage-panel{padding:14px;border-radius:11px}.tai-section-heading{align-items:flex-start;flex-direction:column;gap:6px}.tai-section-note{padding-left:41px}.tai-project-controls{display:grid;grid-template-columns:1fr 1fr}.tai-project-controls .tai-field{grid-column:1/-1}.tai-project-controls .tai-btn{width:100%;padding:0 8px}.tai-workflow-grid{grid-template-columns:1fr 1fr;gap:8px}.tai-work-card{padding:12px}.tai-work-card h4{font-size:12px}.tai-work-card p{font-size:11px;min-height:74px}.tai-storage-panel{gap:10px}.tai-storage-tags{margin-left:0}.tai-agent-layout{grid-template-columns:1fr}.tai-agent-search{padding:15px}}
+@media(max-width:380px){.tai-workflow-grid{grid-template-columns:1fr}.tai-work-card p{min-height:0}}
+
+.teacher-baigiang-page .bg-download-media {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 7px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.teacher-baigiang-page .bg-file-name,
+.teacher-baigiang-page .bg-content-file-name {
+  display: block;
+  color: #475569;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  margin-top: 5px;
+}
+
+.teacher-baigiang-page .bg-content-files-group {
+  margin-top: 16px;
+}
+
+.teacher-baigiang-page .bg-content-file-row > a {
+  display: inline-block;
+  margin-top: 7px;
+  color: #2563eb;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* BÀI TẬP - TÀI LIỆU NHÚNG */
+
+.teacher-baigiang-page .bg-flip-responsive {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-top: max(60%, 324px);
+    overflow: hidden;
+    background: #e2e8f0;
+    border-radius: 8px;
+}
+
+.teacher-baigiang-page .bg-flip-responsive iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.teacher-baigiang-page .bg-drive-resource {
+    width: 100%;
+    margin: 16px 0;
+    padding: 12px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    background: #f8fbff;
+}
+
+.teacher-baigiang-page .bg-resource-source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 9px;
+    font-size: 12px;
+}
+
+.teacher-baigiang-page .bg-resource-source a {
+    color: #2563eb;
+}
+
+.teacher-baigiang-page .bg-resource-source button {
+    border: 0;
+    border-radius: 6px;
+    padding: 5px 9px;
+    color: #dc2626;
+    background: #fef2f2;
+    cursor: pointer;
+}
+
+@media (max-width: 650px) {
+    .teacher-baigiang-page .bg-flip-responsive {
+        padding-top: max(85%, 400px);
+    }
+}

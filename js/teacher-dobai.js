@@ -1,7 +1,7 @@
 
 import { auth, db } from "../scripts/firebaseConfig.js";
 import { onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { ref, get} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { ref, get, query, orderByChild, equalTo} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { setMainDefaultView } from "./main.js";
 
 let currentUser = null;
@@ -290,7 +290,7 @@ function getClassIds(data) {
 }
 
 async function loadStudentRoster() {
-    const accountsSnapshot = await get(ref(db, "users/student"));
+    const accountsSnapshot = await get(query(ref(db, "users/student"), orderByChild("status"),equalTo("active")));
     const accounts = accountsSnapshot.exists() ? accountsSnapshot.val() || {} : {};
 
     const students = await Promise.all(

@@ -177,20 +177,27 @@ function requireAdmin() {
     return user;
 }
 
+
 if (button && resultBox) {
     button.addEventListener("click", async () => {
         try {
             const user = requireAdmin();
 
-            if (!confirm("Bạn muốn thiết lập cấu trúc thư mục Google Drive?")) {
+            if (!confirm(
+                "Anh muốn thiết lập cấu trúc thư mục Google Drive Englishcommercedn mới?"
+            )) {
                 return;
             }
 
             button.disabled = true;
             button.textContent = "⏳ Đang thiết lập...";
-            resultBox.textContent = "Đang kết nối Google Drive...";
+
+            resultBox.style.color = "";
+            resultBox.textContent =
+                "Đang kết nối Google Drive và kiểm tra cấu trúc thư mục...";
 
             const idToken = await user.getIdToken();
+
             const response = await fetch(
                 `${WORKER_URL}/google-drive/setup-folders`,
                 {
@@ -204,22 +211,81 @@ if (button && resultBox) {
 
             const data = await response.json();
 
-            if (!response.ok || data.success === false) {
-                throw new Error(data.message || `Lỗi HTTP ${response.status}`);
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || `Lỗi HTTP ${response.status}`
+                );
             }
 
-            resultBox.textContent =
-                "THIẾT LẬP GOOGLE DRIVE HOÀN TẤT\n\n" +
-                JSON.stringify(data, null, 2);
+            const roles = data.folders?.roles || {};
+
+            const adminFolders = Object.keys(
+                roles.Admin?.folders || {}
+            );
+
+            const teacherFolders = Object.keys(
+                roles.Teacher?.folders || {}
+            );
+
+            const studentFolders = Object.keys(
+                roles.Student?.folders || {}
+            );
+
+            const chatFolders = Object.keys(
+                roles.Chat?.folders || {}
+            );
+
+            const summary = [
+                "✓ THIẾT LẬP GOOGLE DRIVE HOÀN TẤT",
+                "",
+                "THƯ MỤC GỐC",
+                "Englishcommercedn",
+                "",
+                "ADMIN",
+                adminFolders.join(", "),
+                "",
+                "TEACHER",
+                teacherFolders.join(", "),
+                "Project",
+                "",
+                "PROJECT CON",
+                "lesson, exercise, fourskill, audio, video",
+                "(Được tạo tự động bên trong từng Project)",
+                "",
+                "STUDENT",
+                studentFolders.join(", "),
+                "",
+                "CHAT",
+                chatFolders.join(", "),
+                "",
+                `Cache UID đã làm mới: ${Number(
+                    data.clearedUidFolderCache || 0
+                )}`,
+                "",
+                "Cấu hình cây thư mục đã được lưu vào Cloudflare KV."
+            ];
+
+            resultBox.style.color = "#067647";
+            resultBox.textContent = summary.join("\n");
+
         } catch (error) {
-            console.error("GOOGLE DRIVE SETUP ERROR:", error);
-            resultBox.textContent = "THIẾT LẬP THẤT BẠI:\n" + error.message;
+            console.error(
+                "GOOGLE DRIVE SETUP ERROR:",
+                error
+            );
+
+            resultBox.style.color = "#b42318";
+            resultBox.textContent =
+                "THIẾT LẬP GOOGLE DRIVE THẤT BẠI:\n" +
+                error.message;
+
         } finally {
             button.disabled = false;
             button.textContent = "☁️ Tạo folder Google Drive";
         }
     });
 }
+
 
 // =====================================================
 // GOOGLE DRIVE CRUD TEST - ADMIN / THƯ MỤC ĐANG CHỌN
