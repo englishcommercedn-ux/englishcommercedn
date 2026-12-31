@@ -5371,7 +5371,7 @@ body.sv-report-modal-open {
         bottom: max(10px, env(safe-area-inset-bottom));
         left: 10px;
 
-        width: min(360px, 88vw);
+        width: min(360px, 82vw);
         max-width: calc(100vw - 20px);
 
         display: flex;
@@ -5457,7 +5457,7 @@ body.sv-report-modal-open {
 @media (max-width: 380px) {
     .student-sidebar {
         left: 7px;
-        width: calc(100vw - 14px);
+        width: 82vw;
         max-width: calc(100vw - 14px);
     }
 }

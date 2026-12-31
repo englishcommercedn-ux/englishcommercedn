@@ -5247,7 +5247,7 @@ font-size: 16px;
     top: max(10px, env(safe-area-inset-top));
     bottom: max(10px, env(safe-area-inset-bottom));
     left: 10px;
-    width: min( min(360px, calc(100vw - 20px)), 88vw );
+    width: min( min(360px, calc(100vw - 20px)), 82vw );
     max-width: calc(100vw - 20px);
     display: flex;
     flex-direction: column;
@@ -5326,9 +5326,9 @@ font-size: 16px;
     font-size: 16px;
   }
 
-  .teacher-sidebar {
+    .teacher-sidebar {
     left: 7px;
-    width: calc(100vw - 14px);
+    width: 82vw;
     max-width: calc(100vw - 14px);
   }
 }
