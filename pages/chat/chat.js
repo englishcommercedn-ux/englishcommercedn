@@ -1035,28 +1035,44 @@ function setMeetingControls() {
     // A missing/blocked camera must not prevent joining the meeting.
     let cameraOn = false;
     let screenOn = false;
-    makeButton("Bật mic", async button => {
+    makeButton("On mic", async button => {
       const next = !micOn;
       await room.localParticipant.setMicrophoneEnabled(next);
       micOn = next;
-      button.textContent = micOn ? "Tắt mic" : "Bật mic";
+      button.textContent = micOn ? "off mic" : "On mic";
     });
-    makeButton("Bật camera", async button => {
-      const next = !cameraOn;
-      await room.localParticipant.setCameraEnabled(next);
-      cameraOn = next;
-      button.textContent = cameraOn ? "Tắt camera" : "Bật camera";
-    });
-    makeButton("Chia sẻ màn hình", async button => {
+    makeButton("On camera", async button => {
+  const next = !cameraOn;
+
+  await room.localParticipant.setCameraEnabled(next);
+
+  cameraOn = next;
+  button.textContent = cameraOn ? "off camera" : "On camera";
+
+  // Gắn camera local vào màn hình của chính giáo viên.
+  if (cameraOn) {
+    for (const publication of room.localParticipant.trackPublications.values()) {
+      if (
+        publication.source === sdk.Track.Source.Camera &&
+        publication.track
+      ) {
+        attachLiveKitTrack(
+          publication.track,
+          room.localParticipant,
+          true
+        );
+      }
+    }
+  }
+});
+    makeButton("Share cam", async button => {
       screenOn = !screenOn;
       await room.localParticipant.setScreenShareEnabled(screenOn);
-      button.textContent = screenOn ? "Dừng chia sẻ" : "Chia sẻ màn hình";
+      button.textContent = screenOn ? "Dừng chia sẻ" : "Share cam";
     });
-    makeButton("Rời phòng", async () => {
-      await closeLocalMeeting();
-      setNotice(root, "Bạn đã rời phòng họp. Phòng vẫn mở cho các thành viên còn lại.");
-    });
-    meetingFrame.prepend(bar);
+    const controlsHost = el(meetingPanel, "[data-chat-livekit-controls-host]");
+    if (controlsHost) controlsHost.appendChild(bar);
+    else meetingFrame.prepend(bar);
   }
 
   async function closeLocalMeeting() {
@@ -1097,7 +1113,7 @@ function setMeetingControls() {
       close.setAttribute('aria-label', 'Ẩn bảng giám sát');
       close.addEventListener('click', () => {
         panel.hidden = true;
-        const toggle = meetingFrame.querySelector('[data-chat-meeting-attention-toggle]');
+	const toggle = meetingPanel.querySelector('[data-chat-meeting-attention-toggle]');
         toggle?.setAttribute('aria-expanded', 'false');
       });
       header.append(title, close);
@@ -1107,7 +1123,7 @@ function setMeetingControls() {
       meetingFrame.appendChild(panel);
     }
 
-    let toggle = meetingFrame.querySelector('[data-chat-meeting-attention-toggle]');
+	let toggle = meetingPanel.querySelector('[data-chat-meeting-attention-toggle]');
     if (!toggle) {
       toggle = document.createElement('button');
       toggle.type = 'button';
@@ -1124,7 +1140,9 @@ function setMeetingControls() {
           updateMeetingAttentionToggle();
         }
       });
-      meetingFrame.appendChild(toggle);
+      const controlsHost = el(meetingPanel, "[data-chat-livekit-controls-host]");
+      if (controlsHost) controlsHost.appendChild(toggle);
+      else meetingFrame.appendChild(toggle);
     }
     return panel;
   }
@@ -1181,7 +1199,7 @@ function setMeetingControls() {
     const style = document.createElement('style');
     style.id = 'ec-chat-meeting-attention-styles';
     style.textContent = `
-      .ec-chat-meeting-attention-toggle{position:absolute;z-index:30;right:14px;top:14px;display:flex;align-items:center;gap:8px;border:1px solid rgba(148,163,184,.35);border-radius:999px;padding:9px 13px;background:rgba(15,23,42,.94);color:#fff;font:600 13px/1.2 inherit;box-shadow:0 5px 20px rgba(0,0,0,.22);cursor:pointer;backdrop-filter:blur(10px)}
+      .ec-chat-meeting-attention-toggle{position:static;z-index:30;flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1px solid rgba(148,163,184,.35);border-radius:999px;padding:9px 13px;background:rgba(15,23,42,.94);color:#fff;font:600 13px/1.2 inherit;box-shadow:0 5px 20px rgba(0,0,0,.22);cursor:pointer;backdrop-filter:blur(10px)}
       .ec-chat-meeting-attention-toggle:hover{background:#1e293b}.ec-chat-meeting-attention-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.15)}
       .ec-chat-meeting-attention-toggle.has-alert .ec-chat-meeting-attention-dot{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.18);animation:ecChatAttentionPulse 1.2s infinite}
       .ec-chat-meeting-attention-count{min-width:20px;height:20px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:#334155;color:#fff;font-size:11px}.has-alert .ec-chat-meeting-attention-count{background:#dc2626}
@@ -1191,7 +1209,7 @@ function setMeetingControls() {
       .ec-chat-meeting-attention-list{list-style:none;padding:0;margin:0;display:grid;gap:7px}.ec-chat-meeting-attention-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:9px;background:rgba(51,65,85,.55)}
       .ec-chat-meeting-attention-info{display:grid;gap:3px;min-width:0}.ec-chat-meeting-attention-info strong{font-size:12px;overflow-wrap:anywhere}.ec-chat-meeting-attention-info small{font-size:10px;color:#94a3b8}.ec-chat-meeting-attention-status{flex:none;font-size:10px;font-weight:700;padding:5px 7px;border-radius:999px;background:rgba(34,197,94,.14);color:#86efac}.is-away .ec-chat-meeting-attention-status{background:rgba(239,68,68,.16);color:#fca5a5}
       @keyframes ecChatAttentionPulse{50%{opacity:.45;transform:scale(.82)}}
-      @media(max-width:600px){.ec-chat-meeting-attention-toggle{right:8px;top:8px;padding:8px 10px}.ec-chat-meeting-attention{right:8px;top:50px;width:min(330px,calc(100% - 16px))}}
+      @media(max-width:600px){.ec-chat-meeting-attention-toggle{padding:6px 9px;font-size:10px}.ec-chat-meeting-attention{right:8px;top:50px;width:min(330px,calc(100% - 16px))}}
     `;
     document.head.appendChild(style);
   }

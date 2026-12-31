@@ -405,8 +405,14 @@
 .ec-chat-meeting-panel-head > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ec-chat-meeting-panel-head strong { color: #164a8a; font-size: 12px; }
 .ec-chat-meeting-panel-head small { color: #73839a; font-size: 10px; }
-.ec-chat-meeting-leave { min-height: 29px; padding: 5px 9px; border: 1px solid #d4dfec; border-radius: 7px; background: #fff; color: #53647c; font-size: 10px; cursor: pointer; }
-.ec-chat-meeting-frame { width: 100%; height: min(68vh, 620px); min-height: 360px; background: #111827; }
+.ec-chat-meeting-leave { min-height: 29px; padding: 5px 9px; border: 1px solid #d4dfec; border-radius: 7px; background: brown; color: white; font-size: 12px; cursor: pointer; }
+.ec-chat-meeting-frame {
+  position: relative;
+  width: 100%;
+  height: min(68vh, 620px);
+  min-height: 360px;
+  background: #111827;
+}
 .ec-chat-meeting-frame iframe { display: block; width: 100% !important; height: 100% !important; border: 0; }
 
 @media (max-width: 760px) {
@@ -446,3 +452,186 @@
 .ec-chat-meeting-attention.has-alert { border-color:#dc2626; background:#fef2f2; color:#991b1b; }
 .ec-chat-meeting-attention ul { margin:6px 0 0; padding-left:18px; }
 .ec-chat-meeting-attention li { margin:3px 0; }
+
+
+/* FIX MOBILE: CHAT ROOM HEADER */
+@media (max-width: 760px) {
+    .ec-chat-room-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 9px;
+        padding: 12px;
+    }
+
+    .ec-chat-room-avatar {
+        flex: 0 0 42px;
+    }
+
+    .ec-chat-room-title-wrap {
+        flex: 1 1 calc(100% - 55px);
+        width: calc(100% - 55px);
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .ec-chat-room-title-wrap h3 {
+        width: 100%;
+        min-width: 0;
+        white-space: normal;
+        overflow: visible;
+        overflow-wrap: break-word;
+        word-break: normal;
+        line-height: 1.4;
+        text-overflow: clip;
+    }
+
+    .ec-chat-room-title-wrap p {
+        white-space: normal;
+        overflow-wrap: break-word;
+        line-height: 1.4;
+    }
+
+    .ec-chat-room-actions {
+        display: flex;
+        flex: 1 1 100%;
+        width: 100%;
+        min-width: 0;
+        justify-content: flex-start;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .ec-chat-meeting-button {
+        min-height: 36px;
+        padding: 7px 10px;
+        font-size: 11px;
+    }
+
+    .ec-chat-refresh {
+        flex: 0 0 36px;
+    }
+}
+
+/* FIX: Tách nút Giám sát khỏi hàng điều khiển camera/micro */
+.ec-chat-meeting-frame {
+  position: relative;
+}
+
+.ec-chat-meeting-attention-toggle {
+  position: absolute;
+  top: 52px;
+  right: 12px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 6px 11px;
+  border: 1px solid #52627a;
+  border-radius: 20px;
+  background: #26364f;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ec-chat-meeting-attention-toggle:hover {
+  background: #345078;
+}
+
+.ec-chat-meeting-attention-toggle.has-alert {
+  border-color: #f28c28;
+  background: #713d16;
+}
+
+.ec-chat-meeting-attention-toggle .ec-chat-meeting-attention-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 50%;
+  background: #52627a;
+  color: #fff;
+  font-size: 10px;
+}
+
+/* Final LiveKit toolbar: [Mic] [Camera] [Share] [Monitor] [Leave] */
+.ec-chat-meeting-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ec-chat-meeting-panel-title {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.ec-chat-meeting-panel-actions {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ec-chat-meeting-panel-actions::-webkit-scrollbar { display: none; }
+.ec-chat-livekit-controls-host {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-width: max-content;
+  overflow: visible;
+}
+.ec-chat-livekit-controls-host .ec-chat-livekit-controls {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  width: max-content;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+}
+.ec-chat-livekit-controls-host .ec-chat-livekit-control,
+.ec-chat-livekit-controls-host .ec-chat-meeting-attention-toggle,
+.ec-chat-meeting-panel-actions .ec-chat-meeting-leave {
+  flex: 0 0 auto;
+  min-height: 32px;
+  white-space: nowrap;
+}
+.ec-chat-livekit-controls-host .ec-chat-livekit-control {
+  padding: 6px 9px;
+  font-size: 10px;
+}
+.ec-chat-livekit-controls-host .ec-chat-meeting-attention-toggle {
+  position: static;
+  margin: 0;
+  padding: 6px 9px;
+  font-size: 10px;
+}
+.ec-chat-meeting-panel-actions .ec-chat-meeting-leave { padding: 5px 9px; }
+@media (max-width: 760px) {
+  .ec-chat-meeting-panel-head { display: flex; flex-wrap: wrap; align-items: center; }
+  .ec-chat-meeting-panel-title { flex: 1 1 100%; width: 100%; }
+  .ec-chat-meeting-panel-actions {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .ec-chat-livekit-controls-host { flex: 0 0 auto; }
+}
